@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasim - إضافة مستخدم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
+        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { margin-bottom: 30px; }
+        .header h1 { color: #1e293b; font-size: 24px; }
+        
+        .form-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 600px; margin: auto; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #475569; font-weight: 600; }
+        .form-group input[type="text"], .form-group input[type="password"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 5px rgba(56, 189, 248, 0.3); }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .checkbox-group input { width: 20px; height: 20px; cursor: pointer; }
+        .checkbox-group label { margin-bottom: 0; cursor: pointer; }
+        
+        .btn-submit { background-color: #10b981; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; margin-top: 20px; }
+        .btn-submit:hover { background-color: #059669; }
+        
+        .btn-back { background-color: #64748b; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; margin-top: 10px; text-align: center; display: block; text-decoration: none; }
+        .btn-back:hover { background-color: #475569; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
+        <a href="/accounting/dashboard/">لوحة التحكم</a>
+        <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a href="/accounting/journal-entries/">عرض القيود</a>
+        <a href="/accounting/accounts/">شجرة الحسابات</a>
+        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a href="/accounting/income-statement/">قائمة الدخل</a>
+        <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        <a href="/accounting/users/" class="active">إدارة المستخدمين</a>
+        
+        <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
+            {% csrf_token %}
+            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold;">تسجيل الخروج 🚪</button>
+        </form>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>إضافة مستخدم جديد</h1>
+        </div>
+
+        <div class="form-container">
+            <form method="POST" action="">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>اسم المستخدم (Username):</label>
+                    <input type="text" name="username" placeholder="مثال: ahmed_accountant" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>كلمة المرور (Password):</label>
+                    <input type="password" name="password" placeholder="أدخل كلمة مرور قوية" required>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" name="is_superuser" id="is_admin">
+                    <label for="is_admin">منح صلاحيات مدير (Superuser) - يرى كل شيء ويدير المستخدمين</label>
+                </div>
+
+                <button type="submit" class="btn-submit">حفظ المستخدم</button>
+                <a href="/accounting/users/" class="btn-back">العودة لقائمة المستخدمين</a>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

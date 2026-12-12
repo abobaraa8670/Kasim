@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasim - قيود اليومية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
+        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { color: #1e293b; font-size: 24px; }
+        
+        .btn-add { background-color: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.3s; display: inline-block; }
+        .btn-add:hover { background-color: #059669; }
+
+        .table-container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; border-bottom: 1px solid #e2e8f0; text-align: right; color: #334155; }
+        th { background-color: #f8fafc; color: #64748b; font-weight: 600; }
+        tr:hover { background-color: #f1f5f9; }
+        
+        .empty-msg { text-align: center; padding: 40px; color: #64748b; }
+        
+        /* أزرار الإجراءات */
+        .btn-action { padding: 5px 10px; border-radius: 5px; cursor: pointer; font-family: 'Cairo', sans-serif; text-decoration: none; color: white; border: none; font-size: 14px; display: inline-block; margin-left: 5px; }
+        .btn-edit { background-color: #f59e0b; }
+        .btn-edit:hover { background-color: #d97706; }
+        .btn-delete { background-color: #ef4444; }
+        .btn-delete:hover { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
+        <a href="/accounting/dashboard/">لوحة التحكم</a>
+        <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a href="/accounting/journal-entries/" class="active">عرض القيود</a>
+        <a href="/accounting/accounts/">شجرة الحسابات</a>
+        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a href="/accounting/income-statement/">قائمة الدخل</a>
+        <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        
+        <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
+            {% csrf_token %}
+            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold;">تسجيل الخروج 🚪</button>
+        </form>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>سجل قيود اليومية</h1>
+            <a href="/accounting/add-journal-entry/" class="btn-add">+ إضافة قيد جديد</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم القيد</th>
+                        <th>التاريخ</th>
+                        <th>البيان</th>
+                        <th>المستند / المرجع</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <td>#{{ entry.id }}</td>
+                        <td>{{ entry.date|date:"Y-m-d" }}</td>
+                        <td>{{ entry.description }}</td>
+                        <td>{{ entry.reference|default:"-" }}</td>
+                        <td>
+                            <!-- زر التعديل الجديد -->
+                            <a href="{% url 'edit_journal_entry' entry.id %}" class="btn-action btn-edit">تعديل ✏️</a>
+                            
+                            <!-- زر الحذف -->
+                            <form action="{% url 'delete_journal_entry' entry.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" onclick="return confirm('هل أنت متأكد من حذف هذا القيد نهائياً؟');" class="btn-action btn-delete">حذف 🗑️</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-msg">لا توجد قيود مسجلة حتى الآن. ابدأ بإضافة قيد جديد!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

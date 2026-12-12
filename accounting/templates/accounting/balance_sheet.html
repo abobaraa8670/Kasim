@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasim - الميزانية العمومية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
+        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { color: #1e293b; font-size: 24px; }
+        
+        .btn-print { background-color: #3b82f6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Cairo', sans-serif;}
+        .btn-print:hover { background-color: #2563eb; }
+
+        .container { display: flex; justify-content: space-between; width: 100%; gap: 20px; }
+        .column { width: 48%; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 10px; border: 1px solid #e2e8f0; text-align: right; color: #334155; }
+        th { background-color: #17a2b8; color: white; }
+        .total-row { font-weight: bold; background-color: #f8fafc; }
+        .grand-total { font-size: 1.1em; font-weight: bold; color: #007bff; background-color: #d1ecf1; }
+        h3 { margin-bottom: 15px; color: #1e293b; }
+
+        /* إعدادات خاصة بالطباعة */
+        @media print {
+            .sidebar, .btn-print { display: none !important; }
+            .main-content { margin: 0; padding: 0; }
+            body { background: white; display: block; height: auto; }
+            .column { box-shadow: none; padding: 0; border-radius: 0; width: 50%;}
+            .container { gap: 10px; }
+            th { background-color: #e2e8f0 !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
+        <a href="/accounting/dashboard/">لوحة التحكم</a>
+        <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a href="/accounting/journal-entries/">عرض القيود</a>
+        <a href="/accounting/accounts/">شجرة الحسابات</a>
+        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a href="/accounting/income-statement/">قائمة الدخل</a>
+        <a href="/accounting/balance-sheet/" class="active">الميزانية العمومية</a>
+        <a href="/accounting/users/">إدارة المستخدمين</a>
+        
+        <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
+            {% csrf_token %}
+            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold;">تسجيل الخروج 🚪</button>
+        </form>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>الميزانية العمومية</h1>
+            <button onclick="window.print()" class="btn-print">طباعة التقرير 🖨️</button>
+        </div>
+        
+        <div class="container">
+            <!-- العمود الأيمن: الأصول -->
+            <div class="column">
+                <h3>الأصول (Assets)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الحساب</th>
+                            <th>الرصيد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in asset_list %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" style="text-align:center;">لا توجد أصول مسجلة.</td></tr>
+                        {% endfor %}
+                        <tr class="total-row">
+                            <td>إجمالي الأصول</td>
+                            <td>{{ total_assets }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- العمود الأيسر: الخصوم وحقوق الملكية -->
+            <div class="column">
+                <h3>الخصوم وحقوق الملكية (Liabilities & Equity)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الحساب</th>
+                            <th>الرصيد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="2" style="font-weight:bold; background-color:#f8fafc;">الخصوم (Liabilities)</td></tr>
+                        {% for item in liability_list %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" style="text-align:center;">لا توجد خصوم مسجلة.</td></tr>
+                        {% endfor %}
+                        <tr class="total-row">
+                            <td>إجمالي الخصوم</td>
+                            <td>{{ total_liabilities }}</td>
+                        </tr>
+
+                        <tr><td colspan="2" style="font-weight:bold; background-color:#f8fafc;">حقوق الملكية (Equity)</td></tr>
+                        {% for item in equity_list %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.amount }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr>
+                            <td>صافي الربح / (الخسارة)</td>
+                            <td>{{ net_income }}</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>إجمالي حقوق الملكية</td>
+                            <td>{{ total_equity }} + {{ net_income }}</td>
+                        </tr>
+
+                        <tr class="grand-total">
+                            <td>إجمالي الخصوم وحقوق الملكية</td>
+                            <td>{{ total_liabilities_and_equity }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

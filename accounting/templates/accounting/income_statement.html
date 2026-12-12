@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasim - قائمة الدخل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
+        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { color: #1e293b; font-size: 24px; }
+        
+        .btn-print { background-color: #3b82f6; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Cairo', sans-serif;}
+        .btn-print:hover { background-color: #2563eb; }
+
+        .table-container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 800px; margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: right; color: #334155; }
+        th { background-color: #28a745; color: white; font-weight: 600; }
+        .total-row { font-weight: bold; background-color: #f8fafc; }
+        .net-income { font-size: 1.2em; font-weight: bold; color: #007bff; text-align: center; margin-top: 20px; padding: 15px; border-top: 2px solid #007bff; background-color: #e9ecef; border-radius: 8px;}
+        h3 { margin-bottom: 10px; color: #1e293b; }
+
+        /* إعدادات خاصة بالطباعة */
+        @media print {
+            .sidebar, .btn-print { display: none !important; }
+            .main-content { margin: 0; padding: 0; }
+            body { background: white; display: block; height: auto; }
+            .table-container { box-shadow: none; padding: 0; border-radius: 0; max-width: 100%; }
+            th { background-color: #e2e8f0 !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
+        <a href="/accounting/dashboard/">لوحة التحكم</a>
+        <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a href="/accounting/journal-entries/">عرض القيود</a>
+        <a href="/accounting/accounts/">شجرة الحسابات</a>
+        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a href="/accounting/income-statement/" class="active">قائمة الدخل</a>
+        <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        <a href="/accounting/users/">إدارة المستخدمين</a>
+        
+        <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
+            {% csrf_token %}
+            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold;">تسجيل الخروج 🚪</button>
+        </form>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>قائمة الدخل (الأرباح والخسائر)</h1>
+            <button onclick="window.print()" class="btn-print">طباعة التقرير 🖨️</button>
+        </div>
+
+        <div class="table-container">
+            <h3>الإيرادات</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم الحساب</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in revenue_list %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align:center;">لا توجد إيرادات مسجلة.</td></tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td>إجمالي الإيرادات</td>
+                        <td>{{ total_revenue }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>المصروفات</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم الحساب</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in expense_list %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align:center;">لا توجد مصروفات مسجلة.</td></tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td>إجمالي المصروفات</td>
+                        <td>{{ total_expense }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="net-income">
+                صافي الربح / (الخسارة): {{ net_income }}
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

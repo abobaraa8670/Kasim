@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kasim - إضافة قيد يومية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; height: 100vh; }
+        
+        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
+        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { color: #1e293b; font-size: 24px; }
+        
+        .form-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #475569; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Cairo', sans-serif; }
+        
+        .lines-table { width: 100%; border-collapse: collapse; margin-top: 20px; margin-bottom: 20px; }
+        .lines-table th, .lines-table td { padding: 10px; border: 1px solid #e2e8f0; text-align: right; }
+        .lines-table th { background-color: #f8fafc; color: #475569; }
+        
+        .btn-submit { background-color: #10b981; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; }
+        .btn-submit:hover { background-color: #059669; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
+        <a href="/accounting/dashboard/">لوحة التحكم</a>
+        <a href="/accounting/add-journal-entry/" class="active">إضافة قيد يومية</a>
+        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a href="/accounting/income-statement/">قائمة الدخل</a>
+        <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>إضافة قيد يومية جديد</h1>
+        </div>
+
+        <div class="form-container">
+            <form method="POST" action="">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>التاريخ:</label>
+                    <input type="date" name="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>البيان:</label>
+                    <input type="text" name="description" placeholder="مثال: سداد إيجار المكتب" required>
+                </div>
+
+                <div class="form-group">
+                    <label>المستند / المرجع (اختياري):</label>
+                    <input type="text" name="reference">
+                </div>
+
+                <h3 style="margin-top: 30px; margin-bottom: 10px; color: #1e293b;">تفاصيل القيد:</h3>
+                <table class="lines-table">
+                    <thead>
+                        <tr>
+                            <th>الحساب</th>
+                            <th>مدين</th>
+                            <th>دائن</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="account_1" required>
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                    <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="number" step="0.01" name="debit_1" value="0.00"></td>
+                            <td><input type="number" step="0.01" name="credit_1" value="0.00"></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <select name="account_2" required>
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                    <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="number" step="0.01" name="debit_2" value="0.00"></td>
+                            <td><input type="number" step="0.01" name="credit_2" value="0.00"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <button type="submit" class="btn-submit">حفظ القيد</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

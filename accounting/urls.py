@@ -1,0 +1,18 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('add-journal-entry/', views.add_journal_entry, name='add_journal_entry'),
+    path('journal-entries/', views.journal_entries_list, name='journal_entries_list'),
+    path('edit-journal-entry/<int:entry_id>/', views.edit_journal_entry, name='edit_journal_entry'),
+    path('delete-journal-entry/<int:entry_id>/', views.delete_journal_entry, name='delete_journal_entry'),
+    path('accounts/', views.accounts_list, name='accounts_list'),
+    path('add-account/', views.add_account, name='add_account'),
+    path('trial-balance/', views.trial_balance, name='trial_balance'),
+    path('income-statement/', views.income_statement, name='income_statement'),
+    path('balance-sheet/', views.balance_sheet, name='balance_sheet'),
+    # مسارات إدارة المستخدمين الجديدة
+    path('users/', views.users_list, name='users_list'),
+    path('add-user/', views.add_user, name='add_user'),
+]
