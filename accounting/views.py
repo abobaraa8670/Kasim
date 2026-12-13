@@ -3,7 +3,6 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from .models import Account, JournalEntry, JournalEntryLine
 
-# دالة للتحقق من أن المستخدم مدير (Superuser)
 def is_admin(user):
     return user.is_superuser
 
@@ -140,6 +139,9 @@ def balance_sheet(request):
     total_expense = sum(sum(line.debit for line in acc.journalentryline_set.all()) - sum(line.credit for line in acc.journalentryline_set.all()) for acc in expenses)
     net_income = total_revenue - total_expense
 
+    # حساب الإجمالي النهائي لحقوق الملكية (في الخلفية)
+    total_equity_final = total_equity + net_income
+
     total_liabilities_and_equity = total_liabilities + total_equity + net_income
 
     context = {
@@ -150,6 +152,7 @@ def balance_sheet(request):
         'equity_list': equity_list,
         'total_equity': total_equity,
         'net_income': net_income,
+        'total_equity_final': total_equity_final, # المتغير الجديد
         'total_liabilities_and_equity': total_liabilities_and_equity,
     }
     return render(request, 'accounting/balance_sheet.html', context)
@@ -263,15 +266,11 @@ def edit_journal_entry(request, entry_id):
     }
     return render(request, 'accounting/edit_journal_entry.html', context)
 
-
-# --- دوال إدارة المستخدمين الجديدة ---
-
 @login_required
 @user_passes_test(is_admin)
 def users_list(request):
     users = User.objects.all().order_by('-date_joined')
     return render(request, 'accounting/users_list.html', {'users': users})
-
 
 @login_required
 @user_passes_test(is_admin)
