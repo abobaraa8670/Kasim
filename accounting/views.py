@@ -133,15 +133,17 @@ def balance_sheet(request):
         equity_list.append({'name': acc.name, 'amount': balance})
         total_equity += balance
 
+    # إضافة بند "رأس المال" افتراضياً إذا لم توجد حسابات حقوق ملكية
+    if not equity_list:
+        equity_list.append({'name': 'رأس المال', 'amount': 0})
+
     revenues = Account.objects.filter(account_type='revenue')
     expenses = Account.objects.filter(account_type='expense')
     total_revenue = sum(sum(line.credit for line in acc.journalentryline_set.all()) - sum(line.debit for line in acc.journalentryline_set.all()) for acc in revenues)
     total_expense = sum(sum(line.debit for line in acc.journalentryline_set.all()) - sum(line.credit for line in acc.journalentryline_set.all()) for acc in expenses)
     net_income = total_revenue - total_expense
 
-    # حساب الإجمالي النهائي لحقوق الملكية (في الخلفية)
     total_equity_final = total_equity + net_income
-
     total_liabilities_and_equity = total_liabilities + total_equity + net_income
 
     context = {
@@ -152,7 +154,7 @@ def balance_sheet(request):
         'equity_list': equity_list,
         'total_equity': total_equity,
         'net_income': net_income,
-        'total_equity_final': total_equity_final, # المتغير الجديد
+        'total_equity_final': total_equity_final,
         'total_liabilities_and_equity': total_liabilities_and_equity,
     }
     return render(request, 'accounting/balance_sheet.html', context)
