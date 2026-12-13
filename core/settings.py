@@ -100,3 +100,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
 LOGIN_URL = '/accounting/login/'
+CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
