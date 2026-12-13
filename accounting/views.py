@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from .models import Account, JournalEntry, JournalEntryLine
+from django.db.models import ProtectedError
+from django.contrib import messages
 
 def is_admin(user):
     return user.is_superuser
@@ -133,7 +135,6 @@ def balance_sheet(request):
         equity_list.append({'name': acc.name, 'amount': balance})
         total_equity += balance
 
-    # إضافة بند "رأس المال" افتراضياً إذا لم توجد حسابات حقوق ملكية
     if not equity_list:
         equity_list.append({'name': 'رأس المال', 'amount': 0})
 
@@ -291,3 +292,24 @@ def add_user(request):
             return redirect('/accounting/users/')
             
     return render(request, 'accounting/add_user.html')
+
+@login_required
+def edit_account(request, account_id):
+    account = get_object_or_404(Account, id=account_id)
+    if request.method == 'POST':
+        account.code = request.POST.get('code')
+        account.name = request.POST.get('name')
+        account.account_type = request.POST.get('account_type')
+        account.save()
+        return redirect('/accounting/accounts/')
+    return render(request, 'accounting/edit_account.html', {'account': account})
+
+@login_required
+def delete_account(request, account_id):
+    account = get_object_or_404(Account, id=account_id)
+    if request.method == 'POST':
+        try:
+            account.delete()
+        except ProtectedError:
+            messages.error(request, "لا يمكن حذف هذا الحساب لوجود قيود مرتبطة به.")
+    return redirect('/accounting/accounts/')
