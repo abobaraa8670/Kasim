@@ -34,6 +34,14 @@
         .badge-equity { background-color: #e0e7ff; color: #3730a3; }
         .badge-revenue { background-color: #dcfce7; color: #166534; }
         .badge-expense { background-color: #ffedd5; color: #9a3412; }
+
+        .btn-action { padding: 5px 10px; border-radius: 5px; cursor: pointer; font-family: 'Cairo', sans-serif; text-decoration: none; color: white; border: none; font-size: 14px; display: inline-block; margin-left: 5px; }
+        .btn-edit { background-color: #f59e0b; }
+        .btn-edit:hover { background-color: #d97706; }
+        .btn-delete { background-color: #ef4444; }
+        .btn-delete:hover { background-color: #dc2626; }
+        
+        .alert { padding: 15px; background-color: #fee2e2; color: #991b1b; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; font-weight: bold; text-align: center; }
     </style>
 </head>
 <body>
@@ -47,6 +55,7 @@
         <a href="/accounting/trial-balance/">ميزان المراجعة</a>
         <a href="/accounting/income-statement/">قائمة الدخل</a>
         <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        <a href="/accounting/users/">إدارة المستخدمين</a>
         
         <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
             {% csrf_token %}
@@ -60,6 +69,12 @@
             <a href="/accounting/add-account/" class="btn-add">+ إضافة حساب جديد</a>
         </div>
 
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
         <div class="table-container">
             <table>
                 <thead>
@@ -67,6 +82,7 @@
                         <th>رقم الحساب</th>
                         <th>اسم الحساب</th>
                         <th>نوع الحساب</th>
+                        <th>الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -79,10 +95,17 @@
                                 {{ account.get_account_type_display }}
                             </span>
                         </td>
+                        <td>
+                            <a href="{% url 'edit_account' account.id %}" class="btn-action btn-edit">تعديل ✏️</a>
+                            <form action="{% url 'delete_account' account.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" onclick="return confirm('هل أنت متأكد من حذف هذا الحساب؟ لا يمكن التراجع عن هذه الخطوة.');" class="btn-action btn-delete">حذف 🗑️</button>
+                            </form>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="3" class="empty-msg">لا توجد حسابات مسجلة حتى الآن.</td>
+                        <td colspan="4" class="empty-msg">لا توجد حسابات مسجلة حتى الآن.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
