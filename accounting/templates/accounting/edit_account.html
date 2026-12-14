@@ -1,253 +1,92 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.models import User
-from .models import Account, JournalEntry, JournalEntryLine
-from django.db.models import ProtectedError
-from django.contrib import messages
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل حساب - النظام المحاسبي</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        }
+        .sidebar-dark {
+            background-color: #111827;
+            min-height: 100vh;
+            color: #f9fafb;
+        }
+        .sidebar-dark a {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+        }
+        .sidebar-dark a:hover, .sidebar-dark a.active {
+            background-color: #1f2937;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- القائمة الداكنة الجانبية -->
+        <aside class="col-md-3 col-lg-2 sidebar-dark p-3">
+            <h5 class="fw-bold mb-4 text-white">النظام المحاسبي</h5>
+            <a href="/accounting/dashboard/">لوحة التحكم</a>
+            <a href="/accounting/accounts/" class="active">شجرة الحسابات</a>
+            <a href="/accounting/journal-entries/">قيود اليومية</a>
+            <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+            <a href="/accounting/general-ledger/">دفتر الأستاذ</a>
+            <a href="/accounting/trial-balance/">ميزان المراجعة</a>
+            <a href="/accounting/income-statement/">قائمة الدخل</a>
+            <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
+            <a href="/accounting/users/">المستخدمون</a>
+        </aside>
 
-def is_admin(user):
-    return user.is_superuser
+        <!-- محتوى الصفحة -->
+        <main class="col-md-9 col-lg-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">تعديل حساب: {{ account.code }} - {{ account.name }}</h3>
+                <a href="/accounting/accounts/" class="btn btn-secondary">العودة إلى شجرة الحسابات</a>
+            </div>
 
-@login_required
-def dashboard(request):
-    assets = Account.objects.filter(account_type='asset')
-    total_assets = sum(sum(line.debit for line in acc.journalentryline_set.all()) - sum(line.credit for line in acc.journalentryline_set.all()) for acc in assets)
-    liabilities = Account.objects.filter(account_type='liability')
-    total_liabilities = sum(sum(line.credit for line in acc.journalentryline_set.all()) - sum(line.debit for line in acc.journalentryline_set.all()) for acc in liabilities)
-    revenues = Account.objects.filter(account_type='revenue')
-    expenses = Account.objects.filter(account_type='expense')
-    total_revenue = sum(sum(line.credit for line in acc.journalentryline_set.all()) - sum(line.debit for line in acc.journalentryline_set.all()) for acc in revenues)
-    total_expense = sum(sum(line.debit for line in acc.journalentryline_set.all()) - sum(line.credit for line in acc.journalentryline_set.all()) for acc in expenses)
-    net_income = total_revenue - total_expense
-    context = {'total_assets': total_assets, 'total_liabilities': total_liabilities, 'total_revenue': total_revenue, 'total_expense': total_expense, 'net_income': net_income}
-    return render(request, 'accounting/dashboard.html', context)
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-danger">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
 
-@login_required
-def trial_balance(request):
-    accounts = Account.objects.all()
-    total_debit = 0
-    total_credit = 0
-    balances = []
-    for account in accounts:
-        debit = sum(line.debit for line in account.journalentryline_set.all())
-        credit = sum(line.credit for line in account.journalentryline_set.all())
-        balance = (debit - credit) if account.account_type in ['asset', 'expense'] else (credit - debit)
-        total_debit += debit
-        total_credit += credit
-        balances.append({'code': account.code, 'name': account.name, 'debit': debit, 'credit': credit, 'balance': balance})
-    context = {'balances': balances, 'total_debit': total_debit, 'total_credit': total_credit}
-    return render(request, 'accounting/trial_balance.html', context)
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
 
-@login_required
-def income_statement(request):
-    revenues = Account.objects.filter(account_type='revenue')
-    expenses = Account.objects.filter(account_type='expense')
-    total_revenue = 0
-    revenue_list = []
-    for acc in revenues:
-        debit = sum(line.debit for line in acc.journalentryline_set.all())
-        credit = sum(line.credit for line in acc.journalentryline_set.all())
-        balance = credit - debit
-        revenue_list.append({'name': acc.name, 'amount': balance})
-        total_revenue += balance
-    total_expense = 0
-    expense_list = []
-    for acc in expenses:
-        debit = sum(line.debit for line in acc.journalentryline_set.all())
-        credit = sum(line.credit for line in acc.journalentryline_set.all())
-        balance = debit - credit
-        expense_list.append({'name': acc.name, 'amount': balance})
-        total_expense += balance
-    net_income = total_revenue - total_expense
-    context = {'revenue_list': revenue_list, 'total_revenue': total_revenue, 'expense_list': expense_list, 'total_expense': total_expense, 'net_income': net_income}
-    return render(request, 'accounting/income_statement.html', context)
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">رمز الحساب</label>
+                                <input type="text" name="code" class="form-control" value="{{ account.code }}" required>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">اسم الحساب</label>
+                                <input type="text" name="name" class="form-control" value="{{ account.name }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">نوع الحساب</label>
+                                <select name="account_type" class="form-select" required>
+                                    <option value="ASSET" {% if account.account_type == 'ASSET' %}selected{% endif %}>أصل (Asset)</option>
+                                    <option value="LIABILITY" {% if account.account_type == 'LIABILITY' %}selected{% endif %}>خصم (Liability)</option>
+                                    <option value="EQUITY" {% if account.account_type == 'EQUITY' %}selected{% endif %}>حقوق ملكية (Equity)</option>
+                                    <option value="REVENUE" {% if account.account_type == 'REVENUE' %}selected{% endif %}>إيراد (Revenue)</option>
+                                    <option value="EXPENSE" {% if account.account_type == 'EXPENSE' %}selected{% endif %}>مصروف (Expense)</option>
+                                </select>
+                            </div>
+                        </div>
 
-@login_required
-def balance_sheet(request):
-    assets = Account.objects.filter(account_type='asset')
-    total_assets = 0
-    asset_list = []
-    for acc in assets:
-        debit = sum(line.debit for line in acc.journalentryline_set.all())
-        credit = sum(line.credit for line in acc.journalentryline_set.all())
-        balance = debit - credit
-        asset_list.append({'name': acc.name, 'amount': balance})
-        total_assets += balance
-    liabilities = Account.objects.filter(account_type='liability')
-    total_liabilities = 0
-    liability_list = []
-    for acc in liabilities:
-        debit = sum(line.debit for line in acc.journalentryline_set.all())
-        credit = sum(line.credit for line in acc.journalentryline_set.all())
-        balance = credit - debit
-        liability_list.append({'name': acc.name, 'amount': balance})
-        total_liabilities += balance
-    equities = Account.objects.filter(account_type='equity')
-    total_equity = 0
-    equity_list = []
-    for acc in equities:
-        debit = sum(line.debit for line in acc.journalentryline_set.all())
-        credit = sum(line.credit for line in acc.journalentryline_set.all())
-        balance = credit - debit
-        equity_list.append({'name': acc.name, 'amount': balance})
-        total_equity += balance
-    if not equity_list:
-        equity_list.append({'name': 'رأس المال', 'amount': 0})
-    revenues = Account.objects.filter(account_type='revenue')
-    expenses = Account.objects.filter(account_type='expense')
-    total_revenue = sum(sum(line.credit for line in acc.journalentryline_set.all()) - sum(line.debit for line in acc.journalentryline_set.all()) for acc in revenues)
-    total_expense = sum(sum(line.debit for line in acc.journalentryline_set.all()) - sum(line.credit for line in acc.journalentryline_set.all()) for acc in expenses)
-    net_income = total_revenue - total_expense
-    total_equity_final = total_equity + net_income
-    total_liabilities_and_equity = total_liabilities + total_equity + net_income
-    context = {'asset_list': asset_list, 'total_assets': total_assets, 'liability_list': liability_list, 'total_liabilities': total_liabilities, 'equity_list': equity_list, 'total_equity': total_equity, 'net_income': net_income, 'total_equity_final': total_equity_final, 'total_liabilities_and_equity': total_liabilities_and_equity}
-    return render(request, 'accounting/balance_sheet.html', context)
-
-@login_required
-def add_journal_entry(request):
-    accounts = Account.objects.all()
-    if request.method == 'POST':
-        date = request.POST.get('date')
-        description = request.POST.get('description')
-        reference = request.POST.get('reference')
-        entry = JournalEntry.objects.create(date=date, description=description, reference=reference)
-        acc1_id = request.POST.get('account_1')
-        debit1 = request.POST.get('debit_1') or 0
-        credit1 = request.POST.get('credit_1') or 0
-        if acc1_id:
-            acc1 = Account.objects.get(id=acc1_id)
-            JournalEntryLine.objects.create(entry=entry, account=acc1, debit=debit1, credit=credit1)
-        acc2_id = request.POST.get('account_2')
-        debit2 = request.POST.get('debit_2') or 0
-        credit2 = request.POST.get('credit_2') or 0
-        if acc2_id:
-            acc2 = Account.objects.get(id=acc2_id)
-            JournalEntryLine.objects.create(entry=entry, account=acc2, debit=debit2, credit=credit2)
-        return redirect('/accounting/journal-entries/')
-    return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
-
-@login_required
-def journal_entries_list(request):
-    entries = JournalEntry.objects.all().order_by('-date', '-id')
-    return render(request, 'accounting/journal_entries_list.html', {'entries': entries})
-
-@login_required
-def delete_journal_entry(request, entry_id):
-    entry = get_object_or_404(JournalEntry, id=entry_id)
-    if request.method == 'POST':
-        entry.delete()
-    return redirect('/accounting/journal-entries/')
-
-@login_required
-def edit_journal_entry(request, entry_id):
-    entry = get_object_or_404(JournalEntry, id=entry_id)
-    lines = entry.lines.all()
-    accounts = Account.objects.all()
-    if request.method == 'POST':
-        entry.date = request.POST.get('date')
-        entry.description = request.POST.get('description')
-        entry.reference = request.POST.get('reference')
-        entry.save()
-        entry.lines.all().delete()
-        acc1_id = request.POST.get('account_1')
-        debit1 = request.POST.get('debit_1') or 0
-        credit1 = request.POST.get('credit_1') or 0
-        if acc1_id:
-            acc1 = Account.objects.get(id=acc1_id)
-            JournalEntryLine.objects.create(entry=entry, account=acc1, debit=debit1, credit=credit1)
-        acc2_id = request.POST.get('account_2')
-        debit2 = request.POST.get('debit_2') or 0
-        credit2 = request.POST.get('credit_2') or 0
-        if acc2_id:
-            acc2 = Account.objects.get(id=acc2_id)
-            JournalEntryLine.objects.create(entry=entry, account=acc2, debit=debit2, credit=credit2)
-        return redirect('/accounting/journal-entries/')
-    line1 = lines[0] if len(lines) > 0 else None
-    line2 = lines[1] if len(lines) > 1 else None
-    context = {'entry': entry, 'line1': line1, 'line2': line2, 'accounts': accounts}
-    return render(request, 'accounting/edit_journal_entry.html', context)
-
-@login_required
-def accounts_list(request):
-    accounts = Account.objects.all().order_by('code')
-    return render(request, 'accounting/accounts_list.html', {'accounts': accounts})
-
-@login_required
-def add_account(request):
-    if request.method == 'POST':
-        code = request.POST.get('code')
-        name = request.POST.get('name')
-        account_type = request.POST.get('account_type')
-        Account.objects.create(code=code, name=name, account_type=account_type)
-        return redirect('/accounting/accounts/')
-    return render(request, 'accounting/add_account.html')
-
-@login_required
-def edit_account(request, account_id):
-    account = get_object_or_404(Account, id=account_id)
-    if request.method == 'POST':
-        account.code = request.POST.get('code')
-        account.name = request.POST.get('name')
-        account.account_type = request.POST.get('account_type')
-        account.save()
-        return redirect('/accounting/accounts/')
-    return render(request, 'accounting/edit_account.html', {'account': account})
-
-@login_required
-def delete_account(request, account_id):
-    account = get_object_or_404(Account, id=account_id)
-    if request.method == 'POST':
-        try:
-            account.delete()
-        except ProtectedError:
-            messages.error(request, "لا يمكن حذف هذا الحساب لوجود قيود مرتبطة به.")
-    return redirect('/accounting/accounts/')
-
-@login_required
-@user_passes_test(is_admin)
-def users_list(request):
-    users = User.objects.all().order_by('-date_joined')
-    return render(request, 'accounting/users_list.html', {'users': users})
-
-@login_required
-@user_passes_test(is_admin)
-def add_user(request):
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        is_superuser = request.POST.get('is_superuser') == 'on'
-        if username and password:
-            user = User.objects.create_user(username=username, password=password)
-            if is_superuser:
-                user.is_superuser = True
-                user.is_staff = True
-                user.save()
-            return redirect('/accounting/users/')
-    return render(request, 'accounting/add_user.html')
-
-# --- دالة دفتر الأستاذ الجديدة ---
-@login_required
-def general_ledger(request):
-    accounts = Account.objects.all().order_by('code')
-    account_id = request.GET.get('account_id')
-    lines = []
-    account = None
-    total_debit = 0
-    total_credit = 0
-    running_balance = 0
-
-    if account_id:
-        account = get_object_or_404(Account, id=account_id)
-        ledger_lines = JournalEntryLine.objects.filter(account=account).select_related('entry').order_by('entry__date', 'entry__id')
-        processed_lines = []
-        for line in ledger_lines:
-            total_debit += line.debit
-            total_credit += line.credit
-            if account.account_type in ['asset', 'expense']:
-                running_balance += (line.debit - line.credit)
-            else:
-                running_balance += (line.credit - line.debit)
-            processed_lines.append({'date': line.entry.date, 'entry_id': line.entry.id, 'description': line.entry.description, 'debit': line.debit, 'credit': line.credit, 'balance': running_balance})
-        lines = processed_lines
-    context = {'accounts': accounts, 'account': account, 'lines': lines, 'total_debit': total_debit, 'total_credit': total_credit, 'final_balance': running_balance}
-    return render(request, 'accounting/general_ledger.html', context)
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
+                            <a href="/accounting/accounts/" class="btn btn-outline-secondary">إلغاء</a>
+                        </div>
+                    </form>
