@@ -1,57 +1,154 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Kasim - تسجيل الدخول</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background-color: #1e293b; display: flex; justify-content: center; align-items: center; height: 100vh; }
-        
-        .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 100%; max-width: 400px; text-align: center; }
-        .login-box h2 { color: #1e293b; margin-bottom: 10px; font-size: 32px; color: #38bdf8; letter-spacing: 2px; }
-        .login-box p { color: #64748b; margin-bottom: 30px; font-size: 14px; }
-        
-        .form-group { margin-bottom: 20px; text-align: right; }
-        .form-group label { display: block; margin-bottom: 8px; color: #475569; font-weight: 600; font-size: 14px; }
-        .form-group input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 16px; }
-        .form-group input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 5px rgba(56, 189, 248, 0.3); }
-        
-        .btn-login { background-color: #10b981; color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; margin-top: 10px; }
-        .btn-login:hover { background-color: #059669; }
-        
-        .error-msg { background-color: #fef2f2; color: #ef4444; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border: 1px solid #f87171; }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #1e293b;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: #f8fafc;
+            border-radius: 16px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+        .logo-box {
+            margin-bottom: 18px;
+        }
+        .logo-box img {
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+        }
+        .welcome-text {
+            margin: 0 0 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.6;
+        }
+        .form-group {
+            text-align: right;
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #334155;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            color: #0f172a;
+            background-color: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 13px 18px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        }
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.36);
+        }
+        .error-box {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+        }
+        ul.errorlist {
+            list-style: none;
+            padding: 0;
+            margin: 6px 0 0;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
-
-    <div class="login-box">
-        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
-        <p>مرحباً بك في نظام Kasim المحاسبي، يرجى تسجيل الدخول للمتابعة.</p>
-
-        <!-- عرض رسالة الخطأ إذا كانت بيانات الدخول خاطئة -->
-        {% if form.errors %}
-        <div class="error-msg">
-            اسم المستخدم أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.
+    <div class="login-card">
+        <div class="logo-box">
+            <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
         </div>
+
+        <p class="welcome-text">مرحباً بك في نظام Kasim المحاسبي، يرجى تسجيل الدخول للمتابعة.</p>
+
+        {% if form.non_field_errors %}
+            <div class="error-box">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
         {% endif %}
 
-        <form method="POST" action="{% url 'login' %}">
+        <form method="post" action="">
             {% csrf_token %}
-            
-            <div class="form-group">
-                <label>اسم المستخدم:</label>
-                <input type="text" name="username" required autofocus>
-            </div>
-            
-            <div class="form-group">
-                <label>كلمة المرور:</label>
-                <input type="password" name="password" required>
-            </div>
 
-            <button type="submit" class="btn-login">تسجيل الدخول</button>
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">تسجيل الدخول</button>
         </form>
     </div>
-
 </body>
 </html>
