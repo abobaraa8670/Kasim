@@ -7,12 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background-color: #f0f2f5; display: flex; height: 100vh; }
-        
-        .sidebar { width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; }
-        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 28px; color: #38bdf8; letter-spacing: 2px; }
-        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block; }
-        .sidebar a:hover, .sidebar a.active { background-color: #334155; color: #38bdf8; }
+        body { background-color: #f0f2f5; display: flex; min-height: 100vh; }
         
         .main-content { flex: 1; padding: 30px; overflow-y: auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
@@ -34,21 +29,7 @@
 </head>
 <body>
 
-    <div class="sidebar">
-        <h2>𝗞𝔸𝘚𝕀𝕄</h2>
-        <a href="/accounting/dashboard/" class="active">لوحة التحكم</a>
-        <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
-        <a href="/accounting/journal-entries/">عرض القيود</a>
-        <a href="/accounting/accounts/">شجرة الحسابات</a>
-        <a href="/accounting/trial-balance/">ميزان المراجعة</a>
-        <a href="/accounting/income-statement/">قائمة الدخل</a>
-        <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        
-        <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
-            {% csrf_token %}
-            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold;">تسجيل الخروج 🚪</button>
-        </form>
-    </div>
+    {% include 'accounting/sidebar.html' %}
 
     <div class="main-content">
         <div class="header">
