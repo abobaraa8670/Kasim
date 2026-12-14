@@ -70,6 +70,7 @@
     <a href="/accounting/trial-balance/" class="{% if request.path == '/accounting/trial-balance/' %}active{% endif %}">ميزان المراجعة</a>
     <a href="/accounting/income-statement/" class="{% if request.path == '/accounting/income-statement/' %}active{% endif %}">قائمة الدخل</a>
     <a href="/accounting/balance-sheet/" class="{% if request.path == '/accounting/balance-sheet/' %}active{% endif %}">الميزانية العمومية</a>
+    <a href="/accounting/users/" class="{% if '/accounting/users/' in request.path %}active{% endif %}">إدارة المستخدمين</a>
 
     <form action="{% url 'logout' %}" method="post" class="logout-form">
         {% csrf_token %}
