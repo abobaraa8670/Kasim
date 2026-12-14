@@ -4,89 +4,85 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تعديل حساب - النظام المحاسبي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
         body {
-            background-color: #f4f6f9;
-            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+            background-color: #f0f2f5;
+            color: #0f172a;
+            margin: 0;
         }
-        .sidebar-dark {
-            background-color: #111827;
-            min-height: 100vh;
-            color: #f9fafb;
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
         }
-        .sidebar-dark a {
-            color: #d1d5db;
-            text-decoration: none;
-            display: block;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 4px;
+        .page-header-title {
+            color: #1e293b;
+            font-weight: 700;
         }
-        .sidebar-dark a:hover, .sidebar-dark a.active {
-            background-color: #1f2937;
-            color: #ffffff;
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+            border-top: 4px solid #38bdf8 !important;
         }
     </style>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <!-- القائمة الداكنة الجانبية -->
-        <aside class="col-md-3 col-lg-2 sidebar-dark p-3">
-            <h5 class="fw-bold mb-4 text-white">النظام المحاسبي</h5>
-            <a href="/accounting/dashboard/">لوحة التحكم</a>
-            <a href="/accounting/accounts/" class="active">شجرة الحسابات</a>
-            <a href="/accounting/journal-entries/">قيود اليومية</a>
-            <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
-            <a href="/accounting/general-ledger/">دفتر الأستاذ</a>
-            <a href="/accounting/trial-balance/">ميزان المراجعة</a>
-            <a href="/accounting/income-statement/">قائمة الدخل</a>
-            <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
-            <a href="/accounting/users/">المستخدمون</a>
-        </aside>
+<div class="d-flex min-vh-100">
+    {% include 'accounting/sidebar.html' %}
 
-        <!-- محتوى الصفحة -->
-        <main class="col-md-9 col-lg-10 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold mb-0">تعديل حساب: {{ account.code }} - {{ account.name }}</h3>
-                <a href="/accounting/accounts/" class="btn btn-secondary">العودة إلى شجرة الحسابات</a>
+    <!-- محتوى الصفحة -->
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="page-header-title mb-0">تعديل حساب: {{ account.code }} - {{ account.name }}</h3>
+            <a href="/accounting/accounts/" class="btn btn-secondary">العودة إلى شجرة الحسابات</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">رمز الحساب</label>
+                            <input type="text" name="code" class="form-control" value="{{ account.code }}" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">اسم الحساب</label>
+                            <input type="text" name="name" class="form-control" value="{{ account.name }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">نوع الحساب</label>
+                            <select name="account_type" class="form-select" required>
+                                <option value="ASSET" {% if account.account_type == 'ASSET' %}selected{% endif %}>أصل (Asset)</option>
+                                <option value="LIABILITY" {% if account.account_type == 'LIABILITY' %}selected{% endif %}>خصم (Liability)</option>
+                                <option value="EQUITY" {% if account.account_type == 'EQUITY' %}selected{% endif %}>حقوق ملكية (Equity)</option>
+                                <option value="REVENUE" {% if account.account_type == 'REVENUE' %}selected{% endif %}>إيراد (Revenue)</option>
+                                <option value="EXPENSE" {% if account.account_type == 'EXPENSE' %}selected{% endif %}>مصروف (Expense)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
+                        <a href="/accounting/accounts/" class="btn btn-outline-secondary">إلغاء</a>
+                    </div>
+                </form>
             </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-danger">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <form method="post">
-                        {% csrf_token %}
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">رمز الحساب</label>
-                                <input type="text" name="code" class="form-control" value="{{ account.code }}" required>
-                            </div>
-                            <div class="col-md-5">
-                                <label class="form-label fw-semibold">اسم الحساب</label>
-                                <input type="text" name="name" class="form-control" value="{{ account.name }}" required>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label fw-semibold">نوع الحساب</label>
-                                <select name="account_type" class="form-select" required>
-                                    <option value="ASSET" {% if account.account_type == 'ASSET' %}selected{% endif %}>أصل (Asset)</option>
-                                    <option value="LIABILITY" {% if account.account_type == 'LIABILITY' %}selected{% endif %}>خصم (Liability)</option>
-                                    <option value="EQUITY" {% if account.account_type == 'EQUITY' %}selected{% endif %}>حقوق ملكية (Equity)</option>
-                                    <option value="REVENUE" {% if account.account_type == 'REVENUE' %}selected{% endif %}>إيراد (Revenue)</option>
-                                    <option value="EXPENSE" {% if account.account_type == 'EXPENSE' %}selected{% endif %}>مصروف (Expense)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="d-flex gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
-                            <a href="/accounting/accounts/" class="btn btn-outline-secondary">إلغاء</a>
-                        </div>
-                    </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

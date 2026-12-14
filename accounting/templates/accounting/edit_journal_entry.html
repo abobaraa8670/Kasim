@@ -4,135 +4,126 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تعديل قيد يومية - النظام المحاسبي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
         body {
-            background-color: #f4f6f9;
-            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+            background-color: #f0f2f5;
+            color: #0f172a;
+            margin: 0;
         }
-        .sidebar-dark {
-            background-color: #111827;
-            min-height: 100vh;
-            color: #f9fafb;
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
         }
-        .sidebar-dark a {
-            color: #d1d5db;
-            text-decoration: none;
-            display: block;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 4px;
+        .page-header-title {
+            color: #1e293b;
+            font-weight: 700;
         }
-        .sidebar-dark a:hover, .sidebar-dark a.active {
-            background-color: #1f2937;
-            color: #ffffff;
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+            border-top: 4px solid #38bdf8 !important;
         }
     </style>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-        <aside class="col-md-3 col-lg-2 sidebar-dark p-3">
-            <h5 class="fw-bold mb-4 text-white">النظام المحاسبي</h5>
-            <a href="/accounting/dashboard/">لوحة التحكم</a>
-            <a href="/accounting/accounts/">شجرة الحسابات</a>
-            <a href="/accounting/journal-entries/" class="active">قيود اليومية</a>
-            <a href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
-            <a href="/accounting/general-ledger/">دفتر الأستاذ</a>
-            <a href="/accounting/trial-balance/">ميزان المراجعة</a>
-            <a href="/accounting/income-statement/">قائمة الدخل</a>
-            <a href="/accounting/balance-sheet/">الميزانية العمومية</a>
-            <a href="/accounting/users/">المستخدمون</a>
-        </aside>
+<div class="d-flex min-vh-100">
+    {% include 'accounting/sidebar.html' %}
 
-        <main class="col-md-9 col-lg-10 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold mb-0">تعديل قيد يومية #{{ entry.id }}</h3>
-                <a href="/accounting/journal-entries/" class="btn btn-secondary">العودة إلى قيود اليومية</a>
+    <!-- محتوى الصفحة -->
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="page-header-title mb-0">تعديل قيد يومية #{{ entry.id }}</h3>
+            <a href="/accounting/journal-entries/" class="btn btn-secondary">العودة إلى قيود اليومية</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">التاريخ</label>
+                            <input type="date" name="date" class="form-control" value="{{ entry.date|date:'Y-m-d' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">رقم المرجع</label>
+                            <input type="text" name="reference" class="form-control" value="{{ entry.reference|default:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">البيان / الوصف</label>
+                            <input type="text" name="description" class="form-control" value="{{ entry.description }}" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="fw-bold mb-3">سطور القيد (مدين / دائن)</h5>
+
+                    <div class="row g-3 mb-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">الحساب الأول</label>
+                            <select name="account_1" class="form-select" required>
+                                <option value="">-- اختر الحساب --</option>
+                                {% for acc in accounts %}
+                                    <option value="{{ acc.id }}" {% if line1 and line1.account_id == acc.id %}selected{% endif %}>
+                                        {{ acc.code }} - {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">مدين</label>
+                            <input type="number" step="0.01" name="debit_1" class="form-control" value="{{ line1.debit|default:'0.00' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">دائن</label>
+                            <input type="number" step="0.01" name="credit_1" class="form-control" value="{{ line1.credit|default:'0.00' }}">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">الحساب الثاني</label>
+                            <select name="account_2" class="form-select" required>
+                                <option value="">-- اختر الحساب --</option>
+                                {% for acc in accounts %}
+                                    <option value="{{ acc.id }}" {% if line2 and line2.account_id == acc.id %}selected{% endif %}>
+                                        {{ acc.code }} - {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">مدين</label>
+                            <input type="number" step="0.01" name="debit_2" class="form-control" value="{{ line2.debit|default:'0.00' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">دائن</label>
+                            <input type="number" step="0.01" name="credit_2" class="form-control" value="{{ line2.credit|default:'0.00' }}">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
+                        <a href="/accounting/journal-entries/" class="btn btn-outline-secondary">إلغاء</a>
+                    </div>
+                </form>
             </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-danger">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <form method="post">
-                        {% csrf_token %}
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">التاريخ</label>
-                                <input type="date" name="date" class="form-control" value="{{ entry.date|date:'Y-m-d' }}" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">رقم المرجع</label>
-                                <input type="text" name="reference" class="form-control" value="{{ entry.reference|default:'' }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">البيان / الوصف</label>
-                                <input type="text" name="description" class="form-control" value="{{ entry.description }}" required>
-                            </div>
-                        </div>
-
-                        <hr class="my-4">
-                        <h5 class="fw-bold mb-3">سطور القيد (مدين / دائن)</h5>
-
-                        <div class="row g-3 mb-3 align-items-end">
-                            <div class="col-md-6">
-                                <label class="form-label">الحساب الأول</label>
-                                <select name="account_1" class="form-select" required>
-                                    <option value="">-- اختر الحساب --</option>
-                                    {% for acc in accounts %}
-                                        <option value="{{ acc.id }}" {% if line1 and line1.account_id == acc.id %}selected{% endif %}>
-                                            {{ acc.code }} - {{ acc.name }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">مدين</label>
-                                <input type="number" step="0.01" name="debit_1" class="form-control" value="{{ line1.debit|default:'0.00' }}">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">دائن</label>
-                                <input type="number" step="0.01" name="credit_1" class="form-control" value="{{ line1.credit|default:'0.00' }}">
-                            </div>
-                        </div>
-
-                        <div class="row g-3 mb-4 align-items-end">
-                            <div class="col-md-6">
-                                <label class="form-label">الحساب الثاني</label>
-                                <select name="account_2" class="form-select" required>
-                                    <option value="">-- اختر الحساب --</option>
-                                    {% for acc in accounts %}
-                                        <option value="{{ acc.id }}" {% if line2 and line2.account_id == acc.id %}selected{% endif %}>
-                                            {{ acc.code }} - {{ acc.name }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">مدين</label>
-                                <input type="number" step="0.01" name="debit_2" class="form-control" value="{{ line2.debit|default:'0.00' }}">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">دائن</label>
-                                <input type="number" step="0.01" name="credit_2" class="form-control" value="{{ line2.credit|default:'0.00' }}">
-                            </div>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
-                            <a href="/accounting/journal-entries/" class="btn btn-outline-secondary">إلغاء</a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </main>
-    </div>
+        </div>
+    </main>
 </div>
 </body>
 </html>
