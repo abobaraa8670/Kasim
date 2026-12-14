@@ -14,10 +14,12 @@ SECRET_KEY = 'django-insecure-k*1c1j+8^m&m2=^x!h$k#j1l0!5w3v9o=2z7r4q8s1t6u9v0w'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # تم تحويله إلى False ليكون جاهزاً للنشر
-DEBUG = True
-
-ALLOWED_HOSTS = ['*'] # سنقوم بتحديد الدومين الخاص بك لاحقاً
-
+DEBUG = False
+ALLOWED_HOSTS = [
+    'kasim-fie0.onrender.com',
+    'localhost',
+    '127.0.0.1',
+]
 
 # Application definition
 
