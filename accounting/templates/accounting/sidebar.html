@@ -1,79 +1,26 @@
-<style>
-    .sidebar {
-        width: 250px;
-        min-height: 100vh;
-        background-color: #1e293b;
-        color: white;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        flex-shrink: 0;
-        font-family: 'Cairo', sans-serif;
-    }
+{% load static %}
+<div class="sidebar" style="width: 250px; background-color: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; min-height: 100vh;">
+    <div style="text-align: center; margin-bottom: 25px; padding: 5px 0;">
+        <img src="{% static 'img/kasim_logo.jpg' %}" 
+             alt="KASIM" 
+             style="width: 100%; max-width: 220px; height: auto; border-radius: 10px; display: block; margin: 0 auto; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35); transition: transform 0.3s ease;">
+    </div>
 
-    .sidebar h2 {
-        text-align: center;
-        margin-bottom: 30px;
-        font-size: 28px;
-        color: #38bdf8;
-        letter-spacing: 2px;
-        font-weight: 700;
-    }
+    <a href="/accounting/dashboard/" class="{% if '/dashboard/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">لوحة التحكم</a>
+    <a href="/accounting/add-journal-entry/" class="{% if '/add-journal-entry/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">إضافة قيد يومية</a>
+    <a href="/accounting/journal-entries/" class="{% if '/journal-entries/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">عرض القيود</a>
+    <a href="/accounting/accounts/" class="{% if '/accounts/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">شجرة الحسابات</a>
+    <a href="/accounting/trial-balance/" class="{% if '/trial-balance/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">ميزان المراجعة</a>
+    <a href="/accounting/income-statement/" class="{% if '/income-statement/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">قائمة الدخل</a>
+    <a href="/accounting/balance-sheet/" class="{% if '/balance-sheet/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">الميزانية العمومية</a>
+    <a href="/accounting/users/" class="{% if '/accounting/users/' in request.path %}active{% endif %}" style="color: #cbd5e1; text-decoration: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; transition: 0.3s; display: block;">إدارة المستخدمين</a>
 
-    .sidebar a {
-        color: #cbd5e1;
-        text-decoration: none;
-        padding: 12px 15px;
-        margin-bottom: 10px;
-        border-radius: 8px;
-        transition: 0.3s;
-        display: block;
-        font-weight: 600;
-    }
-
-    .sidebar a:hover,
-    .sidebar a.active {
-        background-color: #334155;
-        color: #38bdf8;
-    }
-
-    .sidebar .logout-form {
-        margin-top: auto;
-    }
-
-    .sidebar .logout-btn {
-        background: #ef4444;
-        color: white;
-        border: none;
-        padding: 12px 15px;
-        margin-bottom: 10px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-family: 'Cairo', sans-serif;
-        font-size: 16px;
-        width: 100%;
-        font-weight: bold;
-        transition: 0.3s;
-    }
-
-    .sidebar .logout-btn:hover {
-        background: #dc2626;
-    }
-</style>
-
-<aside class="sidebar">
-    <h2>𝗞𝔸𝘚𝕀𝕄</h2>
-    <a href="/accounting/dashboard/" class="{% if request.path == '/accounting/dashboard/' %}active{% endif %}">لوحة التحكم</a>
-    <a href="/accounting/add-journal-entry/" class="{% if request.path == '/accounting/add-journal-entry/' %}active{% endif %}">إضافة قيد يومية</a>
-    <a href="/accounting/journal-entries/" class="{% if request.path == '/accounting/journal-entries/' %}active{% endif %}">عرض القيود</a>
-    <a href="/accounting/accounts/" class="{% if request.path == '/accounting/accounts/' %}active{% endif %}">شجرة الحسابات</a>
-    <a href="/accounting/trial-balance/" class="{% if request.path == '/accounting/trial-balance/' %}active{% endif %}">ميزان المراجعة</a>
-    <a href="/accounting/income-statement/" class="{% if request.path == '/accounting/income-statement/' %}active{% endif %}">قائمة الدخل</a>
-    <a href="/accounting/balance-sheet/" class="{% if request.path == '/accounting/balance-sheet/' %}active{% endif %}">الميزانية العمومية</a>
-    <a href="/accounting/users/" class="{% if '/accounting/users/' in request.path %}active{% endif %}">إدارة المستخدمين</a>
-
-    <form action="{% url 'logout' %}" method="post" class="logout-form">
+    <form action="{% url 'logout' %}" method="post" style="margin-top: auto;">
         {% csrf_token %}
-        <button type="submit" class="logout-btn">تسجيل الخروج 🚪</button>
+        <button type="submit" style="background: #ef4444; color: white; border: none; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 16px; width: 100%; font-weight: bold; transition: 0.3s;">تسجيل الخروج 🚪</button>
     </form>
-</aside>
+</div>
+
+<style>
+    .sidebar a:hover, .sidebar a.active { background-color: #334155 !important; color: #38bdf8 !important; font-weight: 600; }
+</style>
