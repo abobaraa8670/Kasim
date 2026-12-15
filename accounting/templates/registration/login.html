@@ -134,7 +134,7 @@
             </div>
         {% endif %}
 
-        <form method="post" action="">
+        <form method="post" action="" autocomplete="off">
             {% csrf_token %}
 
             {% for field in form %}
@@ -150,5 +150,22 @@
             <button type="submit" class="submit-btn">تسجيل الدخول</button>
         </form>
     </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const usernameInput = document.querySelector('input[name="username"]');
+            const passwordInput = document.querySelector('input[name="password"]');
+
+            if (usernameInput) {
+                usernameInput.setAttribute("autocomplete", "off");
+                usernameInput.setAttribute("autocorrect", "off");
+                usernameInput.setAttribute("autocapitalize", "off");
+                usernameInput.setAttribute("spellcheck", "false");
+            }
+            if (passwordInput) {
+                passwordInput.setAttribute("autocomplete", "new-password");
+            }
+        });
+    </script>
 </body>
 </html>

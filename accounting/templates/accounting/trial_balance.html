@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -30,7 +31,7 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
             border-top: 4px solid #38bdf8 !important;
         }
-        .print-only-brand {
+        .print-header-box {
             display: none;
         }
         @media print {
@@ -55,25 +56,34 @@
                 padding: 15mm !important;
                 margin: 0 !important;
             }
-            .print-only-brand {
-                display: block !important;
-                text-align: center;
-                font-size: 18px;
-                font-weight: 700;
-                color: #0f172a;
-                margin-bottom: 12px;
-                padding-bottom: 8px;
-                border-bottom: 2px solid #0f172a;
+            .print-header-box {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 18px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .print-logo {
+                max-width: 135px;
+                height: auto;
+                border-radius: 8px;
+                display: block;
+            }
+            .print-report-meta {
+                text-align: left;
+                color: #475569;
+                font-size: 12px;
             }
             .page-header-title {
-                font-size: 19px !important;
-                margin-bottom: 12px !important;
+                font-size: 20px !important;
+                margin-bottom: 0 !important;
             }
             .card {
                 box-shadow: none !important;
                 border: 1px solid #cbd5e1 !important;
-                border-top: 3px solid #0f172a !important;
-                border-radius: 6px !important;
+                border-top: none !important;
+                border-radius: 8px !important;
             }
             .table {
                 font-size: 13px;
@@ -87,7 +97,11 @@
 
     <!-- محتوى الصفحة -->
     <main class="main-content">
-        <div class="print-only-brand">نظام KASIM المحاسبي</div>
+        <div class="print-header-box">
+            <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="print-logo">
+            <div class="print-report-meta">تقرير مالي رسمي</div>
+        </div>
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="page-header-title mb-0">ميزان المراجعة</h3>
             <button type="button" class="btn btn-outline-dark no-print" onclick="window.print();">طباعة التقرير</button>
