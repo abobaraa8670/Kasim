@@ -16,6 +16,68 @@
             color: #0f172a;
             margin: 0;
         }
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+        .sidebar-panel {
+            width: 250px;
+            min-width: 250px;
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar-brand {
+            text-align: center;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .sidebar-brand img {
+            max-height: 75px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-link {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .sidebar-link:hover {
+            background-color: rgba(56, 189, 248, 0.16);
+            color: #ffffff;
+        }
+        .sidebar-link.active-link {
+            background-color: #38bdf8;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .logout-btn {
+            width: 100%;
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
         .main-content {
             flex: 1;
             min-width: 0;
@@ -26,9 +88,26 @@
             font-weight: 700;
         }
         .card {
+            background-color: #ffffff;
             border-radius: 15px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
             border-top: 4px solid #38bdf8 !important;
+        }
+        .report-header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-right: 5px solid #0f172a;
+        }
+        .report-logo {
+            max-height: 68px;
+            border-radius: 10px;
         }
         .summary-pill {
             background-color: #f8fafc;
@@ -43,9 +122,13 @@
             .no-print {
                 display: none !important;
             }
-            .main-content {
-                padding: 10px;
+            .layout-wrapper {
+                display: block;
             }
+            .main-content {
+                padding: 8px;
+            }
+            .report-header-box,
             .card {
                 box-shadow: none !important;
                 border-top: 2px solid #0f172a !important;
@@ -54,19 +137,54 @@
     </style>
 </head>
 <body>
-<div class="d-flex min-vh-100">
-    <div class="no-print">
-        {% include 'accounting/sidebar.html' %}
-    </div>
+<div class="layout-wrapper">
+    <aside class="sidebar-panel no-print">
+        <div>
+            <div class="sidebar-brand">
+                <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM Logo">
+                <h5 class="fw-bold mb-0 text-info">KASIM</h5>
+                <small class="text-light opacity-75">النظام المحاسبي المتكامل</small>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="/accounting/dashboard/" class="sidebar-link {% if request.path == '/accounting/dashboard/' %}active-link{% endif %}">لوحة التحكم</a></li>
+                <li><a href="/accounting/add-journal-entry/" class="sidebar-link {% if request.path == '/accounting/add-journal-entry/' %}active-link{% endif %}">إضافة قيد يومية</a></li>
+                <li><a href="/accounting/journal-entries/" class="sidebar-link {% if request.path == '/accounting/journal-entries/' %}active-link{% endif %}">عرض القيود</a></li>
+                <li><a href="/accounting/accounts/" class="sidebar-link {% if request.path == '/accounting/accounts/' %}active-link{% endif %}">شجرة الحسابات</a></li>
+                <li><a href="/accounting/general-ledger/" class="sidebar-link {% if request.path == '/accounting/general-ledger/' %}active-link{% endif %}">دفتر الأستاذ العام</a></li>
+                <li><a href="/accounting/trial-balance/" class="sidebar-link {% if request.path == '/accounting/trial-balance/' %}active-link{% endif %}">ميزان المراجعة</a></li>
+                <li><a href="/accounting/income-statement/" class="sidebar-link {% if request.path == '/accounting/income-statement/' %}active-link{% endif %}">قائمة الدخل</a></li>
+                <li><a href="/accounting/balance-sheet/" class="sidebar-link {% if request.path == '/accounting/balance-sheet/' %}active-link{% endif %}">الميزانية العمومية</a></li>
+                {% if request.user.is_superuser %}
+                <li><a href="/accounting/users/" class="sidebar-link {% if request.path == '/accounting/users/' %}active-link{% endif %}">إدارة المستخدمين</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="pt-3 mt-4" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
+            <form method="post" action="/accounting/logout/">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">تسجيل الخروج</button>
+            </form>
+        </div>
+    </aside>
 
     <main class="main-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="page-header-title mb-0">دفتر الأستاذ العام</h3>
-                {% if account %}
-                    <small class="text-muted">الحساب: {{ account.code }} - {{ account.name }} ({{ account.get_account_type_display }})</small>
-                {% endif %}
+        <div class="report-header-box">
+            <div class="d-flex align-items-center gap-3">
+                <img src="/static/accounting/images/kasim_logo.jpg" alt="شعار KASIM" class="report-logo">
+                <div>
+                    <h3 class="page-header-title mb-1">دفتر الأستاذ العام - KASIM</h3>
+                    {% if account %}
+                        <div class="text-muted fw-semibold">
+                            الحساب: {{ account.code }} - {{ account.name }} ({{ account.get_account_type_display }})
+                        </div>
+                    {% else %}
+                        <div class="text-muted">كشف تفصيلي لحركة الحسابات والأرصدة التراكمية</div>
+                    {% endif %}
+                </div>
             </div>
+
             {% if account %}
                 <button type="button" onclick="window.print()" class="btn btn-outline-dark no-print">طباعة التقرير</button>
             {% endif %}

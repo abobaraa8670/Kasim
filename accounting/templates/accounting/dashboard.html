@@ -1,252 +1,199 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasim - لوحة التحكم</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>لوحة التحكم - Kasim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <style>
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
             font-family: 'Cairo', sans-serif;
         }
-
         body {
-            background: linear-gradient(135deg, #eef2f7 0%, #e2e8f0 100%);
+            background-color: #f0f2f5;
+            color: #0f172a;
+            margin: 0;
+        }
+        .layout-wrapper {
             display: flex;
             min-height: 100vh;
-            color: #0f172a;
+            width: 100%;
         }
-
+        .sidebar-panel {
+            width: 250px;
+            min-width: 250px;
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar-brand {
+            text-align: center;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .sidebar-brand img {
+            max-height: 75px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sidebar-link {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .sidebar-link:hover {
+            background-color: rgba(56, 189, 248, 0.16);
+            color: #ffffff;
+        }
+        .sidebar-link.active-link {
+            background-color: #38bdf8;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .logout-btn {
+            width: 100%;
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
         .main-content {
             flex: 1;
-            padding: 32px;
-            overflow-y: auto;
+            min-width: 0;
+            padding: 30px;
         }
-
-        .header {
+        .page-header-title {
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .report-header-box {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 28px;
-        }
-
-        .header h1 {
-            color: #0f172a;
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .header .user-info {
-            background: rgba(255, 255, 255, 0.92);
-            color: #1e293b;
-            padding: 10px 22px;
-            border-radius: 999px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            font-weight: 700;
-            font-size: 14px;
-        }
-
-        .showcase-hero {
-            position: relative;
-            background: linear-gradient(125deg, #091326 0%, #0f2442 52%, #13355c 100%);
-            border-radius: 24px;
-            padding: 44px 36px;
-            color: #ffffff;
-            overflow: hidden;
-            box-shadow: 0 22px 48px rgba(9, 19, 38, 0.22);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            margin-bottom: 28px;
-        }
-
-        .showcase-hero::before {
-            content: "";
-            position: absolute;
-            width: 340px;
-            height: 340px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
-            top: -110px;
-            left: -90px;
-            pointer-events: none;
-        }
-
-        .showcase-hero::after {
-            content: "";
-            position: absolute;
-            width: 280px;
-            height: 280px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%);
-            bottom: -110px;
-            right: -70px;
-            pointer-events: none;
-        }
-
-        .showcase-inner {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            max-width: 720px;
-            margin: 0 auto;
-        }
-
-        .brand-badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(125, 211, 252, 0.35);
-            color: #bae6fd;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            margin-bottom: 22px;
-        }
-
-        .logo-frame {
-            background: rgba(255, 255, 255, 0.04);
-            padding: 14px 22px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+            gap: 16px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 18px 22px;
             margin-bottom: 24px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-right: 5px solid #0f172a;
         }
-
-        .logo-frame:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 22px 42px rgba(0, 0, 0, 0.42);
+        .report-logo {
+            max-height: 68px;
+            border-radius: 10px;
         }
-
-        .logo-frame img {
-            display: block;
-            width: 100%;
-            max-width: 310px;
-            height: auto;
-            border-radius: 14px;
-        }
-
-        .showcase-title {
-            font-size: 26px;
-            font-weight: 800;
-            line-height: 1.45;
-            margin-bottom: 12px;
-            color: #f8fafc;
-        }
-
-        .showcase-subtitle {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #cbd5e1;
-            max-width: 580px;
-        }
-
-        .pillars-grid {
+        .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
+            gap: 18px;
         }
-
-        .pillar-card {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 24px 22px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-            border: 1px solid #e2e8f0;
-            border-bottom: 4px solid #0284c7;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        .stat-card {
+            background-color: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #38bdf8;
         }
-
-        .pillar-card:nth-child(2) {
-            border-bottom-color: #0d9488;
-        }
-
-        .pillar-card:nth-child(3) {
-            border-bottom-color: #2563eb;
-        }
-
-        .pillar-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
-        }
-
-        .pillar-card h3 {
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
+        .stat-label {
+            color: #64748b;
+            font-size: 0.95rem;
             margin-bottom: 8px;
         }
-
-        .pillar-card p {
-            font-size: 14px;
-            line-height: 1.7;
-            color: #64748b;
-        }
-
-        @media (max-width: 600px) {
-            .main-content {
-                padding: 20px 16px;
-            }
-
-            .showcase-hero {
-                padding: 32px 20px;
-                border-radius: 20px;
-            }
-
-            .showcase-title {
-                font-size: 21px;
-            }
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0f172a;
         }
     </style>
 </head>
 <body>
+<div class="layout-wrapper">
+    <aside class="sidebar-panel">
+        <div>
+            <div class="sidebar-brand">
+                <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM Logo">
+                <h5 class="fw-bold mb-0 text-info">KASIM</h5>
+                <small class="text-light opacity-75">النظام المحاسبي المتكامل</small>
+            </div>
 
-    {% include 'accounting/sidebar.html' %}
-
-    <div class="main-content">
-        <div class="header">
-            <h1>مرحباً بك في نظام Kasim المحاسبي</h1>
-            <div class="user-info">المستخدم: {{ request.user.username }}</div>
+            <ul class="sidebar-menu">
+                <li><a href="/accounting/dashboard/" class="sidebar-link active-link">لوحة التحكم</a></li>
+                <li><a href="/accounting/add-journal-entry/" class="sidebar-link">إضافة قيد يومية</a></li>
+                <li><a href="/accounting/journal-entries/" class="sidebar-link">عرض القيود</a></li>
+                <li><a href="/accounting/accounts/" class="sidebar-link">شجرة الحسابات</a></li>
+                <li><a href="/accounting/general-ledger/" class="sidebar-link">دفتر الأستاذ العام</a></li>
+                <li><a href="/accounting/trial-balance/" class="sidebar-link">ميزان المراجعة</a></li>
+                <li><a href="/accounting/income-statement/" class="sidebar-link">قائمة الدخل</a></li>
+                <li><a href="/accounting/balance-sheet/" class="sidebar-link">الميزانية العمومية</a></li>
+                {% if request.user.is_superuser %}
+                <li><a href="/accounting/users/" class="sidebar-link">إدارة المستخدمين</a></li>
+                {% endif %}
+            </ul>
         </div>
 
-        <section class="showcase-hero" aria-label="هوية نظام KASIM">
-            <div class="showcase-inner">
-                <span class="brand-badge">منظومة إدارة وحسابات متكاملة</span>
-                <div class="logo-frame">
-                    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار نظام KASIM">
+        <div class="pt-3 mt-4" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
+            <form method="post" action="/accounting/logout/">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">تسجيل الخروج</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="report-header-box">
+            <div class="d-flex align-items-center gap-3">
+                <img src="/static/accounting/images/kasim_logo.jpg" alt="شعار KASIM" class="report-logo">
+                <div>
+                    <h3 class="page-header-title mb-1">لوحة التحكم - KASIM</h3>
+                    <div class="text-muted">ملخص الأرصدة والنتائج المالية الرئيسية</div>
                 </div>
-                <h2 class="showcase-title">دقة في الأداء، ووقار في الحضور</h2>
-                <p class="showcase-subtitle">
-                    واجهة عمل هادئة ومنظمة تحفظ خصوصية بياناتك المالية في الواجهة الأمامية، وتتيح لك الانتقال السلس إلى القيود والتقارير والإدارة عبر القائمة الجانبية.
-                </p>
-            </div>
-        </section>
-
-        <div class="pillars-grid">
-            <div class="pillar-card">
-                <h3>خصوصية وهدوء</h3>
-                <p>واجهة أمامية أنيقة تحمي الموقف المالي من النظرات العابرة وتُبقي تركيزك على سير العمل.</p>
-            </div>
-            <div class="pillar-card">
-                <h3>انضباط محاسبي</h3>
-                <p>تنظيم واضح للقيود والسجلات والتقارير المالية بما يخدم دقة المتابعة اليومية.</p>
-            </div>
-            <div class="pillar-card">
-                <h3>وصول مرن وسريع</h3>
-                <p>تنقّل مباشر ومنظم بين مختلف أقسام النظام عبر القائمة الجانبية دون ازدحام بصري.</p>
             </div>
         </div>
-    </div>
 
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">إجمالي الأصول</div>
+                <div class="stat-value">{{ total_assets }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">إجمالي الخصوم</div>
+                <div class="stat-value">{{ total_liabilities }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">إجمالي الإيرادات</div>
+                <div class="stat-value">{{ total_revenue }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">إجمالي المصروفات</div>
+                <div class="stat-value">{{ total_expense }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">صافي الدخل</div>
+                <div class="stat-value">{{ net_income }}</div>
+            </div>
+        </div>
+    </main>
+</div>
 </body>
 </html>
