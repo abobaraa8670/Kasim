@@ -233,7 +233,8 @@ def delete_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, id=entry_id)
     if request.method == 'POST':
         entry.delete()
-    return redirect('/accounting/journal-entries/')
+        messages.success(request, "تم حذف القيد بنجاح.")
+    return redirect('journal_entries_list')
 
 
 @login_required
@@ -334,16 +335,26 @@ def users_list(request):
 @user_passes_test(is_admin)
 def add_user(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        is_staff = request.POST.get('is_staff') == 'on'
         is_superuser = request.POST.get('is_superuser') == 'on'
-        if username and password:
+
+        if not username or not password:
+            messages.error(request, "يرجى إدخال اسم المستخدم وكلمة المرور.")
+        elif User.objects.filter(username=username).exists():
+            messages.error(request, "اسم المستخدم مستخدم بالفعل.")
+        else:
             user = User.objects.create_user(username=username, password=password)
             if is_superuser:
                 user.is_superuser = True
                 user.is_staff = True
-                user.save()
-            return redirect('/accounting/users/')
+            elif is_staff:
+                user.is_staff = True
+            user.save()
+            messages.success(request, "تم إنشاء المستخدم بنجاح.")
+            return redirect('users_list')
+
     return render(request, 'accounting/add_user.html')
 
 
