@@ -314,6 +314,40 @@ def delete_journal_entry(request, entry_id):
     return redirect('journal_entries_list')
 
 
+def _edit_entry_form_context(entry, lines, accounts, post_data=None):
+    line1 = lines[0] if len(lines) > 0 else None
+    line2 = lines[1] if len(lines) > 1 else None
+
+    if post_data is not None:
+        return {
+            'entry': entry,
+            'accounts': accounts,
+            'form_date': post_data.get('date', ''),
+            'form_reference': post_data.get('reference', ''),
+            'form_description': post_data.get('description', ''),
+            'acc1_selected': str(post_data.get('account_1') or ''),
+            'debit1_val': post_data.get('debit_1', '0.00'),
+            'credit1_val': post_data.get('credit_1', '0.00'),
+            'acc2_selected': str(post_data.get('account_2') or ''),
+            'debit2_val': post_data.get('debit_2', '0.00'),
+            'credit2_val': post_data.get('credit_2', '0.00'),
+        }
+
+    return {
+        'entry': entry,
+        'accounts': accounts,
+        'form_date': entry.date.strftime('%Y-%m-%d') if entry.date else '',
+        'form_reference': entry.reference or '',
+        'form_description': entry.description or '',
+        'acc1_selected': str(line1.account_id) if line1 else '',
+        'debit1_val': f"{line1.debit.quantize(TWO_PLACES)}" if line1 else '0.00',
+        'credit1_val': f"{line1.credit.quantize(TWO_PLACES)}" if line1 else '0.00',
+        'acc2_selected': str(line2.account_id) if line2 else '',
+        'debit2_val': f"{line2.debit.quantize(TWO_PLACES)}" if line2 else '0.00',
+        'credit2_val': f"{line2.credit.quantize(TWO_PLACES)}" if line2 else '0.00',
+    }
+
+
 @login_required
 def edit_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, id=entry_id)
@@ -327,39 +361,44 @@ def edit_journal_entry(request, entry_id):
 
         if not date or not description:
             messages.error(request, "يرجى إدخال التاريخ والبيان للقيد.")
-        else:
-            lines_data, error_msg = _build_and_validate_lines(request.POST)
-            if error_msg:
-                messages.error(request, error_msg)
-            else:
-                with transaction.atomic():
-                    entry.date = date
-                    entry.description = description
-                    entry.reference = reference
-                    entry.save()
+            return render(
+                request,
+                'accounting/edit_journal_entry.html',
+                _edit_entry_form_context(entry, lines, accounts, request.POST),
+            )
 
-                    entry.lines.all().delete()
-                    for item in lines_data:
-                        JournalEntryLine.objects.create(
-                            entry=entry,
-                            account=item['account'],
-                            debit=item['debit'],
-                            credit=item['credit'],
-                        )
+        lines_data, error_msg = _build_and_validate_lines(request.POST)
+        if error_msg:
+            messages.error(request, error_msg)
+            return render(
+                request,
+                'accounting/edit_journal_entry.html',
+                _edit_entry_form_context(entry, lines, accounts, request.POST),
+            )
 
-                messages.success(request, "تم تحديث القيد بنجاح.")
-                return redirect('/accounting/journal-entries/')
+        with transaction.atomic():
+            entry.date = date
+            entry.description = description
+            entry.reference = reference
+            entry.save()
 
-    line1 = lines[0] if len(lines) > 0 else None
-    line2 = lines[1] if len(lines) > 1 else None
+            entry.lines.all().delete()
+            for item in lines_data:
+                JournalEntryLine.objects.create(
+                    entry=entry,
+                    account=item['account'],
+                    debit=item['debit'],
+                    credit=item['credit'],
+                )
 
-    context = {
-        'entry': entry,
-        'line1': line1,
-        'line2': line2,
-        'accounts': accounts,
-    }
-    return render(request, 'accounting/edit_journal_entry.html', context)
+        messages.success(request, "تم تحديث القيد بنجاح.")
+        return redirect('/accounting/journal-entries/')
+
+    return render(
+        request,
+        'accounting/edit_journal_entry.html',
+        _edit_entry_form_context(entry, lines, accounts),
+    )
 
 
 @login_required
@@ -462,6 +501,7 @@ def general_ledger(request):
     total_debit = ZERO
     total_credit = ZERO
     running_balance = ZERO
+    balance_side = 'متزن'
 
     if account_id:
         account = get_object_or_404(Account, id=account_id)
@@ -484,12 +524,19 @@ def general_ledger(request):
             processed_lines.append({
                 'date': line.entry.date,
                 'entry_id': line.entry.id,
+                'reference': line.entry.reference or '-',
                 'description': line.entry.description,
                 'debit': debit,
                 'credit': credit,
                 'balance': running_balance.quantize(TWO_PLACES),
             })
         lines = processed_lines
+
+        final_val = running_balance.quantize(TWO_PLACES)
+        if final_val > ZERO:
+            balance_side = 'مدين' if account.account_type in ('asset', 'expense') else 'دائن'
+        elif final_val < ZERO:
+            balance_side = 'دائن' if account.account_type in ('asset', 'expense') else 'مدين'
 
     context = {
         'accounts': accounts,
@@ -498,5 +545,6 @@ def general_ledger(request):
         'total_debit': total_debit.quantize(TWO_PLACES),
         'total_credit': total_credit.quantize(TWO_PLACES),
         'final_balance': running_balance.quantize(TWO_PLACES),
+        'balance_side': balance_side,
     }
     return render(request, 'accounting/general_ledger.html', context)

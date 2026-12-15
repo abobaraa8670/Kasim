@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دفتر الأستاذ - النظام المحاسبي</title>
+    <title>دفتر الأستاذ العام - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <style>
@@ -30,104 +30,129 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
             border-top: 4px solid #38bdf8 !important;
         }
+        .summary-pill {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 18px;
+        }
         @media print {
             body {
                 background-color: #ffffff;
             }
-            .main-content {
-                padding: 10px;
-            }
             .no-print {
                 display: none !important;
             }
+            .main-content {
+                padding: 10px;
+            }
             .card {
                 box-shadow: none !important;
+                border-top: 2px solid #0f172a !important;
             }
         }
     </style>
 </head>
 <body>
 <div class="d-flex min-vh-100">
-    {% include 'accounting/sidebar.html' %}
+    <div class="no-print">
+        {% include 'accounting/sidebar.html' %}
+    </div>
 
-    <!-- محتوى الصفحة -->
     <main class="main-content">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="page-header-title mb-0">دفتر الأستاذ العام</h3>
-            <button type="button" class="btn btn-outline-dark no-print" onclick="window.print();">طباعة الدفتر</button>
+            <div>
+                <h3 class="page-header-title mb-0">دفتر الأستاذ العام</h3>
+                {% if account %}
+                    <small class="text-muted">الحساب: {{ account.code }} - {{ account.name }} ({{ account.get_account_type_display }})</small>
+                {% endif %}
+            </div>
+            {% if account %}
+                <button type="button" onclick="window.print()" class="btn btn-outline-dark no-print">طباعة التقرير</button>
+            {% endif %}
         </div>
 
         <div class="card shadow-sm border-0 mb-4 no-print">
-            <div class="card-body p-4">
+            <div class="card-body p-3">
                 <form method="get" class="row g-3 align-items-end">
-                    <div class="col-md-8">
-                        <label class="form-label fw-semibold">اختر الحساب لعرض حركاته</label>
-                        <select name="account_id" class="form-select">
+                    <div class="col-md-9">
+                        <label class="form-label fw-semibold">اختر الحساب لعرض كشف حركته</label>
+                        <select name="account_id" class="form-select" required>
                             <option value="">-- اختر الحساب --</option>
                             {% for acc in accounts %}
                                 <option value="{{ acc.id }}" {% if account and account.id == acc.id %}selected{% endif %}>
-                                    {{ acc.code }} - {{ acc.name }}
+                                    {{ acc.code }} - {{ acc.name }} ({{ acc.get_account_type_display }})
                                 </option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <button type="submit" class="btn btn-primary w-100">عرض الحركات</button>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">عرض دفتر الأستاذ</button>
                     </div>
                 </form>
             </div>
         </div>
 
         {% if account %}
-            <div class="alert alert-light border shadow-sm mb-3">
-                <strong>الحساب المختار:</strong> {{ account.code }} - {{ account.name }}
-            </div>
-        {% endif %}
-
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle mb-0">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>التاريخ</th>
-                                <th>رقم القيد</th>
-                                <th>البيان</th>
-                                <th>مدين</th>
-                                <th>دائن</th>
-                                <th>الرصيد التراكمي</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in lines %}
-                                <tr>
-                                    <td>{{ row.date }}</td>
-                                    <td>#{{ row.entry_id }}</td>
-                                    <td>{{ row.description }}</td>
-                                    <td class="text-success fw-semibold">{{ row.debit }}</td>
-                                    <td class="text-danger fw-semibold">{{ row.credit }}</td>
-                                    <td class="fw-bold">{{ row.balance }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">لا توجد حركات محاسبية لعرضها.</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                        {% if lines %}
-                            <tfoot class="table-light fw-bold">
-                                <tr>
-                                    <td colspan="3">الإجمالي / الرصيد النهائي</td>
-                                    <td class="text-success">{{ total_debit }}</td>
-                                    <td class="text-danger">{{ total_credit }}</td>
-                                    <td>{{ final_balance }}</td>
-                                </tr>
-                            </tfoot>
-                        {% endif %}
-                    </table>
+            <div class="summary-pill mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="text-muted">إجمالي المدين:</span>
+                    <strong class="text-primary ms-1">{{ total_debit }}</strong>
+                </div>
+                <div>
+                    <span class="text-muted">إجمالي الدائن:</span>
+                    <strong class="text-success ms-1">{{ total_credit }}</strong>
+                </div>
+                <div>
+                    <span class="text-muted">الرصيد النهائي:</span>
+                    <strong class="ms-1">{{ final_balance }}</strong>
+                    <span class="badge bg-info text-dark ms-1">{{ balance_side }}</span>
                 </div>
             </div>
-        </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>رقم القيد</th>
+                                    <th>المرجع</th>
+                                    <th>البيان</th>
+                                    <th>مدين</th>
+                                    <th>دائن</th>
+                                    <th>الرصيد التراكمي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in lines %}
+                                    <tr>
+                                        <td>{{ row.date|date:'Y-m-d' }}</td>
+                                        <td>#{{ row.entry_id }}</td>
+                                        <td>{{ row.reference }}</td>
+                                        <td>{{ row.description }}</td>
+                                        <td class="text-primary fw-semibold">{{ row.debit }}</td>
+                                        <td class="text-success fw-semibold">{{ row.credit }}</td>
+                                        <td class="fw-bold">{{ row.balance }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">لا توجد حركات مسجلة على هذا الحساب.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 text-center text-muted">
+                    اختر حساباً من القائمة أعلاه لعرض تفاصيل حركاته ورصيده التراكمي.
+                </div>
+            </div>
+        {% endif %}
     </main>
 </div>
 </body>
