@@ -2,96 +2,119 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Kasim - شجرة الحسابات</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة الحسابات - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background-color: #f0f2f5; display: flex; min-height: 100vh; color: #0f172a; }
-
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .header h1 { color: #1e293b; font-size: 24px; }
-
-        .btn-add { background-color: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.3s; display: inline-block; }
-        .btn-add:hover { background-color: #059669; }
-
-        .table-container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid #38bdf8; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 15px; border-bottom: 1px solid #e2e8f0; text-align: right; color: #334155; }
-        th { background-color: #f8fafc; color: #64748b; font-weight: 600; }
-        tr:hover { background-color: #f1f5f9; }
-
-        .empty-msg { text-align: center; padding: 40px; color: #64748b; }
-
-        .badge { padding: 5px 10px; border-radius: 5px; font-size: 14px; font-weight: bold; }
-        .badge-asset { background-color: #d1fae5; color: #065f46; }
-        .badge-liability { background-color: #fee2e2; color: #991b1b; }
-        .badge-equity { background-color: #e0e7ff; color: #3730a3; }
-        .badge-revenue { background-color: #dcfce7; color: #166534; }
-        .badge-expense { background-color: #ffedd5; color: #9a3412; }
-
-        .btn-action { padding: 5px 10px; border-radius: 5px; cursor: pointer; font-family: 'Cairo', sans-serif; text-decoration: none; color: white; border: none; font-size: 14px; display: inline-block; margin-left: 5px; }
-        .btn-edit { background-color: #f59e0b; }
-        .btn-edit:hover { background-color: #d97706; }
-        .btn-delete { background-color: #ef4444; }
-        .btn-delete:hover { background-color: #dc2626; }
-
-        .alert { padding: 15px; background-color: #fee2e2; color: #991b1b; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f87171; font-weight: bold; text-align: center; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #0f172a;
+            margin: 0;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+        .page-header-title {
+            color: #1e293b;
+            font-weight: 700;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
+            border-top: 4px solid #38bdf8 !important;
+        }
     </style>
 </head>
 <body>
-
+<div class="d-flex min-vh-100">
     {% include 'accounting/sidebar.html' %}
 
-    <div class="main-content">
-        <div class="header">
-            <h1>شجرة الحسابات</h1>
-            <a href="/accounting/add-account/" class="btn-add">+ إضافة حساب جديد</a>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="page-header-title mb-0">شجرة الحسابات</h3>
+            <a href="/accounting/add-account/" class="btn btn-success">+ إضافة حساب جديد</a>
         </div>
 
         {% if messages %}
             {% for message in messages %}
-                <div class="alert">{{ message }}</div>
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endif %}
 
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>رقم الحساب</th>
-                        <th>اسم الحساب</th>
-                        <th>نوع الحساب</th>
-                        <th>الإجراءات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for account in accounts %}
-                    <tr>
-                        <td>{{ account.code }}</td>
-                        <td>{{ account.name }}</td>
-                        <td>
-                            <span class="badge badge-{{ account.account_type }}">
-                                {{ account.get_account_type_display }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{% url 'edit_account' account.id %}" class="btn-action btn-edit">تعديل ✏️</a>
-                            <form action="{% url 'delete_account' account.id %}" method="post" style="display:inline;">
-                                {% csrf_token %}
-                                <button type="submit" onclick="return confirm('هل أنت متأكد من حذف هذا الحساب؟ لا يمكن التراجع عن هذه الخطوة.');" class="btn-action btn-delete">حذف 🗑️</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="empty-msg">لا توجد حسابات مسجلة حتى الآن.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-3">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">بحث بالكود أو اسم الحساب</label>
+                        <input type="text" name="q" class="form-control" placeholder="مثال: 101 أو الصندوق..." value="{{ q }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">نوع الحساب</label>
+                        <select name="account_type" class="form-select">
+                            <option value="">جميع الأنواع</option>
+                            <option value="asset" {% if account_type == 'asset' %}selected{% endif %}>أصول</option>
+                            <option value="liability" {% if account_type == 'liability' %}selected{% endif %}>خصوم</option>
+                            <option value="equity" {% if account_type == 'equity' %}selected{% endif %}>حقوق ملكية</option>
+                            <option value="revenue" {% if account_type == 'revenue' %}selected{% endif %}>إيرادات</option>
+                            <option value="expense" {% if account_type == 'expense' %}selected{% endif %}>مصروفات</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">تصفية</button>
+                        <a href="/accounting/accounts/" class="btn btn-outline-secondary">إعادة</a>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
 
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الكود</th>
+                                <th>اسم الحساب</th>
+                                <th>النوع</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for acc in accounts %}
+                                <tr>
+                                    <td class="fw-bold">{{ acc.code }}</td>
+                                    <td>{{ acc.name }}</td>
+                                    <td>{{ acc.get_account_type_display }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="/accounting/edit-account/{{ acc.id }}/" class="btn btn-sm btn-warning">تعديل</a>
+                                            <form method="post" action="/accounting/delete-account/{{ acc.id }}/" onsubmit="return confirm('هل أنت متأكد من حذف هذا الحساب؟');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-danger">حذف</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">لا توجد حسابات مطابقة للبحث.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
 </body>
 </html>
