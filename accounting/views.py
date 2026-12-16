@@ -97,6 +97,37 @@ def income_statement(request):
     return render(request, 'accounting/income_statement.html', context)
 
 
+def balance_sheet(request):
+    assets = _get_accounts_with_totals('asset')
+    liabilities = _get_accounts_with_totals('liability')
+    equity_accounts = _get_accounts_with_totals('equity')
+    revenues = _get_accounts_with_totals('revenue')
+    expenses = _get_accounts_with_totals('expense')
+
+    total_assets = sum((item['balance'] for item in assets), ZERO).quantize(TWO_PLACES)
+    total_liabilities = sum((item['balance'] for item in liabilities), ZERO).quantize(TWO_PLACES)
+    total_equity = sum((item['balance'] for item in equity_accounts), ZERO).quantize(TWO_PLACES)
+
+    total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
+    total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
+    net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
+
+    total_liabilities_and_equity = (total_liabilities + total_equity + net_income).quantize(TWO_PLACES)
+
+    context = {
+        'assets': assets,
+        'liabilities': liabilities,
+        'equity': equity_accounts,
+        'total_assets': total_assets,
+        'total_liabilities': total_liabilities,
+        'total_equity': total_equity,
+        'net_income': net_income,
+        'total_liabilities_and_equity': total_liabilities_and_equity,
+        'is_balanced': total_assets == total_liabilities_and_equity,
+    }
+    return render(request, 'accounting/balance_sheet.html', context)
+
+
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     if request.method == 'POST':
