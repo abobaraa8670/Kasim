@@ -134,7 +134,7 @@
             </div>
         {% endif %}
 
-        <form method="post" action="" autocomplete="off">
+        <form method="post" action="" autocomplete="on">
             {% csrf_token %}
 
             {% for field in form %}
@@ -157,13 +157,13 @@
             const passwordInput = document.querySelector('input[name="password"]');
 
             if (usernameInput) {
-                usernameInput.setAttribute("autocomplete", "off");
-                usernameInput.setAttribute("autocorrect", "off");
-                usernameInput.setAttribute("autocapitalize", "off");
-                usernameInput.setAttribute("spellcheck", "false");
+                usernameInput.setAttribute("autocomplete", "username");
+                usernameInput.removeAttribute("autocorrect");
+                usernameInput.removeAttribute("autocapitalize");
+                usernameInput.removeAttribute("spellcheck");
             }
             if (passwordInput) {
-                passwordInput.setAttribute("autocomplete", "new-password");
+                passwordInput.setAttribute("autocomplete", "current-password");
             }
         });
     </script>
