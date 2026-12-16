@@ -1,7 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -54,12 +53,10 @@ def _get_accounts_with_totals(account_type=None):
     return result
 
 
-@login_required
 def dashboard(request):
     return render(request, 'accounting/dashboard.html')
 
 
-@login_required
 def financial_summary(request):
     assets = _get_accounts_with_totals('asset')
     liabilities = _get_accounts_with_totals('liability')
@@ -82,7 +79,6 @@ def financial_summary(request):
     return render(request, 'accounting/financial_summary.html', context)
 
 
-@login_required
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     if request.method == 'POST':
@@ -144,7 +140,6 @@ def add_journal_entry(request):
     return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
 
 
-@login_required
 def journal_entries_list(request):
     q = (request.GET.get('q') or '').strip()
     date_from = (request.GET.get('date_from') or '').strip()
@@ -171,7 +166,6 @@ def journal_entries_list(request):
     })
 
 
-@login_required
 def edit_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     accounts = Account.objects.all().order_by('code', 'id')
@@ -238,7 +232,6 @@ def edit_journal_entry(request, entry_id):
     })
 
 
-@login_required
 def delete_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     if request.method == 'POST':
@@ -248,7 +241,6 @@ def delete_journal_entry(request, entry_id):
     return redirect('journal_entries_list')
 
 
-@login_required
 def accounts_list(request):
     q = (request.GET.get('q') or '').strip()
     account_type = (request.GET.get('account_type') or '').strip()
@@ -268,7 +260,6 @@ def accounts_list(request):
     })
 
 
-@login_required
 def add_account(request):
     if request.method == 'POST':
         code = (request.POST.get('code') or '').strip()
@@ -285,7 +276,6 @@ def add_account(request):
     return render(request, 'accounting/add_account.html')
 
 
-@login_required
 def edit_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
@@ -304,7 +294,6 @@ def edit_account(request, account_id):
     return render(request, 'accounting/edit_account.html', {'account': account})
 
 
-@login_required
 def delete_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
@@ -317,7 +306,6 @@ def delete_account(request, account_id):
     return redirect('accounts_list')
 
 
-@login_required
 def general_ledger(request):
     accounts = Account.objects.all().order_by('code', 'id')
     account_id = request.GET.get('account_id')
@@ -376,7 +364,6 @@ def general_ledger(request):
     })
 
 
-@login_required
 def trial_balance(request):
     items = _get_accounts_with_totals()
     rows = []
@@ -417,81 +404,3 @@ def trial_balance(request):
         'total_credit': sum_credit,
         'is_balanced': sum_debit == sum_credit,
     })
-
-
-@login_required
-def income_statement(request):
-    revenues = _get_accounts_with_totals('revenue')
-    expenses = _get_accounts_with_totals('expense')
-
-    total_revenue = sum((r['balance'] for r in revenues), ZERO).quantize(TWO_PLACES)
-    total_expense = sum((e['balance'] for e in expenses), ZERO).quantize(TWO_PLACES)
-    net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
-
-    return render(request, 'accounting/income_statement.html', {
-        'revenues': revenues,
-        'expenses': expenses,
-        'total_revenue': total_revenue,
-        'total_expense': total_expense,
-        'net_income': net_income,
-    })
-
-
-@login_required
-def balance_sheet(request):
-    assets = _get_accounts_with_totals('asset')
-    liabilities = _get_accounts_with_totals('liability')
-    equity = _get_accounts_with_totals('equity')
-
-    revenues = _get_accounts_with_totals('revenue')
-    expenses = _get_accounts_with_totals('expense')
-    total_revenue = sum((r['balance'] for r in revenues), ZERO)
-    total_expense = sum((e['balance'] for e in expenses), ZERO)
-    net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
-
-    total_assets = sum((a['balance'] for a in assets), ZERO).quantize(TWO_PLACES)
-    total_liabilities = sum((l['balance'] for l in liabilities), ZERO).quantize(TWO_PLACES)
-    total_equity_base = sum((eq['balance'] for eq in equity), ZERO).quantize(TWO_PLACES)
-    total_liabilities_and_equity = (total_liabilities + total_equity_base + net_income).quantize(TWO_PLACES)
-
-    return render(request, 'accounting/balance_sheet.html', {
-        'assets': assets,
-        'liabilities': liabilities,
-        'equity': equity,
-        'net_income': net_income,
-        'total_assets': total_assets,
-        'total_liabilities': total_liabilities,
-        'total_equity': (total_equity_base + net_income).quantize(TWO_PLACES),
-        'total_liabilities_and_equity': total_liabilities_and_equity,
-    })
-
-
-@login_required
-@user_passes_test(lambda u: u.is_superuser)
-def users_list(request):
-    users = User.objects.all().order_by('id')
-    return render(request, 'accounting/users_list.html', {'users': users})
-
-
-@login_required
-@user_passes_test(lambda u: u.is_superuser)
-def add_user(request):
-    if request.method == 'POST':
-        username = (request.POST.get('username') or '').strip()
-        password = request.POST.get('password') or ''
-        is_superuser = bool(request.POST.get('is_superuser'))
-
-        if not username or not password:
-            messages.error(request, 'يرجى إدخال اسم المستخدم وكلمة المرور.')
-        elif User.objects.filter(username=username).exists():
-            messages.error(request, 'اسم المستخدم موجود مسبقاً.')
-        else:
-            User.objects.create_user(
-                username=username,
-                password=password,
-                is_superuser=is_superuser,
-                is_staff=is_superuser,
-            )
-            messages.success(request, 'تم إنشاء المستخدم بنجاح.')
-            return redirect('users_list')
-    return render(request, 'accounting/add_user.html')

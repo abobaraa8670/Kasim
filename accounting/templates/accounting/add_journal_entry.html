@@ -36,6 +36,101 @@
             border-radius: 12px;
             padding: 14px 18px;
         }
+
+        /* نافذة معاينة الشجرة الفورية بجوار زر العودة */
+        .kasim-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        .kasim-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .kasim-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #0284c7;
+        }
+        .kasim-tree-window {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: 400px;
+            max-width: 92vw;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+            padding: 14px;
+            z-index: 1050;
+        }
+        .kasim-tree-window.is-open {
+            display: block;
+        }
+        .kasim-tree-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .kasim-tree-close {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .kasim-tree-close:hover {
+            color: #0f172a;
+        }
+        .kasim-tree-slice {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        .kasim-tree-node {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            font-size: 0.83rem;
+            color: #334155;
+        }
+        .kasim-tree-node.is-current {
+            background-color: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0c4a6e;
+            font-weight: 700;
+        }
+        .kasim-line-impact {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            line-height: 1.65;
+        }
     </style>
 </head>
 <body>
@@ -43,9 +138,28 @@
     {% include 'accounting/sidebar.html' %}
 
     <main class="main-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             <h3 class="page-header-title mb-0">إضافة قيد يومية جديد</h3>
-            <a href="/accounting/journal-entries/" class="btn btn-secondary">العودة إلى القيود</a>
+
+            <div class="kasim-header-actions">
+                <a href="/accounting/journal-entries/" class="btn btn-secondary">العودة إلى القيود</a>
+
+                <div class="kasim-live-pill" id="kasimLivePill">
+                    <span class="kasim-live-dot"></span>
+                    <span id="kasimLivePillText">معاينة الشجرة الفورية</span>
+                </div>
+
+                <div class="kasim-tree-window" id="kasimTreeWindow" aria-live="polite">
+                    <div class="kasim-tree-header">
+                        <strong class="small text-dark" id="kasimTreeTitle">محيط الحساب في الشجرة</strong>
+                        <button type="button" class="kasim-tree-close" id="kasimCloseTreeWindow" aria-label="إغلاق">&times;</button>
+                    </div>
+
+                    <div class="kasim-tree-slice" id="kasimTreeSlice"></div>
+
+                    <div class="kasim-line-impact" id="kasimLineImpact"></div>
+                </div>
+            </div>
         </div>
 
         {% if messages %}
@@ -77,10 +191,10 @@
                     <hr class="my-4">
                     <h5 class="fw-bold mb-3">سطور القيد (مدين / دائن)</h5>
 
-                    <div class="row g-3 mb-3 align-items-end">
+                    <div class="row g-3 mb-3 align-items-end journal-line-row" data-line="1">
                         <div class="col-md-6">
                             <label class="form-label">الحساب الأول</label>
-                            <select name="account_1" class="form-select" required>
+                            <select name="account" id="account1Select" class="form-select journal-account-select" required>
                                 <option value="">-- اختر الحساب --</option>
                                 {% for acc in accounts %}
                                     <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
@@ -91,18 +205,18 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" name="debit_1" class="form-control amount-input" value="{{ debit1_val }}">
+                            <input type="number" step="0.01" name="debit" id="debit1Input" class="form-control amount-input" value="{{ debit1_val }}">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" name="credit_1" class="form-control amount-input" value="{{ credit1_val }}">
+                            <input type="number" step="0.01" name="credit" id="credit1Input" class="form-control amount-input" value="{{ credit1_val }}">
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-4 align-items-end">
+                    <div class="row g-3 mb-4 align-items-end journal-line-row" data-line="2">
                         <div class="col-md-6">
                             <label class="form-label">الحساب الثاني</label>
-                            <select name="account_2" class="form-select" required>
+                            <select name="account" id="account2Select" class="form-select journal-account-select" required>
                                 <option value="">-- اختر الحساب --</option>
                                 {% for acc in accounts %}
                                     <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
@@ -113,11 +227,11 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" name="debit_2" class="form-control amount-input" value="{{ debit2_val }}">
+                            <input type="number" step="0.01" name="debit" id="debit2Input" class="form-control amount-input" value="{{ debit2_val }}">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" name="credit_2" class="form-control amount-input" value="{{ credit2_val }}">
+                            <input type="number" step="0.01" name="credit" id="credit2Input" class="form-control amount-input" value="{{ credit2_val }}">
                         </div>
                     </div>
 
@@ -158,19 +272,92 @@
         dateInput.value = `${yyyy}-${mm}-${dd}`;
     }
 
-    const debit1 = document.querySelector('input[name="debit_1"]');
-    const debit2 = document.querySelector('input[name="debit_2"]');
-    const credit1 = document.querySelector('input[name="credit_1"]');
-    const credit2 = document.querySelector('input[name="credit_2"]');
+    const acc1Select = document.getElementById('account1Select');
+    const acc2Select = document.getElementById('account2Select');
+    const debit1 = document.getElementById('debit1Input');
+    const debit2 = document.getElementById('debit2Input');
+    const credit1 = document.getElementById('credit1Input');
+    const credit2 = document.getElementById('credit2Input');
 
     const totalDebitDisplay = document.getElementById('totalDebitDisplay');
     const totalCreditDisplay = document.getElementById('totalCreditDisplay');
     const diffDisplay = document.getElementById('diffDisplay');
     const statusBadge = document.getElementById('balanceStatusBadge');
 
+    const treeWindow = document.getElementById('kasimTreeWindow');
+    const closeTreeBtn = document.getElementById('kasimCloseTreeWindow');
+    const treeTitle = document.getElementById('kasimTreeTitle');
+    const treeSlice = document.getElementById('kasimTreeSlice');
+    const lineImpact = document.getElementById('kasimLineImpact');
+    const livePillText = document.getElementById('kasimLivePillText');
+
+    const orderedAccounts = acc1Select
+        ? Array.from(acc1Select.options)
+              .filter((opt) => opt.value)
+              .map((opt) => ({
+                  id: opt.value,
+                  label: opt.textContent.trim(),
+              }))
+        : [];
+
+    let activeLineNumber = null;
+
     function parseNum(el) {
         const v = parseFloat(el && el.value ? el.value : '0');
         return Number.isNaN(v) ? 0 : v;
+    }
+
+    function renderLiveTreeForLine(lineNum, forceOpen = true) {
+        const selectEl = lineNum === 2 ? acc2Select : acc1Select;
+        const debitEl = lineNum === 2 ? debit2 : debit1;
+        const creditEl = lineNum === 2 ? credit2 : credit1;
+
+        if (!selectEl || !selectEl.value) {
+            if (activeLineNumber === lineNum) {
+                treeWindow.classList.remove('is-open');
+                livePillText.textContent = 'معاينة الشجرة الفورية';
+            }
+            return;
+        }
+
+        activeLineNumber = lineNum;
+        const selectedId = selectEl.value;
+        const idx = orderedAccounts.findIndex((item) => item.id === selectedId);
+        if (idx === -1) return;
+
+        const currentAcc = orderedAccounts[idx];
+        const start = Math.max(0, idx - 2);
+        const end = Math.min(orderedAccounts.length, idx + 3);
+        const slice = orderedAccounts.slice(start, end);
+
+        const dVal = parseNum(debitEl);
+        const cVal = parseNum(creditEl);
+        const netLine = dVal - cVal;
+
+        treeTitle.textContent = `محيط الحساب (السطر ${lineNum})`;
+        livePillText.textContent = `السطر ${lineNum}: ${currentAcc.label}`;
+
+        treeSlice.innerHTML = slice
+            .map((acc) => {
+                const isCurrent = acc.id === selectedId;
+                return `
+                    <div class="kasim-tree-node ${isCurrent ? 'is-current' : ''}">
+                        <span>${acc.label}</span>
+                        <span>${isCurrent ? 'محدد' : ''}</span>
+                    </div>
+                `;
+            })
+            .join('');
+
+        lineImpact.innerHTML = `
+            <div><strong>الحساب:</strong> ${currentAcc.label}</div>
+            <div><strong>مدين السطر:</strong> ${dVal.toFixed(2)} | <strong>دائن السطر:</strong> ${cVal.toFixed(2)}</div>
+            <div><strong>صافي حركة السطر (مدين - دائن):</strong> ${netLine >= 0 ? '+' : ''}${netLine.toFixed(2)}</div>
+        `;
+
+        if (forceOpen) {
+            treeWindow.classList.add('is-open');
+        }
     }
 
     function updateSummary() {
@@ -192,13 +379,46 @@
             statusBadge.className = 'badge bg-danger';
             statusBadge.textContent = 'غير متوازن';
         }
+
+        if (activeLineNumber) {
+            renderLiveTreeForLine(activeLineNumber, treeWindow.classList.contains('is-open'));
+        }
     }
 
-    [debit1, debit2, credit1, credit2].forEach((input) => {
+    if (acc1Select) {
+        acc1Select.addEventListener('change', () => renderLiveTreeForLine(1, true));
+    }
+    if (acc2Select) {
+        acc2Select.addEventListener('change', () => renderLiveTreeForLine(2, true));
+    }
+
+    [debit1, credit1].forEach((input) => {
         if (input) {
-            input.addEventListener('input', updateSummary);
+            input.addEventListener('input', () => {
+                if (acc1Select && acc1Select.value) {
+                    activeLineNumber = 1;
+                }
+                updateSummary();
+            });
         }
     });
+
+    [debit2, credit2].forEach((input) => {
+        if (input) {
+            input.addEventListener('input', () => {
+                if (acc2Select && acc2Select.value) {
+                    activeLineNumber = 2;
+                }
+                updateSummary();
+            });
+        }
+    });
+
+    if (closeTreeBtn) {
+        closeTreeBtn.addEventListener('click', () => {
+            treeWindow.classList.remove('is-open');
+        });
+    }
 
     updateSummary();
 })();
