@@ -144,6 +144,35 @@ def users_list(request):
     })
 
 
+def add_user(request):
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password') or ''
+        first_name = (request.POST.get('first_name') or '').strip()
+        last_name = (request.POST.get('last_name') or '').strip()
+        is_staff = bool(request.POST.get('is_staff'))
+
+        if not username or not password:
+            messages.error(request, 'يرجى إدخال اسم المستخدم وكلمة المرور.')
+        elif User.objects.filter(username=username).exists():
+            messages.error(request, 'اسم المستخدم موجود مسبقاً.')
+        else:
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                first_name=first_name,
+                last_name=last_name,
+                is_staff=is_staff,
+            )
+            user.save()
+            messages.success(request, 'تمت إضافة المستخدم بنجاح.')
+            return redirect('users_list')
+
+    return render(request, 'accounting/add_user.html')
+
+
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     if request.method == 'POST':
