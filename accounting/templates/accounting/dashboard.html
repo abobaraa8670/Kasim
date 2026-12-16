@@ -103,27 +103,35 @@
             max-height: 68px;
             border-radius: 10px;
         }
-        .stats-grid {
+        .quick-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 18px;
         }
-        .stat-card {
+        .quick-card {
+            display: block;
+            text-decoration: none;
             background-color: #ffffff;
             border-radius: 15px;
-            padding: 20px;
+            padding: 22px;
+            color: #0f172a;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
             border-top: 4px solid #38bdf8;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .stat-label {
-            color: #64748b;
-            font-size: 0.95rem;
-            margin-bottom: 8px;
-        }
-        .stat-value {
-            font-size: 1.6rem;
-            font-weight: 700;
+        .quick-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
             color: #0f172a;
+        }
+        .quick-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .quick-desc {
+            color: #64748b;
+            font-size: 0.92rem;
         }
     </style>
 </head>
@@ -139,6 +147,7 @@
 
             <ul class="sidebar-menu">
                 <li><a href="/accounting/dashboard/" class="sidebar-link active-link">لوحة التحكم</a></li>
+                <li><a href="/accounting/financial-summary/" class="sidebar-link">ملخص الأرصدة</a></li>
                 <li><a href="/accounting/add-journal-entry/" class="sidebar-link">إضافة قيد يومية</a></li>
                 <li><a href="/accounting/journal-entries/" class="sidebar-link">عرض القيود</a></li>
                 <li><a href="/accounting/accounts/" class="sidebar-link">شجرة الحسابات</a></li>
@@ -165,33 +174,37 @@
             <div class="d-flex align-items-center gap-3">
                 <img src="/static/accounting/images/kasim_logo.jpg" alt="شعار KASIM" class="report-logo">
                 <div>
-                    <h3 class="page-header-title mb-1">لوحة التحكم - KASIM</h3>
-                    <div class="text-muted">ملخص الأرصدة والنتائج المالية الرئيسية</div>
+                    <h3 class="page-header-title mb-1">مرحباً بك في نظام KASIM المحاسبي</h3>
+                    <div class="text-muted">اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير</div>
                 </div>
             </div>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الأصول</div>
-                <div class="stat-value">{{ total_assets }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الخصوم</div>
-                <div class="stat-value">{{ total_liabilities }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الإيرادات</div>
-                <div class="stat-value">{{ total_revenue }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي المصروفات</div>
-                <div class="stat-value">{{ total_expense }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">صافي الدخل</div>
-                <div class="stat-value">{{ net_income }}</div>
-            </div>
+        <div class="quick-grid">
+            <a href="/accounting/financial-summary/" class="quick-card">
+                <div class="quick-title">ملخص الأرصدة</div>
+                <div class="quick-desc">استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل.</div>
+            </a>
+            <a href="/accounting/add-journal-entry/" class="quick-card">
+                <div class="quick-title">إضافة قيد يومية</div>
+                <div class="quick-desc">تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن.</div>
+            </a>
+            <a href="/accounting/general-ledger/" class="quick-card">
+                <div class="quick-title">دفتر الأستاذ العام</div>
+                <div class="quick-desc">مراجعة حركة كل حساب بالتفصيل والرصيد التراكمي وطباعته.</div>
+            </a>
+            <a href="/accounting/trial-balance/" class="quick-card">
+                <div class="quick-title">ميزان المراجعة</div>
+                <div class="quick-desc">فحص أرصدة الحسابات المدينة والدائنة والتأكد من توازن النظام.</div>
+            </a>
+            <a href="/accounting/income-statement/" class="quick-card">
+                <div class="quick-title">قائمة الدخل</div>
+                <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
+            </a>
+            <a href="/accounting/balance-sheet/" class="quick-card">
+                <div class="quick-title">الميزانية العمومية</div>
+                <div class="quick-desc">عرض المركز المالي للأصول والخصوم وحقوق الملكية.</div>
+            </a>
         </div>
     </main>
 </div>
