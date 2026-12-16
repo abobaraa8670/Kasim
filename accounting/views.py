@@ -93,7 +93,6 @@ def add_journal_entry(request):
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
-        line_notes = request.POST.getlist('line_description')
 
         lines_data = []
         total_debit = ZERO
@@ -107,14 +106,12 @@ def add_journal_entry(request):
             if debit_val == ZERO and credit_val == ZERO:
                 continue
             acc_obj = get_object_or_404(Account, pk=acc_id)
-            note_val = (line_notes[idx] if idx < len(line_notes) else description).strip()
             total_debit += debit_val
             total_credit += credit_val
             lines_data.append({
                 'account': acc_obj,
                 'debit': debit_val,
                 'credit': credit_val,
-                'description': note_val,
             })
 
         total_debit = total_debit.quantize(TWO_PLACES)
@@ -133,7 +130,6 @@ def add_journal_entry(request):
                     date=date_str,
                     reference=reference,
                     description=description,
-                    created_by=request.user if hasattr(JournalEntry, 'created_by') else None,
                 )
                 for row in lines_data:
                     JournalEntryLine.objects.create(
@@ -141,7 +137,6 @@ def add_journal_entry(request):
                         account=row['account'],
                         debit=row['debit'],
                         credit=row['credit'],
-                        description=row['description'],
                     )
             messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
             return redirect('journal_entries_list')
@@ -151,32 +146,28 @@ def add_journal_entry(request):
 
 @login_required
 def journal_entries_list(request):
-    query = (request.GET.get('q') or '').strip()
-    entries = JournalEntry.objects.prefetch_related('lines__account').order_by('-date', '-id')
-    if query:
-        entries = entries.filter(
-            Q(description__icontains=query)
-            | Q(reference__icontains=query)
-            | Q(lines__account__name__icontains=query)
-            | Q(lines__account__code__icontains=query)
-        ).distinct()
+    q = (request.GET.get('q') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
 
-    enriched_entries = []
-    for entry in entries:
-        lines = list(entry.lines.all())
-        entry_debit = sum((_to_decimal(l.debit) for l in lines), ZERO).quantize(TWO_PLACES)
-        entry_credit = sum((_to_decimal(l.credit) for l in lines), ZERO).quantize(TWO_PLACES)
-        enriched_entries.append({
-            'entry': entry,
-            'lines': lines,
-            'total_debit': entry_debit,
-            'total_credit': entry_credit,
-            'is_balanced': entry_debit == entry_credit,
-        })
+    entries = JournalEntry.objects.prefetch_related('lines__account').order_by('-date', '-id')
+    if q:
+        entries = entries.filter(
+            Q(description__icontains=q)
+            | Q(reference__icontains=q)
+            | Q(lines__account__name__icontains=q)
+            | Q(lines__account__code__icontains=q)
+        ).distinct()
+    if date_from:
+        entries = entries.filter(date__gte=date_from)
+    if date_to:
+        entries = entries.filter(date__lte=date_to)
 
     return render(request, 'accounting/journal_entries_list.html', {
-        'entries': enriched_entries,
-        'query': query,
+        'entries': entries,
+        'q': q,
+        'date_from': date_from,
+        'date_to': date_to,
     })
 
 
@@ -194,7 +185,6 @@ def edit_journal_entry(request, entry_id):
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
-        line_notes = request.POST.getlist('line_description')
 
         lines_data = []
         total_debit = ZERO
@@ -208,14 +198,12 @@ def edit_journal_entry(request, entry_id):
             if debit_val == ZERO and credit_val == ZERO:
                 continue
             acc_obj = get_object_or_404(Account, pk=acc_id)
-            note_val = (line_notes[idx] if idx < len(line_notes) else description).strip()
             total_debit += debit_val
             total_credit += credit_val
             lines_data.append({
                 'account': acc_obj,
                 'debit': debit_val,
                 'credit': credit_val,
-                'description': note_val,
             })
 
         total_debit = total_debit.quantize(TWO_PLACES)
@@ -225,10 +213,7 @@ def edit_journal_entry(request, entry_id):
             messages.error(request, 'يجب أن يحتوي القيد على سطرين على الأقل.')
         elif total_debit != total_credit or total_debit == ZERO:
             diff = abs(total_debit - total_credit).quantize(TWO_PLACES)
-            messages.error(
-                request,
-                f'تعذر الحفظ: القيد غير متوازن (الفرق: {diff}).'
-            )
+            messages.error(request, f'تعذر الحفظ: القيد غير متوازن (الفرق: {diff}).')
         else:
             with transaction.atomic():
                 entry.date = date_str
@@ -242,7 +227,6 @@ def edit_journal_entry(request, entry_id):
                         account=row['account'],
                         debit=row['debit'],
                         credit=row['credit'],
-                        description=row['description'],
                     )
             messages.success(request, 'تم تحديث القيد اليومي بنجاح.')
             return redirect('journal_entries_list')
@@ -261,45 +245,26 @@ def delete_journal_entry(request, entry_id):
         entry.delete()
         messages.success(request, 'تم حذف القيد اليومي بنجاح.')
         return redirect('journal_entries_list')
-    return render(request, 'accounting/confirm_delete.html', {
-        'object_name': f'قيد يومية #{entry.id}',
-        'cancel_url': 'journal_entries_list',
-    })
+    return redirect('journal_entries_list')
 
 
 @login_required
 def accounts_list(request):
-    query = (request.GET.get('q') or '').strip()
-    account_type = (request.GET.get('type') or '').strip()
-    accounts_qs = Account.objects.all().order_by('code', 'id')
+    q = (request.GET.get('q') or '').strip()
+    account_type = (request.GET.get('account_type') or '').strip()
+    accounts = Account.objects.all().order_by('code', 'id')
 
-    if query:
-        accounts_qs = accounts_qs.filter(
-            Q(name__icontains=query) | Q(code__icontains=query)
+    if q:
+        accounts = accounts.filter(
+            Q(name__icontains=q) | Q(code__icontains=q)
         )
     if account_type:
-        accounts_qs = accounts_qs.filter(account_type=account_type)
-
-    rows = []
-    for acc in accounts_qs:
-        agg = JournalEntryLine.objects.filter(account=acc).aggregate(
-            debit_sum=Sum('debit'),
-            credit_sum=Sum('credit'),
-        )
-        debit_total = _to_decimal(agg.get('debit_sum'))
-        credit_total = _to_decimal(agg.get('credit_sum'))
-        balance = _account_balance_from_totals(acc.account_type, debit_total, credit_total)
-        rows.append({
-            'account': acc,
-            'debit': debit_total,
-            'credit': credit_total,
-            'balance': balance,
-        })
+        accounts = accounts.filter(account_type=account_type)
 
     return render(request, 'accounting/accounts_list.html', {
-        'rows': rows,
-        'query': query,
-        'selected_type': account_type,
+        'accounts': accounts,
+        'q': q,
+        'account_type': account_type,
     })
 
 
@@ -311,6 +276,8 @@ def add_account(request):
         account_type = (request.POST.get('account_type') or '').strip()
         if not code or not name or not account_type:
             messages.error(request, 'يرجى تعبئة رمز الحساب واسمه ونوعه.')
+        elif Account.objects.filter(code=code).exists():
+            messages.error(request, 'كود الحساب موجود مسبقاً.')
         else:
             Account.objects.create(code=code, name=name, account_type=account_type)
             messages.success(request, 'تمت إضافة الحساب بنجاح.')
@@ -347,10 +314,7 @@ def delete_account(request, account_id):
         account.delete()
         messages.success(request, 'تم حذف الحساب بنجاح.')
         return redirect('accounts_list')
-    return render(request, 'accounting/confirm_delete.html', {
-        'object_name': f'الحساب {account.code} - {account.name}',
-        'cancel_url': 'accounts_list',
-    })
+    return redirect('accounts_list')
 
 
 @login_required
@@ -386,7 +350,7 @@ def general_ledger(request):
                 'date': line.entry.date,
                 'entry_id': line.entry.id,
                 'reference': line.entry.reference or '-',
-                'description': line.description or line.entry.description or '-',
+                'description': line.entry.description or '-',
                 'debit': d,
                 'credit': c,
                 'balance': running_balance,
