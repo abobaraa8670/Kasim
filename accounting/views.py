@@ -128,6 +128,22 @@ def balance_sheet(request):
     return render(request, 'accounting/balance_sheet.html', context)
 
 
+def users_list(request):
+    q = (request.GET.get('q') or '').strip()
+    users_qs = User.objects.all().order_by('id')
+    if q:
+        users_qs = users_qs.filter(
+            Q(username__icontains=q)
+            | Q(email__icontains=q)
+            | Q(first_name__icontains=q)
+            | Q(last_name__icontains=q)
+        )
+    return render(request, 'accounting/users_list.html', {
+        'users': users_qs,
+        'q': q,
+    })
+
+
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     if request.method == 'POST':
