@@ -79,6 +79,24 @@ def financial_summary(request):
     return render(request, 'accounting/financial_summary.html', context)
 
 
+def income_statement(request):
+    revenues = _get_accounts_with_totals('revenue')
+    expenses = _get_accounts_with_totals('expense')
+
+    total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
+    total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
+    net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
+
+    context = {
+        'revenues': revenues,
+        'expenses': expenses,
+        'total_revenue': total_revenue,
+        'total_expense': total_expense,
+        'net_income': net_income,
+    }
+    return render(request, 'accounting/income_statement.html', context)
+
+
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     if request.method == 'POST':
