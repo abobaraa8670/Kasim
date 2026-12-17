@@ -37,7 +37,7 @@
             padding: 14px 18px;
         }
 
-        /* نافذة معاينة الشجرة الفورية بجوار زر العودة */
+        /* زر استدعاء المعاينة وبطاقتها المدمجة عند الطلب فقط */
         .kasim-header-actions {
             display: flex;
             align-items: center;
@@ -56,25 +56,35 @@
             font-size: 0.88rem;
             font-weight: 600;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .kasim-live-pill:hover,
+        .kasim-live-pill.is-active {
+            background-color: #e0f2fe;
+            border-color: #38bdf8;
         }
         .kasim-live-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
             background-color: #0284c7;
+            flex-shrink: 0;
         }
         .kasim-tree-window {
             display: none;
             position: absolute;
-            top: calc(100% + 10px);
+            top: calc(100% + 8px);
             left: 0;
-            width: 400px;
-            max-width: 92vw;
+            width: 340px;
+            max-width: 90vw;
+            max-height: 270px;
+            overflow-y: auto;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 14px;
-            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
-            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+            padding: 10px 12px;
             z-index: 1050;
         }
         .kasim-tree-window.is-open {
@@ -84,18 +94,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
             border-bottom: 1px solid #e2e8f0;
         }
         .kasim-tree-close {
             border: none;
             background: transparent;
             color: #64748b;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             line-height: 1;
             cursor: pointer;
-            padding: 2px 6px;
+            padding: 0 4px;
         }
         .kasim-tree-close:hover {
             color: #0f172a;
@@ -103,18 +113,19 @@
         .kasim-tree-slice {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            margin-bottom: 10px;
+            gap: 4px;
+            margin-bottom: 8px;
         }
         .kasim-tree-node {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 10px;
-            border-radius: 8px;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 7px;
             background-color: #f8fafc;
             border: 1px solid #f1f5f9;
-            font-size: 0.83rem;
+            font-size: 0.8rem;
             color: #334155;
         }
         .kasim-tree-node.is-current {
@@ -126,10 +137,10 @@
         .kasim-line-impact {
             background-color: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 0.84rem;
-            line-height: 1.65;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.79rem;
+            line-height: 1.5;
         }
     </style>
 </head>
@@ -141,17 +152,22 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             <h3 class="page-header-title mb-0">إضافة قيد يومية جديد</h3>
 
-            <div class="kasim-header-actions">
+            <div class="kasim-header-actions" id="kasimTreeContainer">
                 <a href="/accounting/journal-entries/" class="btn btn-secondary">العودة إلى القيود</a>
 
-                <div class="kasim-live-pill" id="kasimLivePill">
+                <button type="button"
+                        class="kasim-live-pill"
+                        id="kasimLivePill"
+                        aria-expanded="false"
+                        aria-controls="kasimTreeWindow"
+                        title="اضغط لعرض أو إخفاء معاينة الشجرة">
                     <span class="kasim-live-dot"></span>
                     <span id="kasimLivePillText">معاينة الشجرة الفورية</span>
-                </div>
+                </button>
 
-                <div class="kasim-tree-window" id="kasimTreeWindow" aria-live="polite">
+                <div class="kasim-tree-window" id="kasimTreeWindow" role="dialog" aria-label="معاينة محيط الحساب في الشجرة">
                     <div class="kasim-tree-header">
-                        <strong class="small text-dark" id="kasimTreeTitle">محيط الحساب في الشجرة</strong>
+                        <strong class="small text-dark" id="kasimTreeTitle">محيط الحساب</strong>
                         <button type="button" class="kasim-tree-close" id="kasimCloseTreeWindow" aria-label="إغلاق">&times;</button>
                     </div>
 
@@ -284,6 +300,8 @@
     const diffDisplay = document.getElementById('diffDisplay');
     const statusBadge = document.getElementById('balanceStatusBadge');
 
+    const treeContainer = document.getElementById('kasimTreeContainer');
+    const livePillBtn = document.getElementById('kasimLivePill');
     const treeWindow = document.getElementById('kasimTreeWindow');
     const closeTreeBtn = document.getElementById('kasimCloseTreeWindow');
     const treeTitle = document.getElementById('kasimTreeTitle');
@@ -307,27 +325,40 @@
         return Number.isNaN(v) ? 0 : v;
     }
 
-    function renderLiveTreeForLine(lineNum, forceOpen = true) {
+    function setTreeOpen(open) {
+        treeWindow.classList.toggle('is-open', open);
+        livePillBtn.classList.toggle('is-active', open);
+        livePillBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function resolveTargetLine() {
+        if (activeLineNumber === 2 && acc2Select && acc2Select.value) return 2;
+        if (activeLineNumber === 1 && acc1Select && acc1Select.value) return 1;
+        if (acc1Select && acc1Select.value) return 1;
+        if (acc2Select && acc2Select.value) return 2;
+        return null;
+    }
+
+    function renderLiveTreeForLine(lineNum) {
         const selectEl = lineNum === 2 ? acc2Select : acc1Select;
         const debitEl = lineNum === 2 ? debit2 : debit1;
         const creditEl = lineNum === 2 ? credit2 : credit1;
 
         if (!selectEl || !selectEl.value) {
-            if (activeLineNumber === lineNum) {
-                treeWindow.classList.remove('is-open');
-                livePillText.textContent = 'معاينة الشجرة الفورية';
-            }
+            livePillText.textContent = 'معاينة الشجرة';
+            treeTitle.textContent = 'محيط الحساب';
+            treeSlice.innerHTML = '<div class="kasim-tree-node"><span>اختر حساباً في السطر لعرض محيطه</span></div>';
+            lineImpact.innerHTML = '<div>لا يوجد حساب محدد حالياً.</div>';
             return;
         }
 
-        activeLineNumber = lineNum;
         const selectedId = selectEl.value;
         const idx = orderedAccounts.findIndex((item) => item.id === selectedId);
         if (idx === -1) return;
 
         const currentAcc = orderedAccounts[idx];
-        const start = Math.max(0, idx - 2);
-        const end = Math.min(orderedAccounts.length, idx + 3);
+        const start = Math.max(0, idx - 1);
+        const end = Math.min(orderedAccounts.length, idx + 2);
         const slice = orderedAccounts.slice(start, end);
 
         const dVal = parseNum(debitEl);
@@ -335,7 +366,7 @@
         const netLine = dVal - cVal;
 
         treeTitle.textContent = `محيط الحساب (السطر ${lineNum})`;
-        livePillText.textContent = `السطر ${lineNum}: ${currentAcc.label}`;
+        livePillText.textContent = `الشجرة: ${currentAcc.label}`;
 
         treeSlice.innerHTML = slice
             .map((acc) => {
@@ -351,12 +382,21 @@
 
         lineImpact.innerHTML = `
             <div><strong>الحساب:</strong> ${currentAcc.label}</div>
-            <div><strong>مدين السطر:</strong> ${dVal.toFixed(2)} | <strong>دائن السطر:</strong> ${cVal.toFixed(2)}</div>
-            <div><strong>صافي حركة السطر (مدين - دائن):</strong> ${netLine >= 0 ? '+' : ''}${netLine.toFixed(2)}</div>
+            <div><strong>مدين:</strong> ${dVal.toFixed(2)} | <strong>دائن:</strong> ${cVal.toFixed(2)} | <strong>الصافي:</strong> ${netLine >= 0 ? '+' : ''}${netLine.toFixed(2)}</div>
         `;
+    }
 
-        if (forceOpen) {
-            treeWindow.classList.add('is-open');
+    function refreshPreviewIfOpen() {
+        const target = resolveTargetLine();
+        if (target) {
+            const sel = target === 2 ? acc2Select : acc1Select;
+            const found = orderedAccounts.find((a) => a.id === sel.value);
+            if (found) {
+                livePillText.textContent = `الشجرة: ${found.label}`;
+            }
+        }
+        if (treeWindow.classList.contains('is-open')) {
+            renderLiveTreeForLine(target || 1);
         }
     }
 
@@ -380,24 +420,26 @@
             statusBadge.textContent = 'غير متوازن';
         }
 
-        if (activeLineNumber) {
-            renderLiveTreeForLine(activeLineNumber, treeWindow.classList.contains('is-open'));
-        }
+        refreshPreviewIfOpen();
     }
 
     if (acc1Select) {
-        acc1Select.addEventListener('change', () => renderLiveTreeForLine(1, true));
+        acc1Select.addEventListener('change', () => {
+            if (acc1Select.value) activeLineNumber = 1;
+            refreshPreviewIfOpen();
+        });
     }
     if (acc2Select) {
-        acc2Select.addEventListener('change', () => renderLiveTreeForLine(2, true));
+        acc2Select.addEventListener('change', () => {
+            if (acc2Select.value) activeLineNumber = 2;
+            refreshPreviewIfOpen();
+        });
     }
 
     [debit1, credit1].forEach((input) => {
         if (input) {
             input.addEventListener('input', () => {
-                if (acc1Select && acc1Select.value) {
-                    activeLineNumber = 1;
-                }
+                if (acc1Select && acc1Select.value) activeLineNumber = 1;
                 updateSummary();
             });
         }
@@ -406,19 +448,41 @@
     [debit2, credit2].forEach((input) => {
         if (input) {
             input.addEventListener('input', () => {
-                if (acc2Select && acc2Select.value) {
-                    activeLineNumber = 2;
-                }
+                if (acc2Select && acc2Select.value) activeLineNumber = 2;
                 updateSummary();
             });
         }
     });
 
-    if (closeTreeBtn) {
-        closeTreeBtn.addEventListener('click', () => {
-            treeWindow.classList.remove('is-open');
+    if (livePillBtn) {
+        livePillBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = !treeWindow.classList.contains('is-open');
+            if (willOpen) {
+                renderLiveTreeForLine(resolveTargetLine() || 1);
+            }
+            setTreeOpen(willOpen);
         });
     }
+
+    if (closeTreeBtn) {
+        closeTreeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setTreeOpen(false);
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (treeWindow.classList.contains('is-open') && treeContainer && !treeContainer.contains(e.target)) {
+            setTreeOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && treeWindow.classList.contains('is-open')) {
+            setTreeOpen(false);
+        }
+    });
 
     updateSummary();
 })();
