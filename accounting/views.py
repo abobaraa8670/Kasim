@@ -46,9 +46,11 @@ def _get_accounts_with_totals(account_type=None):
         balance = _account_balance_from_totals(acc.account_type, debit_total, credit_total)
         result.append({
             'account': acc,
+            'name': f'{acc.code} - {acc.name}',
             'debit': debit_total,
             'credit': credit_total,
             'balance': balance,
+            'amount': balance,
         })
     return result
 
@@ -104,24 +106,33 @@ def balance_sheet(request):
     revenues = _get_accounts_with_totals('revenue')
     expenses = _get_accounts_with_totals('expense')
 
-    total_assets = sum((item['balance'] for item in assets), ZERO).quantize(TWO_PLACES)
-    total_liabilities = sum((item['balance'] for item in liabilities), ZERO).quantize(TWO_PLACES)
-    total_equity = sum((item['balance'] for item in equity_accounts), ZERO).quantize(TWO_PLACES)
+    asset_list = [{'name': i['name'], 'amount': i['balance']} for i in assets if i['balance'] != ZERO]
+    liability_list = [{'name': i['name'], 'amount': i['balance']} for i in liabilities if i['balance'] != ZERO]
+    equity_list = [{'name': i['name'], 'amount': i['balance']} for i in equity_accounts if i['balance'] != ZERO]
 
-    total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
-    total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
+    total_assets = sum((i['balance'] for i in assets), ZERO).quantize(TWO_PLACES)
+    total_liabilities = sum((i['balance'] for i in liabilities), ZERO).quantize(TWO_PLACES)
+    total_equity = sum((i['balance'] for i in equity_accounts), ZERO).quantize(TWO_PLACES)
+
+    total_revenue = sum((i['balance'] for i in revenues), ZERO).quantize(TWO_PLACES)
+    total_expense = sum((i['balance'] for i in expenses), ZERO).quantize(TWO_PLACES)
     net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
 
-    total_liabilities_and_equity = (total_liabilities + total_equity + net_income).quantize(TWO_PLACES)
+    total_equity_final = (total_equity + net_income).quantize(TWO_PLACES)
+    total_liabilities_and_equity = (total_liabilities + total_equity_final).quantize(TWO_PLACES)
 
     context = {
         'assets': assets,
         'liabilities': liabilities,
         'equity': equity_accounts,
+        'asset_list': asset_list,
+        'liability_list': liability_list,
+        'equity_list': equity_list,
         'total_assets': total_assets,
         'total_liabilities': total_liabilities,
         'total_equity': total_equity,
         'net_income': net_income,
+        'total_equity_final': total_equity_final,
         'total_liabilities_and_equity': total_liabilities_and_equity,
         'is_balanced': total_assets == total_liabilities_and_equity,
     }
@@ -175,6 +186,19 @@ def add_user(request):
 
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
+    context = {
+        'accounts': accounts,
+        'form_date': timezone.now().date().isoformat(),
+        'form_reference': '',
+        'form_description': '',
+        'acc1_selected': '',
+        'acc2_selected': '',
+        'debit1_val': '',
+        'credit1_val': '',
+        'debit2_val': '',
+        'credit2_val': '',
+    }
+
     if request.method == 'POST':
         date_str = request.POST.get('date') or timezone.now().date().isoformat()
         reference = (request.POST.get('reference') or '').strip()
@@ -183,6 +207,18 @@ def add_journal_entry(request):
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
+
+        context.update({
+            'form_date': date_str,
+            'form_reference': reference,
+            'form_description': description,
+            'acc1_selected': account_ids[0] if len(account_ids) > 0 else '',
+            'acc2_selected': account_ids[1] if len(account_ids) > 1 else '',
+            'debit1_val': debits[0] if len(debits) > 0 else '',
+            'credit1_val': credits[0] if len(credits) > 0 else '',
+            'debit2_val': debits[1] if len(debits) > 1 else '',
+            'credit2_val': credits[1] if len(credits) > 1 else '',
+        })
 
         lines_data = []
         total_debit = ZERO
@@ -231,7 +267,7 @@ def add_journal_entry(request):
             messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
             return redirect('journal_entries_list')
 
-    return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+    return render(request, 'accounting/add_journal_entry.html', context)
 
 
 def journal_entries_list(request):
@@ -265,27 +301,47 @@ def edit_journal_entry(request, entry_id):
     accounts = Account.objects.all().order_by('code', 'id')
     existing_lines = list(entry.lines.select_related('account').all())
 
+    form_date = entry.date.isoformat() if hasattr(entry.date, 'isoformat') else str(entry.date)
+    form_reference = entry.reference or ''
+    form_description = entry.description or ''
+    lines_payload = [
+        {
+            'account_id': str(line.account_id),
+            'debit': str(line.debit),
+            'credit': str(line.credit),
+        }
+        for line in existing_lines
+    ]
+
     if request.method == 'POST':
-        date_str = request.POST.get('date') or entry.date
-        reference = (request.POST.get('reference') or '').strip()
-        description = (request.POST.get('description') or '').strip()
+        form_date = request.POST.get('date') or form_date
+        form_reference = (request.POST.get('reference') or '').strip()
+        form_description = (request.POST.get('description') or '').strip()
 
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
 
+        lines_payload = []
+        for idx, acc_id in enumerate(account_ids):
+            lines_payload.append({
+                'account_id': str(acc_id or ''),
+                'debit': str(debits[idx] if idx < len(debits) else ''),
+                'credit': str(credits[idx] if idx < len(credits) else ''),
+            })
+
         lines_data = []
         total_debit = ZERO
         total_credit = ZERO
 
-        for idx, acc_id in enumerate(account_ids):
-            if not acc_id:
+        for row in lines_payload:
+            if not row['account_id']:
                 continue
-            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
-            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
+            debit_val = _to_decimal(row['debit'])
+            credit_val = _to_decimal(row['credit'])
             if debit_val == ZERO and credit_val == ZERO:
                 continue
-            acc_obj = get_object_or_404(Account, pk=acc_id)
+            acc_obj = get_object_or_404(Account, pk=row['account_id'])
             total_debit += debit_val
             total_credit += credit_val
             lines_data.append({
@@ -304,9 +360,9 @@ def edit_journal_entry(request, entry_id):
             messages.error(request, f'تعذر الحفظ: القيد غير متوازن (الفرق: {diff}).')
         else:
             with transaction.atomic():
-                entry.date = date_str
-                entry.reference = reference
-                entry.description = description
+                entry.date = form_date
+                entry.reference = form_reference
+                entry.description = form_description
                 entry.save()
                 entry.lines.all().delete()
                 for row in lines_data:
@@ -323,6 +379,10 @@ def edit_journal_entry(request, entry_id):
         'entry': entry,
         'accounts': accounts,
         'lines': existing_lines,
+        'form_date': form_date,
+        'form_reference': form_reference,
+        'form_description': form_description,
+        'lines_payload': lines_payload,
     })
 
 
