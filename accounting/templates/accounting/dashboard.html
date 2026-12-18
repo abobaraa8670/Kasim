@@ -162,11 +162,13 @@
         </div>
 
         <div class="pt-3 mt-4" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <form method="post" action="/accounting/logout/">
-                {% csrf_token %}
-                <button type="submit" class="logout-btn">تسجيل الخروج</button>
-            </form>
+            
         </div>
+        <form id="logoutForm" method="post" action="/accounting/logout/" style="margin-top:auto;padding-top:14px;border-top:1px solid #1e293b;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="/accounting/login/">
+            <button type="submit" style="width:100%;background:#dc2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;">تسجيل الخروج</button>
+        </form>
     </aside>
 
     <main class="main-content">

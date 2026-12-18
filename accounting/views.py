@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import Q, Sum
@@ -765,3 +765,9 @@ def trial_balance(request):
         'total_credit': sum_credit,
         'is_balanced': sum_debit == sum_credit,
     })
+def logout_view(request):
+    logout(request)
+    request.session.flush()
+    response = redirect('/accounting/login/')
+    response.delete_cookie('sessionid')
+    return response
