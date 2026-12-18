@@ -1,4 +1,3 @@
-$finSummary = @'
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -64,6 +63,26 @@ $finSummary = @'
     </main>
 </div>
 <script>
+    function parseNum(raw) {
+        if (!raw) return 0;
+        let s = String(raw).trim().replace(/\s+/g, '');
+        if (s.includes(',') && s.includes('.')) {
+            s = s.replace(/,/g, '');
+        } else if (s.includes(',')) {
+            s = s.replace(',', '.');
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    const chartValues = [
+        parseNum('{{ total_assets|default:"0" }}'),
+        parseNum('{{ total_liabilities|default:"0" }}'),
+        parseNum('{{ total_revenue|default:"0" }}'),
+        parseNum('{{ total_expense|default:"0" }}'),
+        parseNum('{{ net_income|default:"0" }}')
+    ];
+
     const ctx = document.getElementById('summaryChart').getContext('2d');
     new Chart(ctx, {
         type: 'bar',
@@ -71,13 +90,7 @@ $finSummary = @'
             labels: ['الأصول', 'الخصوم', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
             datasets: [{
                 label: 'القيمة',
-                data: [
-                    Number('{{ total_assets|default:0 }}'),
-                    Number('{{ total_liabilities|default:0 }}'),
-                    Number('{{ total_revenue|default:0 }}'),
-                    Number('{{ total_expense|default:0 }}'),
-                    Number('{{ net_income|default:0 }}')
-                ],
+                data: chartValues,
                 backgroundColor: ['#0284c7', '#dc2626', '#059669', '#d97706', '#0f172a'],
                 borderRadius: 8
             }]
@@ -85,11 +98,10 @@ $finSummary = @'
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } }
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
         }
     });
 </script>
 </body>
 </html>
-'@
-[System.IO.File]::WriteAllText((Join-Path (Get-Location) 'accounting\templates\accounting\financial_summary.html'), $finSummary, [System.Text.UTF8Encoding]::new($false))
