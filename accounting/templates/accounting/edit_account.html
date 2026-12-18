@@ -1,112 +1,60 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تعديل حساب - Kasim</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            background: #f4f6f9;
-            color: #1f2937;
-        }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar {
-            width: 240px;
-            background: #111827;
-            color: #f9fafb;
-            padding: 20px 14px;
-            flex-shrink: 0;
-        }
-        .brand { font-size: 22px; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
-        .brand-sub { font-size: 12px; color: #9ca3af; margin-bottom: 20px; }
-        .nav-link {
-            display: block; color: #e5e7eb; text-decoration: none;
-            padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px;
-        }
-        .nav-link:hover, .nav-link.active { background: #1f2937; color: #38bdf8; }
-        .main { flex: 1; padding: 24px; }
-        .card {
-            background: #ffffff; border-radius: 12px; padding: 24px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 820px;
-        }
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-        }
-        h1 { margin: 0; font-size: 22px; }
-        .btn-back {
-            background: #475569; color: #fff; text-decoration: none;
-            padding: 9px 14px; border-radius: 8px; font-size: 14px;
-        }
-        .form-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px; margin-bottom: 20px;
-        }
-        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
-        input, select {
-            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-            border-radius: 8px; font-size: 14px; background: #fff;
-        }
-        .bidi { unicode-bidi: isolate; }
-        .actions { display: flex; gap: 10px; }
-        .btn-save {
-            background: #0284c7; color: #fff; border: none;
-            padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
-        }
-        .btn-cancel {
-            background: #e2e8f0; color: #1e293b; text-decoration: none;
-            padding: 10px 16px; border-radius: 8px; font-size: 14px;
-        }
-        .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; }
-    </style>
-</head>
-<body>
-<div class="layout">
-    <aside class="sidebar">
-        <div class="brand">KASIM</div>
-        <div class="brand-sub">النظام المحاسبي المتكامل</div>
-        <a class="nav-link" href="/accounting/dashboard/">لوحة التحكم</a>
-        <a class="nav-link" href="/accounting/financial-summary/">ملخص الأرصدة</a>
-        <a class="nav-link" href="/accounting/journal-entries/add/">إضافة قيد يومية</a>
-        <a class="nav-link" href="/accounting/journal-entries/">عرض القيود</a>
-        <a class="nav-link active" href="/accounting/accounts/">شجرة الحسابات</a>
-        <a class="nav-link" href="/accounting/general-ledger/">دفتر الأستاذ العام</a>
-        <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
-        <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
-        <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
-    </aside>
+{% extends 'accounting/base.html' %}
 
-    <main class="main">
-        <div class="card">
-            <div class="top-bar">
-                <h1 class="bidi">تعديل حساب: {{ account.code }} - {{ account.name }}</h1>
-                <a class="btn-back" href="/accounting/accounts/">العودة إلى شجرة الحسابات</a>
+{% block title %}تعديل حساب - Kasim{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h2 class="mb-0" style="unicode-bidi: isolate;">
+            تعديل حساب: {{ account.code }} - {{ account.name }}
+        </h2>
+        <a href="{% url 'accounts_list' %}" class="btn btn-secondary">
+            العودة إلى شجرة الحسابات
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'danger' }} mb-3" role="alert">
+                {{ message }}
             </div>
+        {% endfor %}
+    {% endif %}
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="msg">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-
+    <div class="card shadow-sm">
+        <div class="card-body">
             <form method="post">
                 {% csrf_token %}
-                <div class="form-grid">
-                    <div>
-                        <label for="code">رمز الحساب</label>
-                        <input id="code" name="code" type="text" value="{{ account.code }}" required>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="code" class="form-label fw-bold">رمز الحساب</label>
+                        <input
+                            id="code"
+                            name="code"
+                            type="text"
+                            class="form-control"
+                            value="{{ account.code }}"
+                            dir="ltr"
+                            required
+                        >
                     </div>
-                    <div>
-                        <label for="name">اسم الحساب</label>
-                        <input id="name" name="name" type="text" value="{{ account.name }}" required>
+
+                    <div class="col-md-4">
+                        <label for="name" class="form-label fw-bold">اسم الحساب</label>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            class="form-control"
+                            value="{{ account.name }}"
+                            style="unicode-bidi: isolate;"
+                            required
+                        >
                     </div>
-                    <div>
-                        <label for="account_type">نوع الحساب</label>
-                        <select id="account_type" name="account_type" required>
+
+                    <div class="col-md-4">
+                        <label for="account_type" class="form-label fw-bold">نوع الحساب</label>
+                        <select id="account_type" name="account_type" class="form-select" required>
                             <option value="asset" {% if normalized_type == 'asset' %}selected{% endif %}>أصل (Asset)</option>
                             <option value="liability" {% if normalized_type == 'liability' %}selected{% endif %}>خصم (Liability)</option>
                             <option value="equity" {% if normalized_type == 'equity' %}selected{% endif %}>حقوق ملكية (Equity)</option>
@@ -115,13 +63,13 @@
                         </select>
                     </div>
                 </div>
-                <div class="actions">
-                    <button type="submit" class="btn-save">حفظ التعديلات</button>
-                    <a class="btn-cancel" href="/accounting/accounts/">إلغاء</a>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
+                    <a href="{% url 'accounts_list' %}" class="btn btn-outline-secondary">إلغاء</a>
                 </div>
             </form>
         </div>
-    </main>
+    </div>
 </div>
-</body>
-</html>
+{% endblock %}
