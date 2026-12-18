@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Account(models.Model):
     ACCOUNT_TYPES = (
         ('asset', 'أصول'),
@@ -9,9 +10,20 @@ class Account(models.Model):
         ('expense', 'مصروفات'),
     )
 
+    EXPENSE_CATEGORIES = (
+        ('operating', 'مصروفات تشغيلية'),
+        ('cogs', 'تكلفة إيرادات / مبيعات'),
+    )
+
     code = models.CharField(max_length=20, unique=True, verbose_name="رقم الحساب")
     name = models.CharField(max_length=100, verbose_name="اسم الحساب")
     account_type = models.CharField(max_length=20, choices=ACCOUNT_TYPES, verbose_name="نوع الحساب")
+    expense_category = models.CharField(
+        max_length=20,
+        choices=EXPENSE_CATEGORIES,
+        default='operating',
+        verbose_name="تصنيف المصروف",
+    )
 
     def __str__(self):
         return f"{self.code} - {self.name}"

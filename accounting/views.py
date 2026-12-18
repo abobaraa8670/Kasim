@@ -20,6 +20,11 @@ ACCOUNT_TYPE_LABELS = {
     'expense': 'مصروفات',
 }
 
+EXPENSE_CATEGORY_LABELS = {
+    'operating': 'مصروفات تشغيلية',
+    'cogs': 'تكلفة إيرادات / مبيعات',
+}
+
 ACCOUNT_TYPE_ALIASES = {
     'asset': 'asset',
     'assets': 'asset',
@@ -49,6 +54,21 @@ def _normalize_account_type(value):
     return ACCOUNT_TYPE_ALIASES.get(cleaned, cleaned)
 
 
+def _normalize_expense_category(value, account_type, code=''):
+    norm_type = _normalize_account_type(account_type)
+    if norm_type != 'expense':
+        return 'operating'
+    cleaned = (value or '').strip().lower()
+    if cleaned in ('cogs', 'cost_of_revenue', 'cost_of_sales'):
+        return 'cogs'
+    if cleaned in ('operating', 'opex'):
+        return 'operating'
+    code_digits = ''.join(ch for ch in str(code or '') if ch.isdigit())
+    if code_digits.startswith(('50', '51', '52')):
+        return 'cogs'
+    return 'operating'
+
+
 def _to_decimal(value, default=ZERO):
     if value is None or str(value).strip() == '':
         return default
@@ -76,6 +96,11 @@ def _get_accounts_with_totals(account_type=None):
         norm_type = _normalize_account_type(acc.account_type)
         if target_type and norm_type != target_type:
             continue
+        expense_cat = _normalize_expense_category(
+            getattr(acc, 'expense_category', ''),
+            norm_type,
+            acc.code,
+        )
         agg = JournalEntryLine.objects.filter(account=acc).aggregate(
             debit_sum=Sum('debit'),
             credit_sum=Sum('credit'),
@@ -87,6 +112,8 @@ def _get_accounts_with_totals(account_type=None):
             'account': acc,
             'account_type': norm_type,
             'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
+            'expense_category': expense_cat,
+            'expense_category_label': EXPENSE_CATEGORY_LABELS.get(expense_cat, expense_cat),
             'name': f'{acc.code} - {acc.name}',
             'debit': debit_total,
             'credit': credit_total,
@@ -104,6 +131,8 @@ def _format_report_rows(items):
             'account_name': item['account'].name,
             'account_type': item['account_type'],
             'account_type_label': item['account_type_label'],
+            'expense_category': item['expense_category'],
+            'expense_category_label': item['expense_category_label'],
             'debit': item['debit'],
             'credit': item['credit'],
             'balance': item['balance'],
@@ -142,19 +171,32 @@ def income_statement(request):
     revenues = _get_accounts_with_totals('revenue')
     expenses = _get_accounts_with_totals('expense')
 
+    cogs_items = [i for i in expenses if i['expense_category'] == 'cogs']
+    operating_items = [i for i in expenses if i['expense_category'] != 'cogs']
+
     revenue_rows = _format_report_rows(revenues)
+    cogs_rows = _format_report_rows(cogs_items)
+    operating_expense_rows = _format_report_rows(operating_items)
     expense_rows = _format_report_rows(expenses)
 
     total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
-    total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
-    net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
+    total_cogs = sum((item['balance'] for item in cogs_items), ZERO).quantize(TWO_PLACES)
+    total_operating_expense = sum((item['balance'] for item in operating_items), ZERO).quantize(TWO_PLACES)
+    total_expense = (total_cogs + total_operating_expense).quantize(TWO_PLACES)
+    gross_profit = (total_revenue - total_cogs).quantize(TWO_PLACES)
+    net_income = (gross_profit - total_operating_expense).quantize(TWO_PLACES)
 
     return render(request, 'accounting/income_statement.html', {
         'revenues': revenue_rows,
         'expenses': expense_rows,
+        'cogs_rows': cogs_rows,
+        'operating_expense_rows': operating_expense_rows,
         'revenue_list': revenue_rows,
         'expense_list': expense_rows,
         'total_revenue': total_revenue,
+        'total_cogs': total_cogs,
+        'total_operating_expense': total_operating_expense,
+        'gross_profit': gross_profit,
         'total_expense': total_expense,
         'net_income': net_income,
     })
@@ -460,6 +502,7 @@ def delete_journal_entry(request, entry_id):
 def accounts_list(request):
     q = (request.GET.get('q') or '').strip()
     account_type = _normalize_account_type(request.GET.get('account_type') or '')
+    expense_category = (request.GET.get('expense_category') or '').strip().lower()
     accounts = list(Account.objects.all().order_by('code', 'id'))
 
     if q:
@@ -476,13 +519,28 @@ def accounts_list(request):
 
     for acc in accounts:
         norm = _normalize_account_type(acc.account_type)
+        acc.normalized_type = norm
         acc.display_type = ACCOUNT_TYPE_LABELS.get(norm, acc.account_type)
+        acc.expense_category_norm = _normalize_expense_category(
+            getattr(acc, 'expense_category', ''),
+            norm,
+            acc.code,
+        )
+        acc.expense_category_label = EXPENSE_CATEGORY_LABELS.get(
+            acc.expense_category_norm,
+            acc.expense_category_norm,
+        )
+
+    if expense_category in ('operating', 'cogs'):
+        accounts = [acc for acc in accounts if acc.expense_category_norm == expense_category]
 
     return render(request, 'accounting/accounts_list.html', {
         'accounts': accounts,
         'q': q,
         'account_type': account_type,
+        'expense_category': expense_category,
         'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
     })
 
 
@@ -491,16 +549,27 @@ def add_account(request):
         code = (request.POST.get('code') or '').strip()
         name = (request.POST.get('name') or '').strip()
         account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
         if not code or not name or not account_type:
             messages.error(request, 'يرجى تعبئة رمز الحساب واسمه ونوعه.')
         elif Account.objects.filter(code=code).exists():
             messages.error(request, 'كود الحساب موجود مسبقاً.')
         else:
-            Account.objects.create(code=code, name=name, account_type=account_type)
+            Account.objects.create(
+                code=code,
+                name=name,
+                account_type=account_type,
+                expense_category=expense_category,
+            )
             messages.success(request, 'تمت إضافة الحساب بنجاح.')
             return redirect('accounts_list')
     return render(request, 'accounting/add_account.html', {
         'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
     })
 
 
@@ -510,20 +579,33 @@ def edit_account(request, account_id):
         code = (request.POST.get('code') or '').strip()
         name = (request.POST.get('name') or '').strip()
         account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
         if not code or not name or not account_type:
             messages.error(request, 'يرجى تعبئة جميع الحقول المطلوبة.')
         else:
             account.code = code
             account.name = name
             account.account_type = account_type
+            account.expense_category = expense_category
             account.save()
             messages.success(request, 'تم تحديث بيانات الحساب بنجاح.')
             return redirect('accounts_list')
     normalized_type = _normalize_account_type(account.account_type)
+    normalized_category = _normalize_expense_category(
+        getattr(account, 'expense_category', ''),
+        normalized_type,
+        account.code,
+    )
     return render(request, 'accounting/edit_account.html', {
         'account': account,
         'normalized_type': normalized_type,
+        'normalized_expense_category': normalized_category,
         'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
     })
 
 

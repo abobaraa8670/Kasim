@@ -14,18 +14,17 @@
         .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
         .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
         .main { flex: 1; padding: 24px; }
-        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 960px; }
+        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 980px; }
         .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
         h1 { margin: 0; font-size: 22px; }
         .btn-back { background: #334155; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; }
-        .grid { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 16px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
         label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
         input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
         .bidi { unicode-bidi: isolate; }
         .actions { display: flex; gap: 10px; margin-top: 22px; }
         .btn-save { background: #0284c7; color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
         .btn-cancel { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
-        @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -69,6 +68,13 @@
                             <option value="equity" {% if normalized_type == 'equity' %}selected{% endif %}>حقوق ملكية (Equity)</option>
                             <option value="revenue" {% if normalized_type == 'revenue' %}selected{% endif %}>إيراد (Revenue)</option>
                             <option value="expense" {% if normalized_type == 'expense' %}selected{% endif %}>مصروف (Expense)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="expense_category">تصنيف المصروف</label>
+                        <select id="expense_category" name="expense_category">
+                            <option value="operating" {% if normalized_expense_category == 'operating' %}selected{% endif %}>مصروفات تشغيلية</option>
+                            <option value="cogs" {% if normalized_expense_category == 'cogs' %}selected{% endif %}>تكلفة إيرادات / مبيعات</option>
                         </select>
                     </div>
                 </div>
