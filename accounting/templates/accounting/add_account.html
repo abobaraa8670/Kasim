@@ -95,5 +95,28 @@
         </div>
     </main>
 </div>
+<script>
+(function () {
+    const typeSelect = document.getElementById('id_account_type');
+    const expSelect = document.getElementById('id_expense_category');
+    const expGroup = document.getElementById('expenseCategoryGroup') || (expSelect ? expSelect.closest('.field') : null);
+    if (!typeSelect || !expSelect || !expGroup) return;
+
+    function syncExpenseCategory() {
+        const val = (typeSelect.value || '').toLowerCase();
+        const text = (typeSelect.options[typeSelect.selectedIndex]?.text || '').trim();
+        const isExpense = val.includes('expense') || val.includes('exp') || text.includes('مصروف');
+
+        expGroup.style.display = isExpense ? '' : 'none';
+        expSelect.disabled = !isExpense;
+        if (!isExpense) {
+            expSelect.value = '';
+        }
+    }
+
+    typeSelect.addEventListener('change', syncExpenseCategory);
+    syncExpenseCategory();
+})();
+</script>
 </body>
 </html>
