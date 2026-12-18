@@ -103,12 +103,18 @@ LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
 LOGIN_URL = '/accounting/login/'
 CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
-
 # --- Kasim Production Session & Auth Redirects ---
+import os as _os
+SECRET_KEY = _os.environ.get('SECRET_KEY') or SECRET_KEY
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
 CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
 LOGIN_URL = '/accounting/login/'
 LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_SAVE_EVERY_REQUEST = True
