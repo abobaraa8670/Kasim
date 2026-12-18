@@ -107,6 +107,14 @@
             <button type="button" class="btn btn-outline-dark no-print" onclick="window.print();">طباعة الميزانية</button>
         </div>
 
+        <div class="mb-3">
+            {% if is_balanced %}
+                <span class="badge bg-success fs-6">الميزانية متوازنة</span>
+            {% else %}
+                <span class="badge bg-danger fs-6">الميزانية غير متوازنة — الفرق: {{ balance_diff }}</span>
+            {% endif %}
+        </div>
+
         <div class="row g-4">
             <!-- الأصول -->
             <div class="col-lg-6">
