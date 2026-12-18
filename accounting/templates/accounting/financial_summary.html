@@ -1,219 +1,95 @@
+$finSummary = @'
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ملخص الأرصدة - Kasim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-        body {
-            background-color: #f0f2f5;
-            color: #0f172a;
-            margin: 0;
-        }
-        .layout-wrapper {
-            display: flex;
-            min-height: 100vh;
-            width: 100%;
-        }
-        .sidebar-panel {
-            width: 250px;
-            min-width: 250px;
-            background-color: #0f172a;
-            color: #f8fafc;
-            padding: 20px 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .sidebar-brand {
-            text-align: center;
-            padding-bottom: 16px;
-            margin-bottom: 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        .sidebar-brand img {
-            max-height: 75px;
-            border-radius: 10px;
-            margin-bottom: 8px;
-        }
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .sidebar-link {
-            display: block;
-            padding: 10px 14px;
-            border-radius: 10px;
-            color: #e2e8f0;
-            text-decoration: none;
-            font-weight: 600;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-        .sidebar-link:hover {
-            background-color: rgba(56, 189, 248, 0.16);
-            color: #ffffff;
-        }
-        .sidebar-link.active-link {
-            background-color: #38bdf8;
-            color: #0f172a;
-            font-weight: 700;
-        }
-        .logout-btn {
-            width: 100%;
-            background-color: #dc2626;
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 30px;
-        }
-        .page-header-title {
-            color: #1e293b;
-            font-weight: 700;
-        }
-        .report-header-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            background-color: #ffffff;
-            border-radius: 15px;
-            padding: 18px 22px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-right: 5px solid #0f172a;
-        }
-        .report-logo {
-            max-height: 68px;
-            border-radius: 10px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-        }
-        .stat-card {
-            background-color: #ffffff;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-top: 4px solid #38bdf8;
-        }
-        .stat-label {
-            color: #64748b;
-            font-size: 0.95rem;
-            margin-bottom: 8px;
-        }
-        .stat-value {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        @media print {
-            body {
-                background-color: #ffffff;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .layout-wrapper {
-                display: block;
-            }
-            .main-content {
-                padding: 8px;
-            }
-            .report-header-box,
-            .stat-card {
-                box-shadow: none !important;
-            }
-        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; }
+        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
+        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
+        .logout-form { margin-top: auto; padding-top: 14px; border-top: 1px solid #1e293b; }
+        .btn-logout { width: 100%; background: #dc2626; color: #fff; border: 0; padding: 10px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .main { flex: 1; padding: 24px; }
+        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 1120px; }
+        h1 { margin: 0 0 18px; font-size: 22px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 22px; }
+        .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+        .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+        .kpi-val { font-size: 19px; font-weight: 800; direction: ltr; unicode-bidi: isolate; text-align: right; }
+        .chart-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; height: 360px; }
     </style>
 </head>
 <body>
-<div class="layout-wrapper">
-    <aside class="sidebar-panel no-print">
-        <div>
-            <div class="sidebar-brand">
-                <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM Logo">
-                <h5 class="fw-bold mb-0 text-info">KASIM</h5>
-                <small class="text-light opacity-75">النظام المحاسبي المتكامل</small>
-            </div>
-
-            <ul class="sidebar-menu">
-                <li><a href="/accounting/dashboard/" class="sidebar-link">لوحة التحكم</a></li>
-                <li><a href="/accounting/financial-summary/" class="sidebar-link active-link">ملخص الأرصدة</a></li>
-                <li><a href="/accounting/add-journal-entry/" class="sidebar-link">إضافة قيد يومية</a></li>
-                <li><a href="/accounting/journal-entries/" class="sidebar-link">عرض القيود</a></li>
-                <li><a href="/accounting/accounts/" class="sidebar-link">شجرة الحسابات</a></li>
-                <li><a href="/accounting/general-ledger/" class="sidebar-link">دفتر الأستاذ العام</a></li>
-                <li><a href="/accounting/trial-balance/" class="sidebar-link">ميزان المراجعة</a></li>
-                <li><a href="/accounting/income-statement/" class="sidebar-link">قائمة الدخل</a></li>
-                <li><a href="/accounting/balance-sheet/" class="sidebar-link">الميزانية العمومية</a></li>
-                {% if request.user.is_superuser %}
-                <li><a href="/accounting/users/" class="sidebar-link">إدارة المستخدمين</a></li>
-                {% endif %}
-            </ul>
-        </div>
-
-        <div class="pt-3 mt-4" style="border-top: 1px solid rgba(255, 255, 255, 0.12);">
-            <form method="post" action="/accounting/logout/">
-                {% csrf_token %}
-                <button type="submit" class="logout-btn">تسجيل الخروج</button>
-            </form>
-        </div>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">KASIM</div>
+        <div class="brand-sub">النظام المحاسبي المتكامل</div>
+        <a class="nav-link" href="/accounting/dashboard/">لوحة التحكم</a>
+        <a class="nav-link active" href="/accounting/financial-summary/">ملخص الأرصدة</a>
+        <a class="nav-link" href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a class="nav-link" href="/accounting/journal-entries/">عرض القيود</a>
+        <a class="nav-link" href="/accounting/accounts/">شجرة الحسابات</a>
+        <a class="nav-link" href="/accounting/general-ledger/">دفتر الأستاذ العام</a>
+        <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
+        <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        <form class="logout-form" method="post" action="/accounting/logout/">
+            {% csrf_token %}
+            <button type="submit" class="btn-logout">تسجيل الخروج</button>
+        </form>
     </aside>
-
-    <main class="main-content">
-        <div class="report-header-box">
-            <div class="d-flex align-items-center gap-3">
-                <img src="/static/accounting/images/kasim_logo.jpg" alt="شعار KASIM" class="report-logo">
-                <div>
-                    <h3 class="page-header-title mb-1">ملخص الأرصدة المالية - KASIM</h3>
-                    <div class="text-muted">نظرة شاملة على إجماليات الأصول والخصوم والإيرادات والمصروفات وصافي الدخل</div>
-                </div>
+    <main class="main">
+        <div class="card">
+            <h1>ملخص الأرصدة</h1>
+            <div class="grid">
+                <div class="kpi"><div class="kpi-label">إجمالي الأصول</div><div class="kpi-val">{{ total_assets }}</div></div>
+                <div class="kpi"><div class="kpi-label">إجمالي الخصوم</div><div class="kpi-val">{{ total_liabilities }}</div></div>
+                <div class="kpi"><div class="kpi-label">إجمالي الإيرادات</div><div class="kpi-val">{{ total_revenue }}</div></div>
+                <div class="kpi"><div class="kpi-label">إجمالي المصروفات</div><div class="kpi-val">{{ total_expense }}</div></div>
+                <div class="kpi"><div class="kpi-label">صافي الدخل</div><div class="kpi-val">{{ net_income }}</div></div>
             </div>
-            <button type="button" onclick="window.print()" class="btn btn-outline-dark no-print">طباعة الملخص</button>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الأصول</div>
-                <div class="stat-value text-primary">{{ total_assets }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الخصوم</div>
-                <div class="stat-value">{{ total_liabilities }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي الإيرادات</div>
-                <div class="stat-value text-success">{{ total_revenue }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">إجمالي المصروفات</div>
-                <div class="stat-value text-danger">{{ total_expense }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">صافي الدخل</div>
-                <div class="stat-value">{{ net_income }}</div>
+            <div class="chart-box">
+                <canvas id="summaryChart"></canvas>
             </div>
         </div>
     </main>
 </div>
+<script>
+    const ctx = document.getElementById('summaryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['الأصول', 'الخصوم', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
+            datasets: [{
+                label: 'القيمة',
+                data: [
+                    Number('{{ total_assets|default:0 }}'),
+                    Number('{{ total_liabilities|default:0 }}'),
+                    Number('{{ total_revenue|default:0 }}'),
+                    Number('{{ total_expense|default:0 }}'),
+                    Number('{{ net_income|default:0 }}')
+                ],
+                backgroundColor: ['#0284c7', '#dc2626', '#059669', '#d97706', '#0f172a'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
 </body>
 </html>
+'@
+[System.IO.File]::WriteAllText((Join-Path (Get-Location) 'accounting\templates\accounting\financial_summary.html'), $finSummary, [System.Text.UTF8Encoding]::new($false))
