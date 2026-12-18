@@ -1,6 +1,7 @@
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -45,6 +46,10 @@ ACCOUNT_TYPE_ALIASES = {
     'مصروفات': 'expense',
     'مصروف': 'expense',
 }
+
+
+def _is_admin_user(user):
+    return bool(user and user.is_authenticated and (user.is_superuser or user.is_staff))
 
 
 def _normalize_account_type(value):
@@ -142,10 +147,12 @@ def _format_report_rows(items):
     ]
 
 
+@login_required
 def dashboard(request):
     return render(request, 'accounting/dashboard.html')
 
 
+@login_required
 def financial_summary(request):
     assets = _get_accounts_with_totals('asset')
     liabilities = _get_accounts_with_totals('liability')
@@ -167,6 +174,7 @@ def financial_summary(request):
     })
 
 
+@login_required
 def income_statement(request):
     revenues = _get_accounts_with_totals('revenue')
     expenses = _get_accounts_with_totals('expense')
@@ -202,6 +210,7 @@ def income_statement(request):
     })
 
 
+@login_required
 def balance_sheet(request):
     assets = _get_accounts_with_totals('asset')
     liabilities = _get_accounts_with_totals('liability')
@@ -243,6 +252,8 @@ def balance_sheet(request):
     })
 
 
+@login_required
+@user_passes_test(_is_admin_user)
 def users_list(request):
     q = (request.GET.get('q') or '').strip()
     users_qs = User.objects.all().order_by('id')
@@ -259,6 +270,8 @@ def users_list(request):
     })
 
 
+@login_required
+@user_passes_test(_is_admin_user)
 def add_user(request):
     if request.method == 'POST':
         username = (request.POST.get('username') or '').strip()
@@ -288,6 +301,23 @@ def add_user(request):
     return render(request, 'accounting/add_user.html')
 
 
+@login_required
+@user_passes_test(_is_admin_user)
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user.pk == request.user.pk:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول.')
+            return redirect('users_list')
+        if target_user.is_superuser and User.objects.filter(is_superuser=True).count() <= 1:
+            messages.error(request, 'لا يمكن حذف آخر مدير نظام في البرنامج.')
+            return redirect('users_list')
+        target_user.delete()
+        messages.success(request, 'تم حذف المستخدم بنجاح.')
+    return redirect('users_list')
+
+
+@login_required
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     context = {
@@ -374,6 +404,7 @@ def add_journal_entry(request):
     return render(request, 'accounting/add_journal_entry.html', context)
 
 
+@login_required
 def journal_entries_list(request):
     q = (request.GET.get('q') or '').strip()
     date_from = (request.GET.get('date_from') or '').strip()
@@ -400,6 +431,7 @@ def journal_entries_list(request):
     })
 
 
+@login_required
 def edit_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     accounts = Account.objects.all().order_by('code', 'id')
@@ -490,6 +522,7 @@ def edit_journal_entry(request, entry_id):
     })
 
 
+@login_required
 def delete_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     if request.method == 'POST':
@@ -499,6 +532,7 @@ def delete_journal_entry(request, entry_id):
     return redirect('journal_entries_list')
 
 
+@login_required
 def accounts_list(request):
     q = (request.GET.get('q') or '').strip()
     account_type = _normalize_account_type(request.GET.get('account_type') or '')
@@ -544,6 +578,7 @@ def accounts_list(request):
     })
 
 
+@login_required
 def add_account(request):
     if request.method == 'POST':
         code = (request.POST.get('code') or '').strip()
@@ -573,6 +608,7 @@ def add_account(request):
     })
 
 
+@login_required
 def edit_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
@@ -609,6 +645,7 @@ def edit_account(request, account_id):
     })
 
 
+@login_required
 def delete_account(request, account_id):
     account = get_object_or_404(Account, pk=account_id)
     if request.method == 'POST':
@@ -621,6 +658,7 @@ def delete_account(request, account_id):
     return redirect('accounts_list')
 
 
+@login_required
 def general_ledger(request):
     accounts = Account.objects.all().order_by('code', 'id')
     account_id = request.GET.get('account_id')
@@ -680,6 +718,7 @@ def general_ledger(request):
     })
 
 
+@login_required
 def trial_balance(request):
     items = _get_accounts_with_totals()
     rows = []

@@ -41,7 +41,9 @@
         <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
         <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
         <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        {% if request.user.is_staff or request.user.is_superuser %}
+            <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        {% endif %}
     </aside>
     <main class="main">
         <div class="card">

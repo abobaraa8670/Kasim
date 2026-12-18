@@ -21,4 +21,5 @@ urlpatterns = [
     path('balance-sheet/', views.balance_sheet, name='balance_sheet'),
     path('users/', views.users_list, name='users_list'),
     path('add-user/', views.add_user, name='add_user'),
+    path('users/<int:user_id>/delete/', views.delete_user, name='delete_user'),
 ]

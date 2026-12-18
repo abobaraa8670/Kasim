@@ -156,7 +156,9 @@
         <a class="nav-link active" href="/accounting/trial-balance/">ميزان المراجعة</a>
         <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
         <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        {% if request.user.is_staff or request.user.is_superuser %}
+            <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        {% endif %}
         <form method="post" action="/accounting/logout/" style="margin-top:16px;padding-top:12px;border-top:1px solid #1e293b;">
             {% csrf_token %}
             <button type="submit" style="width:100%;background:#dc2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;">تسجيل الخروج</button>
