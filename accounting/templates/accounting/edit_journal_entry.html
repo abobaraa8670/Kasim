@@ -77,49 +77,68 @@
                     <hr class="my-4">
                     <h5 class="fw-bold mb-3">سطور القيد (مدين / دائن)</h5>
 
-                    <div class="row g-3 mb-3 align-items-end">
-                        <div class="col-md-6">
-                            <label class="form-label">الحساب الأول</label>
-                            <select name="account_1" class="form-select" required>
-                                <option value="">-- اختر الحساب --</option>
-                                {% for acc in accounts %}
-                                    <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                        {{ acc.code }} - {{ acc.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
+                    {% for row in lines_payload %}
+                        <div class="row g-3 mb-3 align-items-end journal-line-row">
+                            <div class="col-md-6">
+                                <label class="form-label">الحساب {{ forloop.counter }}</label>
+                                <select name="account" class="form-select" required>
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                        <option value="{{ acc.id }}" {% if row.account_id == acc.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ acc.code }} - {{ acc.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">مدين</label>
+                                <input type="number" step="0.01" name="debit" class="form-control amount-input" value="{{ row.debit }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">دائن</label>
+                                <input type="number" step="0.01" name="credit" class="form-control amount-input" value="{{ row.credit }}">
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" name="debit_1" class="form-control amount-input" value="{{ debit1_val }}">
+                    {% empty %}
+                        <div class="row g-3 mb-3 align-items-end journal-line-row">
+                            <div class="col-md-6">
+                                <label class="form-label">الحساب 1</label>
+                                <select name="account" class="form-select" required>
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                        <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">مدين</label>
+                                <input type="number" step="0.01" name="debit" class="form-control amount-input" value="0.00">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">دائن</label>
+                                <input type="number" step="0.01" name="credit" class="form-control amount-input" value="0.00">
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" name="credit_1" class="form-control amount-input" value="{{ credit1_val }}">
+                        <div class="row g-3 mb-3 align-items-end journal-line-row">
+                            <div class="col-md-6">
+                                <label class="form-label">الحساب 2</label>
+                                <select name="account" class="form-select" required>
+                                    <option value="">-- اختر الحساب --</option>
+                                    {% for acc in accounts %}
+                                        <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">مدين</label>
+                                <input type="number" step="0.01" name="debit" class="form-control amount-input" value="0.00">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">دائن</label>
+                                <input type="number" step="0.01" name="credit" class="form-control amount-input" value="0.00">
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="row g-3 mb-4 align-items-end">
-                        <div class="col-md-6">
-                            <label class="form-label">الحساب الثاني</label>
-                            <select name="account_2" class="form-select" required>
-                                <option value="">-- اختر الحساب --</option>
-                                {% for acc in accounts %}
-                                    <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                        {{ acc.code }} - {{ acc.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" name="debit_2" class="form-control amount-input" value="{{ debit2_val }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" name="credit_2" class="form-control amount-input" value="{{ credit2_val }}">
-                        </div>
-                    </div>
+                    {% endfor %}
 
                     <div class="balance-summary-box mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div>
@@ -149,10 +168,8 @@
 
 <script>
 (function () {
-    const debit1 = document.querySelector('input[name="debit_1"]');
-    const debit2 = document.querySelector('input[name="debit_2"]');
-    const credit1 = document.querySelector('input[name="credit_1"]');
-    const credit2 = document.querySelector('input[name="credit_2"]');
+    const debitInputs = Array.from(document.querySelectorAll('input[name="debit"]'));
+    const creditInputs = Array.from(document.querySelectorAll('input[name="credit"]'));
 
     const totalDebitDisplay = document.getElementById('totalDebitDisplay');
     const totalCreditDisplay = document.getElementById('totalCreditDisplay');
@@ -165,8 +182,8 @@
     }
 
     function updateSummary() {
-        const dTotal = parseNum(debit1) + parseNum(debit2);
-        const cTotal = parseNum(credit1) + parseNum(credit2);
+        const dTotal = debitInputs.reduce((sum, el) => sum + parseNum(el), 0);
+        const cTotal = creditInputs.reduce((sum, el) => sum + parseNum(el), 0);
         const diff = dTotal - cTotal;
 
         totalDebitDisplay.textContent = dTotal.toFixed(2);
@@ -185,10 +202,8 @@
         }
     }
 
-    [debit1, debit2, credit1, credit2].forEach((input) => {
-        if (input) {
-            input.addEventListener('input', updateSummary);
-        }
+    debitInputs.concat(creditInputs).forEach((input) => {
+        input.addEventListener('input', updateSummary);
     });
 
     updateSummary();
