@@ -6,61 +6,26 @@
     <title>تعديل حساب - Kasim</title>
     <style>
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            background: #f4f6f9;
-            color: #1f2937;
-        }
+        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
         .layout { display: flex; min-height: 100vh; }
-        .sidebar {
-            width: 240px;
-            background: #111827;
-            color: #f9fafb;
-            padding: 20px 14px;
-            flex-shrink: 0;
-        }
-        .brand { font-size: 22px; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
-        .brand-sub { font-size: 12px; color: #9ca3af; margin-bottom: 20px; }
-        .nav-link {
-            display: block; color: #e5e7eb; text-decoration: none;
-            padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px;
-        }
-        .nav-link:hover, .nav-link.active { background: #1f2937; color: #38bdf8; }
+        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; }
+        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
+        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
         .main { flex: 1; padding: 24px; }
-        .card {
-            background: #ffffff; border-radius: 12px; padding: 24px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 860px;
-        }
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-        }
+        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 960px; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
         h1 { margin: 0; font-size: 22px; }
-        .btn-back {
-            background: #475569; color: #fff; text-decoration: none;
-            padding: 9px 14px; border-radius: 8px; font-size: 14px;
-        }
-        .form-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px; margin-bottom: 20px;
-        }
+        .btn-back { background: #334155; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; }
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 16px; }
         label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
-        input, select {
-            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-            border-radius: 8px; font-size: 14px; background: #fff;
-        }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
         .bidi { unicode-bidi: isolate; }
-        .actions { display: flex; gap: 10px; }
-        .btn-save {
-            background: #0284c7; color: #fff; border: none;
-            padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
-        }
-        .btn-cancel {
-            background: #e2e8f0; color: #1e293b; text-decoration: none;
-            padding: 10px 16px; border-radius: 8px; font-size: 14px;
-        }
-        .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; }
+        .actions { display: flex; gap: 10px; margin-top: 22px; }
+        .btn-save { background: #0284c7; color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-cancel { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
+        @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -79,23 +44,15 @@
         <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
         <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
     </aside>
-
     <main class="main">
         <div class="card">
-            <div class="top-bar">
+            <div class="top">
                 <h1 class="bidi">تعديل حساب: {{ account.code }} - {{ account.name }}</h1>
                 <a class="btn-back" href="/accounting/accounts/">العودة إلى شجرة الحسابات</a>
             </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="msg">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-
             <form method="post">
                 {% csrf_token %}
-                <div class="form-grid">
+                <div class="grid">
                     <div>
                         <label for="code">رمز الحساب</label>
                         <input id="code" name="code" type="text" value="{{ account.code }}" dir="ltr" required>
