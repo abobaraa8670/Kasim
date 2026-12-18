@@ -1,3 +1,4 @@
+{% load l10n %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -43,24 +44,11 @@
         {% if request.user.is_staff or request.user.is_superuser %}
             <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
         {% endif %}
-                <form id="logoutForm" method="post" action="/accounting/logout/" style="margin-top:auto;padding-top:14px;border-top:1px solid #1e293b;">
+        <form class="logout-form" method="post" action="/accounting/logout/">
             {% csrf_token %}
             <input type="hidden" name="next" value="/accounts/login/">
-            <button type="submit" style="width:100%;background:#dc2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;">تسجيل الخروج</button>
+            <button type="submit" class="btn-logout">تسجيل الخروج</button>
         </form>
-        <script>
-            (function () {
-                const form = document.getElementById('logoutForm');
-                if (!form) return;
-                form.addEventListener('submit', function () {
-                    setTimeout(function () {
-                        if (document.body && document.body.innerText.trim() === '') {
-                            window.location.replace('/accounts/login/');
-                        }
-                    }, 900);
-                });
-            })();
-        </script>
     </aside>
     <main class="main">
         <div class="card">
@@ -78,46 +66,31 @@
         </div>
     </main>
 </div>
+<script id="summary-data" type="application/json">
+{
+  "assets": {% localize off %}{{ total_assets|default:0 }}{% endlocalize %},
+  "liabilities": {% localize off %}{{ total_liabilities|default:0 }}{% endlocalize %},
+  "revenue": {% localize off %}{{ total_revenue|default:0 }}{% endlocalize %},
+  "expense": {% localize off %}{{ total_expense|default:0 }}{% endlocalize %},
+  "net_income": {% localize off %}{{ net_income|default:0 }}{% endlocalize %}
+}
+</script>
 <script>
-    function parseNum(raw) {
-        if (!raw) return 0;
-        let s = String(raw).trim().replace(/\s+/g, '');
-        if (s.includes(',') && s.includes('.')) {
-            s = s.replace(/,/g, '');
-        } else if (s.includes(',')) {
-            s = s.replace(',', '.');
-        }
-        const n = Number(s);
-        return Number.isFinite(n) ? n : 0;
-    }
-
-    const chartValues = [
-        parseNum('{{ total_assets|default:"0" }}'),
-        parseNum('{{ total_liabilities|default:"0" }}'),
-        parseNum('{{ total_revenue|default:"0" }}'),
-        parseNum('{{ total_expense|default:"0" }}'),
-        parseNum('{{ net_income|default:"0" }}')
-    ];
-
-    const ctx = document.getElementById('summaryChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['الأصول', 'الخصوم', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
-            datasets: [{
-                label: 'القيمة',
-                data: chartValues,
-                backgroundColor: ['#0284c7', '#dc2626', '#059669', '#d97706', '#0f172a'],
-                borderRadius: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } }
-        }
-    });
+  const raw = JSON.parse(document.getElementById('summary-data').textContent);
+  const ctx = document.getElementById('summaryChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['الأصول', 'الخصوم', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
+      datasets: [{
+        label: 'القيمة',
+        data: [raw.assets, raw.liabilities, raw.revenue, raw.expense, raw.net_income],
+        backgroundColor: ['#0284c7', '#dc2626', '#059669', '#d97706', '#0f172a'],
+        borderRadius: 8
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
 </script>
 </body>
 </html>
