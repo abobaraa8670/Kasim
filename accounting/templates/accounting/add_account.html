@@ -3,78 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasim - إضافة حساب جديد</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>إضافة حساب جديد - Kasim</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-        body { background-color: #f0f2f5; display: flex; min-height: 100vh; color: #0f172a; }
-
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .header h1 { color: #1e293b; font-size: 24px; font-weight: 700; }
-
-        .btn-back { background-color: #64748b; color: white; padding: 10px 20px; border: none; border-radius: 8px; text-decoration: none; font-weight: 600; transition: 0.3s; display: inline-block; }
-        .btn-back:hover { background-color: #475569; }
-
-        .form-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid #38bdf8; max-width: 700px; }
-
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; color: #334155; font-weight: 600; }
-        .form-group input,
-        .form-group select { width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; color: #0f172a; background-color: #ffffff; transition: border-color 0.2s; }
-        .form-group input:focus,
-        .form-group select:focus { outline: none; border-color: #38bdf8; }
-
-        .form-actions { display: flex; gap: 12px; margin-top: 25px; }
-        .btn-submit { background-color: #10b981; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; }
-        .btn-submit:hover { background-color: #059669; }
-        .btn-cancel { background-color: #e2e8f0; color: #334155; padding: 12px 20px; border: none; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block; transition: 0.3s; }
-        .btn-cancel:hover { background-color: #cbd5e1; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; }
+        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
+        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
+        .logout-form { margin-top: auto; padding-top: 14px; border-top: 1px solid #1e293b; }
+        .btn-logout { width: 100%; background: #dc2626; color: #fff; border: 0; padding: 10px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .main { flex: 1; padding: 24px; }
+        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 720px; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+        h1 { margin: 0; font-size: 22px; }
+        .btn-back { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+        .field { margin-bottom: 14px; }
+        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+        input[type="text"], select {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff;
+        }
+        .btn-submit { background: #0284c7; color: #fff; border: 0; padding: 11px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; font-weight: 600; }
     </style>
 </head>
 <body>
-
-    {% include 'accounting/sidebar.html' %}
-
-    <div class="main-content">
-        <div class="header">
-            <h1>إضافة حساب جديد</h1>
-            <a href="/accounting/accounts/" class="btn-back">العودة إلى شجرة الحسابات</a>
-        </div>
-
-        <div class="form-container">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">KASIM</div>
+        <div class="brand-sub">النظام المحاسبي المتكامل</div>
+        <a class="nav-link" href="/accounting/dashboard/">لوحة التحكم</a>
+        <a class="nav-link" href="/accounting/financial-summary/">ملخص الأرصدة</a>
+        <a class="nav-link" href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
+        <a class="nav-link" href="/accounting/journal-entries/">عرض القيود</a>
+        <a class="nav-link active" href="/accounting/accounts/">شجرة الحسابات</a>
+        <a class="nav-link" href="/accounting/general-ledger/">دفتر الأستاذ العام</a>
+        <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
+        <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
+        <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
+        {% if request.user.is_staff or request.user.is_superuser %}
+            <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
+        {% endif %}
+        <form class="logout-form" method="post" action="/accounting/logout/">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="/accounting/login/">
+            <button type="submit" class="btn-logout">تسجيل الخروج</button>
+        </form>
+    </aside>
+    <main class="main">
+        <div class="card">
+            <div class="top">
+                <h1>إضافة حساب جديد</h1>
+                <a class="btn-back" href="/accounting/accounts/">العودة لشجرة الحسابات</a>
+            </div>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
             <form method="post">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label for="code">رقم الحساب</label>
-                    <input type="text" id="code" name="code" placeholder="مثال: 1010" required>
+                <div class="field">
+                    <label for="id_code">رمز الحساب *</label>
+                    <input id="id_code" type="text" name="code" placeholder="مثال: 1101 أو 5301" required>
                 </div>
-
-                <div class="form-group">
-                    <label for="name">اسم الحساب</label>
-                    <input type="text" id="name" name="name" placeholder="مثال: الصندوق الرئيسي" required>
+                <div class="field">
+                    <label for="id_name">اسم الحساب *</label>
+                    <input id="id_name" type="text" name="name" placeholder="مثال: الصندوق الرئيسي" required>
                 </div>
-
-                <div class="form-group">
-                    <label for="account_type">نوع الحساب</label>
-                    <select id="account_type" name="account_type" required>
-                        <option value="">-- اختر نوع الحساب --</option>
-                        <option value="asset">أصول</option>
-                        <option value="liability">خصوم</option>
-                        <option value="equity">حقوق ملكية</option>
-                        <option value="revenue">إيرادات</option>
-                        <option value="expense">مصروفات</option>
+                <div class="field">
+                    <label for="id_account_type">نوع الحساب *</label>
+                    <select id="id_account_type" name="account_type" required>
+                        <option value="">اختر النوع</option>
+                        {% for key, label in account_type_choices.items %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
                     </select>
                 </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn-submit">حفظ الحساب</button>
-                    <a href="/accounting/accounts/" class="btn-cancel">إلغاء</a>
+                <div class="field">
+                    <label for="id_expense_category">تصنيف المصروف (للمصروفات)</label>
+                    <select id="id_expense_category" name="expense_category">
+                        {% for key, label in expense_category_choices.items %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
+                <button type="submit" class="btn-submit">حفظ الحساب</button>
             </form>
         </div>
-    </div>
-
+    </main>
+</div>
 </body>
 </html>
