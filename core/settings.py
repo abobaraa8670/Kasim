@@ -103,3 +103,12 @@ LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
 LOGIN_URL = '/accounting/login/'
 CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
+
+# --- Kasim Production Session & Auth Redirects ---
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
+LOGIN_URL = '/accounting/login/'
+LOGIN_REDIRECT_URL = '/accounting/dashboard/'
+LOGOUT_REDIRECT_URL = '/accounting/login/'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True

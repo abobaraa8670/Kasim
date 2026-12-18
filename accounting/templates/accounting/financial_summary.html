@@ -46,7 +46,7 @@
         {% endif %}
         <form class="logout-form" method="post" action="/accounting/logout/">
             {% csrf_token %}
-            <input type="hidden" name="next" value="/accounts/login/">
+            <input type="hidden" name="next" value="/accounting/login/">
             <button type="submit" class="btn-logout">تسجيل الخروج</button>
         </form>
     </aside>
