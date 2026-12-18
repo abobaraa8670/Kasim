@@ -1,4 +1,4 @@
-﻿from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -11,6 +11,42 @@ from .models import Account, JournalEntry, JournalEntryLine
 ZERO = Decimal('0.00')
 TWO_PLACES = Decimal('0.01')
 User = get_user_model()
+
+ACCOUNT_TYPE_LABELS = {
+    'asset': 'أصول',
+    'liability': 'خصوم',
+    'equity': 'حقوق ملكية',
+    'revenue': 'إيرادات',
+    'expense': 'مصروفات',
+}
+
+ACCOUNT_TYPE_ALIASES = {
+    'asset': 'asset',
+    'assets': 'asset',
+    'أصول': 'asset',
+    'أصل': 'asset',
+    'liability': 'liability',
+    'liabilities': 'liability',
+    'خصوم': 'liability',
+    'التزامات': 'liability',
+    'equity': 'equity',
+    'حقوق ملكية': 'equity',
+    'revenue': 'revenue',
+    'revenues': 'revenue',
+    'إيرادات': 'revenue',
+    'إيراد': 'revenue',
+    'expense': 'expense',
+    'expenses': 'expense',
+    'مصروفات': 'expense',
+    'مصروف': 'expense',
+}
+
+
+def _normalize_account_type(value):
+    if not value:
+        return ''
+    cleaned = str(value).strip().lower()
+    return ACCOUNT_TYPE_ALIASES.get(cleaned, cleaned)
 
 
 def _to_decimal(value, default=ZERO):
@@ -25,27 +61,32 @@ def _to_decimal(value, default=ZERO):
 def _account_balance_from_totals(account_type, total_debit, total_credit):
     debit = _to_decimal(total_debit)
     credit = _to_decimal(total_credit)
-    if account_type in ('asset', 'expense'):
+    norm_type = _normalize_account_type(account_type)
+    if norm_type in ('asset', 'expense'):
         return (debit - credit).quantize(TWO_PLACES)
     return (credit - debit).quantize(TWO_PLACES)
 
 
 def _get_accounts_with_totals(account_type=None):
+    target_type = _normalize_account_type(account_type) if account_type else None
     queryset = Account.objects.all().order_by('code', 'id')
-    if account_type:
-        queryset = queryset.filter(account_type=account_type)
 
     result = []
     for acc in queryset:
+        norm_type = _normalize_account_type(acc.account_type)
+        if target_type and norm_type != target_type:
+            continue
         agg = JournalEntryLine.objects.filter(account=acc).aggregate(
             debit_sum=Sum('debit'),
             credit_sum=Sum('credit'),
         )
         debit_total = _to_decimal(agg.get('debit_sum'))
         credit_total = _to_decimal(agg.get('credit_sum'))
-        balance = _account_balance_from_totals(acc.account_type, debit_total, credit_total)
+        balance = _account_balance_from_totals(norm_type, debit_total, credit_total)
         result.append({
             'account': acc,
+            'account_type': norm_type,
+            'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
             'name': f'{acc.code} - {acc.name}',
             'debit': debit_total,
             'credit': credit_total,
@@ -61,7 +102,8 @@ def _format_report_rows(items):
             'code': item['account'].code,
             'name': f"{item['account'].code} - {item['account'].name}",
             'account_name': item['account'].name,
-            'account_type': item['account'].account_type,
+            'account_type': item['account_type'],
+            'account_type_label': item['account_type_label'],
             'debit': item['debit'],
             'credit': item['credit'],
             'balance': item['balance'],
@@ -417,20 +459,30 @@ def delete_journal_entry(request, entry_id):
 
 def accounts_list(request):
     q = (request.GET.get('q') or '').strip()
-    account_type = (request.GET.get('account_type') or '').strip()
-    accounts = Account.objects.all().order_by('code', 'id')
+    account_type = _normalize_account_type(request.GET.get('account_type') or '')
+    accounts = list(Account.objects.all().order_by('code', 'id'))
 
     if q:
-        accounts = accounts.filter(
-            Q(name__icontains=q) | Q(code__icontains=q)
-        )
+        q_lower = q.lower()
+        accounts = [
+            acc for acc in accounts
+            if q_lower in (acc.name or '').lower() or q_lower in (acc.code or '').lower()
+        ]
     if account_type:
-        accounts = accounts.filter(account_type=account_type)
+        accounts = [
+            acc for acc in accounts
+            if _normalize_account_type(acc.account_type) == account_type
+        ]
+
+    for acc in accounts:
+        norm = _normalize_account_type(acc.account_type)
+        acc.display_type = ACCOUNT_TYPE_LABELS.get(norm, acc.account_type)
 
     return render(request, 'accounting/accounts_list.html', {
         'accounts': accounts,
         'q': q,
         'account_type': account_type,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
     })
 
 
@@ -438,7 +490,7 @@ def add_account(request):
     if request.method == 'POST':
         code = (request.POST.get('code') or '').strip()
         name = (request.POST.get('name') or '').strip()
-        account_type = (request.POST.get('account_type') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
         if not code or not name or not account_type:
             messages.error(request, 'يرجى تعبئة رمز الحساب واسمه ونوعه.')
         elif Account.objects.filter(code=code).exists():
@@ -447,7 +499,9 @@ def add_account(request):
             Account.objects.create(code=code, name=name, account_type=account_type)
             messages.success(request, 'تمت إضافة الحساب بنجاح.')
             return redirect('accounts_list')
-    return render(request, 'accounting/add_account.html')
+    return render(request, 'accounting/add_account.html', {
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+    })
 
 
 def edit_account(request, account_id):
@@ -455,7 +509,7 @@ def edit_account(request, account_id):
     if request.method == 'POST':
         code = (request.POST.get('code') or '').strip()
         name = (request.POST.get('name') or '').strip()
-        account_type = (request.POST.get('account_type') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
         if not code or not name or not account_type:
             messages.error(request, 'يرجى تعبئة جميع الحقول المطلوبة.')
         else:
@@ -465,7 +519,12 @@ def edit_account(request, account_id):
             account.save()
             messages.success(request, 'تم تحديث بيانات الحساب بنجاح.')
             return redirect('accounts_list')
-    return render(request, 'accounting/edit_account.html', {'account': account})
+    normalized_type = _normalize_account_type(account.account_type)
+    return render(request, 'accounting/edit_account.html', {
+        'account': account,
+        'normalized_type': normalized_type,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+    })
 
 
 def delete_account(request, account_id):
@@ -492,6 +551,7 @@ def general_ledger(request):
 
     if account_id:
         selected_account = get_object_or_404(Account, pk=account_id)
+        norm_type = _normalize_account_type(selected_account.account_type)
         entries_lines = (
             JournalEntryLine.objects.filter(account=selected_account)
             .select_related('entry')
@@ -503,7 +563,7 @@ def general_ledger(request):
             c = _to_decimal(line.credit)
             total_debit += d
             total_credit += c
-            if selected_account.account_type in ('asset', 'expense'):
+            if norm_type in ('asset', 'expense'):
                 running_balance = (running_balance + d - c).quantize(TWO_PLACES)
             else:
                 running_balance = (running_balance + c - d).quantize(TWO_PLACES)
@@ -522,7 +582,7 @@ def general_ledger(request):
         total_credit = total_credit.quantize(TWO_PLACES)
         final_balance = running_balance.quantize(TWO_PLACES)
 
-        if selected_account.account_type in ('asset', 'expense'):
+        if norm_type in ('asset', 'expense'):
             balance_side = 'مدين' if final_balance >= ZERO else 'دائن'
         else:
             balance_side = 'دائن' if final_balance >= ZERO else 'مدين'
@@ -546,11 +606,12 @@ def trial_balance(request):
 
     for item in items:
         acc = item['account']
+        norm_type = item['account_type']
         bal = item['balance']
         debit_col = ZERO
         credit_col = ZERO
 
-        if acc.account_type in ('asset', 'expense'):
+        if norm_type in ('asset', 'expense'):
             if bal >= ZERO:
                 debit_col = bal
             else:
@@ -567,6 +628,7 @@ def trial_balance(request):
             'code': acc.code,
             'name': acc.name,
             'account': acc,
+            'account_type_label': item['account_type_label'],
             'debit': debit_col,
             'credit': credit_col,
             'balance': bal,
