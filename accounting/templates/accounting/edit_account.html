@@ -8,7 +8,7 @@
         <h2 class="mb-0" style="unicode-bidi: isolate;">
             تعديل حساب: {{ account.code }} - {{ account.name }}
         </h2>
-        <a href="{% url 'accounts_list' %}" class="btn btn-secondary">
+        <a href="/accounting/accounts/" class="btn btn-secondary">
             العودة إلى شجرة الحسابات
         </a>
     </div>
@@ -66,7 +66,7 @@
 
                 <div class="d-flex gap-2 mt-4">
                     <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
-                    <a href="{% url 'accounts_list' %}" class="btn btn-outline-secondary">إلغاء</a>
+                    <a href="/accounting/accounts/" class="btn btn-outline-secondary">إلغاء</a>
                 </div>
             </form>
         </div>
