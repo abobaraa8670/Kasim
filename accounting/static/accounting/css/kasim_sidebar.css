@@ -1,4 +1,11 @@
-﻿.sidebar-panel {
+﻿.sidebar-panel,
+.sidebar-panel * {
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+
+.sidebar-panel {
     width: 250px !important;
     min-width: 250px !important;
     background-color: #0b192c !important;
@@ -8,7 +15,6 @@
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
 
 .sidebar-brand {
@@ -38,11 +44,11 @@
     padding: 10px 14px !important;
     margin-bottom: 6px !important;
     border-radius: 8px !important;
-    color: #cbd5e1 !important;
+    color: #e2e8f0 !important;
     text-decoration: none !important;
     font-size: 0.95rem !important;
-    font-weight: 500 !important;
-    line-height: 1.4 !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
     transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 
@@ -65,7 +71,7 @@
     background-color: #dc2626 !important;
     color: #ffffff !important;
     font-size: 0.95rem !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     cursor: pointer !important;
 }
 
