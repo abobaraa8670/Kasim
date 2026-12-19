@@ -107,5 +107,46 @@
 
 
 
+
+<script id="kasim-equity-chart-hook">
+(function () {
+  const rawEq = "{{ total_equity|default:0 }}".replace(",", ".");
+  const eqVal = Number(rawEq) || 0;
+  const canvas = document.getElementById("summaryChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  function applyEquity() {
+    const instances = Chart.instances
+      ? (Array.isArray(Chart.instances) ? Chart.instances : Object.values(Chart.instances))
+      : [];
+    const chart = (Chart.getChart && Chart.getChart(canvas)) || instances.find(c => c && c.canvas === canvas);
+    if (!chart || !chart.data || !chart.data.datasets || !chart.data.datasets[0]) return false;
+
+    const ds = chart.data.datasets[0];
+    const labels = chart.data.labels || [];
+    const idx = labels.indexOf("حقوق الملكية");
+    if (idx === -1) return false;
+
+    if (ds.data.length < labels.length) {
+      ds.data.splice(idx, 0, eqVal);
+      if (Array.isArray(ds.backgroundColor) && ds.backgroundColor.length < labels.length) {
+        ds.backgroundColor.splice(idx, 0, "#7c3aed");
+      }
+    } else {
+      ds.data[idx] = eqVal;
+      if (Array.isArray(ds.backgroundColor)) ds.backgroundColor[idx] = "#7c3aed";
+    }
+    chart.update();
+    return true;
+  }
+
+  let tries = 0;
+  const id = setInterval(() => {
+    tries += 1;
+    if (applyEquity() || tries >= 40) clearInterval(id);
+  }, 150);
+})();
+</script>
+
 </body>
 </html>
