@@ -4,221 +4,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ملخص الأرصدة — KASIM</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>ملخص الأرصدة المالية - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            margin: 0;
-            background-color: #f4f6f9;
-            color: #1f2937;
-        }
-        .main-content {
-            padding: 24px;
-            min-height: 100vh;
+        *, *::before, *::after {
             box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
         }
-        .page-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 16px;
-            background: #ffffff;
-            padding: 18px 22px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            margin-bottom: 20px;
-        }
-        .page-header-brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .page-header-brand img {
-            width: 56px;
-            height: 56px;
-            object-fit: contain;
-            border-radius: 8px;
-            flex-shrink: 0;
-        }
-        .page-title {
+        body {
             margin: 0;
-            font-size: 1.35rem;
-            font-weight: 800;
+            background: #eef2f6;
             color: #0f172a;
         }
-        .page-subtitle {
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            max-width: 1180px;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-title img {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+        }
+        .subtitle {
             margin: 4px 0 0;
-            font-size: 0.9rem;
             color: #64748b;
+            font-size: 13px;
+        }
+        .btn-print {
+            background: #334155;
+            color: #fff;
+            border: 0;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
         }
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
             margin-bottom: 22px;
         }
-        .summary-card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 18px 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            border-right: 4px solid #0f766e;
+        .kpi-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-right: 4px solid #0f172a;
+            border-radius: 10px;
+            padding: 14px 16px;
         }
-        .summary-label {
-            font-size: 0.9rem;
-            color: #64748b;
-            margin-bottom: 8px;
-            font-weight: 600;
+        .kpi-label {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
-        .summary-value {
-            font-size: 1.4rem;
+        .kpi-value {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-size: 20px;
             font-weight: 800;
             color: #0f172a;
-            font-variant-numeric: tabular-nums;
         }
-        .table-card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        .table-wrap {
+            width: 100%;
             overflow-x: auto;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            text-align: right;
-        }
-        th, td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: 0.95rem;
+            font-size: 14px;
         }
         th {
-            background-color: #f8fafc;
-            font-weight: 700;
-            color: #334155;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 12px;
+            text-align: right;
+            border: 1px solid #1e293b;
         }
-        .num {
-            font-variant-numeric: tabular-nums;
+        td {
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .code, .num {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-weight: 700;
             white-space: nowrap;
         }
-        .empty-state {
+        .empty-row {
             text-align: center;
-            padding: 28px;
             color: #64748b;
+            padding: 18px;
         }
-        .messages-list {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 16px;
-        }
-        .message-item {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-weight: 600;
+        @media print {
+            .btn-print { display: none; }
+            body { background: #fff; }
+            .card { box-shadow: none; max-width: 100%; padding: 0; }
         }
     </style>
 </head>
 <body>
     <div class="layout-wrapper">
         {% include 'accounting/sidebar.html' %}
-
         <main class="main-content">
-            {% if messages %}
-                <ul class="messages-list">
-                    {% for message in messages %}
-                        <li class="message-item">{{ message }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
+            <div class="card">
+                <div class="top">
+                    <div class="brand-title">
+                        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
+                        <div>
+                            <h1>ملخص الأرصدة المالية</h1>
+                            <p class="subtitle">نظرة شاملة على الأصول والخصوم وحقوق الملكية والإيرادات والمصروفات</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-print" onclick="window.print()">طباعة الملخص</button>
+                </div>
 
-            <header class="page-header">
-                <div class="page-header-brand">
-                    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM">
-                    <div>
-                        <h1 class="page-title">ملخص الأرصدة المالية</h1>
-                        <p class="page-subtitle">نظرة شاملة على الأصول والخصوم وحقوق الملكية والإيرادات والمصروفات</p>
+                <div class="summary-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">إجمالي الأصول</div>
+                        <div class="kpi-value">{{ total_assets }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">إجمالي الخصوم</div>
+                        <div class="kpi-value">{{ total_liabilities }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">حقوق الملكية</div>
+                        <div class="kpi-value">{{ total_equity }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">الإيرادات</div>
+                        <div class="kpi-value">{{ total_revenue }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">المصروفات</div>
+                        <div class="kpi-value">{{ total_expense }}</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">صافي الدخل</div>
+                        <div class="kpi-value">{{ net_income }}</div>
                     </div>
                 </div>
-            </header>
 
-            <section class="summary-grid" aria-label="المؤشرات المالية">
-                <div class="summary-card">
-                    <div class="summary-label">إجمالي الأصول</div>
-                    <div class="summary-value num">{{ assets_total|default:"0.00" }}</div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-label">إجمالي الخصوم</div>
-                    <div class="summary-value num">{{ liabilities_total|default:"0.00" }}</div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-label">حقوق الملكية</div>
-                    <div class="summary-value num">{{ equity_total|default:"0.00" }}</div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-label">الإيرادات</div>
-                    <div class="summary-value num">{{ revenue_total|default:"0.00" }}</div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-label">المصروفات</div>
-                    <div class="summary-value num">{{ expenses_total|default:"0.00" }}</div>
-                </div>
-                <div class="summary-card">
-                    <div class="summary-label">صافي الدخل</div>
-                    <div class="summary-value num">{{ net_income|default:"0.00" }}</div>
-                </div>
-            </section>
-
-            <section class="table-card" aria-label="تفاصيل أرصدة الحسابات">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>كود الحساب</th>
-                            <th>اسم الحساب</th>
-                            <th>النوع</th>
-                            <th>مدين</th>
-                            <th>دائن</th>
-                            <th>الرصيد</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in summary_rows %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
                             <tr>
-                                <td class="num">{{ row.code }}</td>
-                                <td>{{ row.name }}</td>
-                                <td>{{ row.account_type_label|default:row.account_type }}</td>
-                                <td class="num">{{ row.debit_total|default:"0.00" }}</td>
-                                <td class="num">{{ row.credit_total|default:"0.00" }}</td>
-                                <td class="num">{{ row.balance|default:"0.00" }}</td>
+                                <th>كود الحساب</th>
+                                <th>اسم الحساب</th>
+                                <th>النوع</th>
+                                <th>مدين</th>
+                                <th>دائن</th>
+                                <th>الرصيد</th>
                             </tr>
-                        {% empty %}
-                            {% for acc in accounts %}
-                                <tr>
-                                    <td class="num">{{ acc.code }}</td>
-                                    <td>{{ acc.name }}</td>
-                                    <td>{{ acc.get_account_type_display|default:acc.account_type }}</td>
-                                    <td class="num">{{ acc.debit_total|default:"0.00" }}</td>
-                                    <td class="num">{{ acc.credit_total|default:"0.00" }}</td>
-                                    <td class="num">{{ acc.balance|default:"0.00" }}</td>
-                                </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows|default:accounts %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name|default:row.name }}</td>
+                                <td>{{ row.account_type_label }}</td>
+                                <td class="num">{{ row.debit }}</td>
+                                <td class="num">{{ row.credit }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
                             {% empty %}
-                                <tr>
-                                    <td colspan="6" class="empty-state">لا توجد أرصدة حسابات لعرضها حالياً.</td>
-                                </tr>
+                            <tr>
+                                <td colspan="6" class="empty-row">لا توجد أرصدة حسابات لعرضها حالياً.</td>
+                            </tr>
                             {% endfor %}
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </section>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </main>
     </div>
 </body>
