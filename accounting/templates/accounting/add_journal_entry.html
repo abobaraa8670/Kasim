@@ -143,6 +143,20 @@
             line-height: 1.5;
         }
     </style>
+<style id="kasim-je-table-fix">
+    .table-wrap, .table-responsive, main table { width: 100%; }
+    table { border-collapse: collapse; width: 100%; table-layout: auto; }
+    th, td { vertical-align: middle; }
+    th.col-date, td.col-date, th.col-ref, td.col-ref,
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(2), td:nth-child(2) {
+        white-space: nowrap !important;
+        min-width: 120px;
+    }
+    .actions-cell, td.actions {
+        white-space: nowrap !important;
+    }
+</style>
 </head>
 <body>
 <div class="d-flex min-vh-100">

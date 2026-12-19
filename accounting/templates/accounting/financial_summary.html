@@ -54,6 +54,17 @@
         <div class="card">
             <h1>ملخص الأرصدة</h1>
             <div class="grid">
+
+        <!-- Kasim Equity Summary Card -->
+        <div class="summary-card equity-card" style="background:#fff;border-right:5px solid #7c3aed;border-radius:12px;padding:18px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.06);">
+            <div style="font-size:13px;color:#64748b;font-weight:700;margin-bottom:6px;">حقوق الملكية</div>
+            <div style="font-size:24px;font-weight:800;color:#4c1d95;">
+                {% if equity_total is not None %}{{ equity_total|floatformat:2 }}
+                {% elif total_equity is not None %}{{ total_equity|floatformat:2 }}
+                {% elif equity_balance is not None %}{{ equity_balance|floatformat:2 }}
+                {% else %}0.00{% endif %}
+            </div>
+        </div>
                 <div class="kpi"><div class="kpi-label">إجمالي الأصول</div><div class="kpi-val">{{ total_assets }}</div></div>
                 <div class="kpi"><div class="kpi-label">إجمالي الخصوم</div><div class="kpi-val">{{ total_liabilities }}</div></div>
                 <div class="kpi"><div class="kpi-label">إجمالي الإيرادات</div><div class="kpi-val">{{ total_revenue }}</div></div>
