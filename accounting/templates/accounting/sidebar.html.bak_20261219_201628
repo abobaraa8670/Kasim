@@ -64,7 +64,7 @@
         </ul>
     </div>
 
-    <form method="post" action="{% url 'logout' %}" class="mt-3">
+    <form method="post" action="{% url 'logout' %}" class="logout-form">
         {% csrf_token %}
         <button type="submit" class="logout-btn">تسجيل الخروج</button>
     </form>

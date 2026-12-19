@@ -1,61 +1,32 @@
-﻿<!DOCTYPE html>
+﻿{% load static %}
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ميزان المراجعة - Kasim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
         body {
             margin: 0;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
             background: #f4f6f9;
             color: #1f2937;
         }
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-        .sidebar {
-            width: 240px;
-            background: #111827;
-            color: #f9fafb;
-            padding: 20px 14px;
-            flex-shrink: 0;
-        }
-        .brand {
-            font-size: 22px;
-            font-weight: 700;
-            color: #38bdf8;
-            margin-bottom: 6px;
-        }
-        .brand-sub {
-            font-size: 12px;
-            color: #9ca3af;
-            margin-bottom: 20px;
-        }
-        .nav-link {
-            display: block;
-            color: #e5e7eb;
-            text-decoration: none;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 6px;
-            font-size: 14px;
-        }
-        .nav-link:hover, .nav-link.active {
-            background: #1f2937;
-            color: #38bdf8;
-        }
-        .main {
+        .main-content {
             flex: 1;
+            min-width: 0;
             padding: 24px;
         }
         .card {
             background: #ffffff;
             border-radius: 12px;
             padding: 22px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
         }
         .header-row {
             display: flex;
@@ -68,6 +39,7 @@
         .title-group h1 {
             margin: 0 0 8px 0;
             font-size: 24px;
+            font-weight: 800;
         }
         .badge {
             display: inline-block;
@@ -94,6 +66,7 @@
             border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
+            font-weight: 700;
         }
         .table-wrap {
             width: 100%;
@@ -136,19 +109,29 @@
             padding: 20px;
         }
         @media print {
-            .sidebar, .btn-print { display: none !important; }
-            .main { padding: 0; }
-            .card { box-shadow: none; padding: 0; }
+            .sidebar,
+            .sidebar-panel,
+            .btn-print {
+                display: none !important;
+            }
+            .layout-wrapper {
+                display: block;
+            }
+            .main-content {
+                padding: 0;
+            }
+            .card {
+                box-shadow: none;
+                padding: 0;
+            }
         }
     </style>
-{% load static %}
-<link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
 </head>
 <body>
-<div class="layout">
+<div class="layout-wrapper">
     {% include 'accounting/sidebar.html' %}
 
-    <main class="main">
+    <main class="main-content">
         <div class="card">
             <div class="header-row">
                 <div class="title-group">
@@ -209,5 +192,3 @@
 </div>
 </body>
 </html>
-
-

@@ -1,160 +1,117 @@
-﻿<!DOCTYPE html>
+﻿{% load static %}
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>قائمة الدخل - Kasim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; }
-        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
-        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
-        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
-        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
-        .main { flex: 1; padding: 24px; }
-        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 1060px; }
-        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
-        h1 { margin: 0; font-size: 22px; }
-        h2 { margin: 22px 0 10px; font-size: 17px; color: #0f172a; }
-        .btn-print { background: #334155; color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
-        th { background: #0f172a; color: #fff; padding: 10px 12px; text-align: right; border: 1px solid #1e293b; }
-        td { padding: 9px 12px; border: 1px solid #e2e8f0; }
-        tr:nth-child(even) { background: #f8fafc; }
-        .code { direction: ltr; unicode-bidi: isolate; text-align: left; font-weight: 700; white-space: nowrap; width: 120px; }
-        .num { direction: ltr; unicode-bidi: isolate; text-align: left; font-weight: 700; width: 170px; }
-        .subtotal-row td { background: #e0f2fe; font-weight: 800; color: #0369a1; }
-        .gross-row td { background: #ecfdf5; font-weight: 800; color: #047857; font-size: 15px; }
-        .net-row td { background: #0f172a; color: #f8fafc; font-weight: 800; font-size: 16px; }
-        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 18px; }
-        .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
-        .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
-        .kpi-val { font-size: 18px; font-weight: 800; direction: ltr; unicode-bidi: isolate; text-align: right; }
-        @media print { .sidebar, .btn-print { display: none; } .main { padding: 0; } .card { box-shadow: none; max-width: none; } }
-    </style>
-{% load static %}
-<link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
-</head>
-<body>
-<div class="layout">
-    {% include 'accounting/sidebar.html' %}
-    <main class="main">
-        <div class="card">
-            <div class="top">
-                <h1>قائمة الدخل (Income Statement)</h1>
-                <button type="button" class="btn-print" onclick="window.print();">طباعة التقرير</button>
-            </div>
-
-            <h2>أولاً: الإيرادات</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>الكود</th>
-                        <th>الحساب</th>
-                        <th>المبلغ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in revenues %}
-                    <tr>
-                        <td class="code">{{ row.code }}</td>
-                        <td>{{ row.account_name }}</td>
-                        <td class="num">{{ row.amount }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="3" style="text-align:center;color:#64748b;">لا توجد إيرادات مسجلة.</td></tr>
-                    {% endfor %}
-                    <tr class="subtotal-row">
-                        <td colspan="2">إجمالي الإيرادات</td>
-                        <td class="num">{{ total_revenue }}</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h2>ثانياً: تكلفة الإيرادات / المبيعات (COGS)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>الكود</th>
-                        <th>الحساب</th>
-                        <th>المبلغ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in cogs_rows %}
-                    <tr>
-                        <td class="code">{{ row.code }}</td>
-                        <td>{{ row.account_name }}</td>
-                        <td class="num">{{ row.amount }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="3" style="text-align:center;color:#64748b;">لا توجد حسابات تكلفة مسجلة.</td></tr>
-                    {% endfor %}
-                    <tr class="subtotal-row">
-                        <td colspan="2">إجمالي تكلفة الإيرادات / المبيعات</td>
-                        <td class="num">{{ total_cogs }}</td>
-                    </tr>
-                    <tr class="gross-row">
-                        <td colspan="2">مجمل الربح (الإيرادات − التكلفة)</td>
-                        <td class="num">{{ gross_profit }}</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h2>ثالثاً: المصروفات التشغيلية (Operating Expenses)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>الكود</th>
-                        <th>الحساب</th>
-                        <th>المبلغ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in operating_expense_rows %}
-                    <tr>
-                        <td class="code">{{ row.code }}</td>
-                        <td>{{ row.account_name }}</td>
-                        <td class="num">{{ row.amount }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="3" style="text-align:center;color:#64748b;">لا توجد مصروفات تشغيلية مسجلة.</td></tr>
-                    {% endfor %}
-                    <tr class="subtotal-row">
-                        <td colspan="2">إجمالي المصروفات التشغيلية</td>
-                        <td class="num">{{ total_operating_expense }}</td>
-                    </tr>
-                    <tr class="net-row">
-                        <td colspan="2">صافي الربح / الخسارة (مجمل الربح − المصروفات التشغيلية)</td>
-                        <td class="num">{{ net_income }}</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="summary-grid">
-                <div class="kpi">
-                    <div class="kpi-label">إجمالي الإيرادات</div>
-                    <div class="kpi-val">{{ total_revenue }}</div>
-                </div>
-                <div class="kpi">
-                    <div class="kpi-label">مجمل الربح</div>
-                    <div class="kpi-val">{{ gross_profit }}</div>
-                </div>
-                <div class="kpi">
-                    <div class="kpi-label">إجمالي المصروفات (تكلفة + تشغيل)</div>
-                    <div class="kpi-val">{{ total_expense }}</div>
-                </div>
-                <div class="kpi">
-                    <div class="kpi-label">صافي الدخل</div>
-                    <div class="kpi-val">{{ net_income }}</div>
-                </div>
-            </div>
-        </div>
-    </main>
-</div>
-</body>
-</html>
-
-
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            margin: 0;
+            background: #eef2f6;
+            color: #0f172a;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            max-width: 1060px;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+        }
+        h2 {
+            margin: 22px 0 10px;
+            font-size: 17px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .btn-print {
+            background: #334155;
+            color: #fff;
+            border: 0;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        th {
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 12px;
+            text-align: right;
+            border: 1px solid #1e293b;
+        }
+        td {
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .code {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-weight: 700;
+            white-space: nowrap;
+            width: 120px;
+        }
+        .num {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-weight: 700;
+            width: 170px;
+            white-space: nowrap;
+        }
+        .subtotal-row td {
+            background: #e0f2fe;
+            font-weight: 800;
+            color: #0369a1;
+        }
+        .gross-row td {
+            background: #ecfdf5;
+            font-weight: 800;
+            color: #047857;
+            font-size: 15px;
+        }
+        .net-row td {
+            background: #0f172a;
+            color: #f8fafc;
+            font-weight: 800;
+            font-size: 16px;

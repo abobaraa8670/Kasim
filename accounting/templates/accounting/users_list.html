@@ -1,42 +1,126 @@
-﻿<!DOCTYPE html>
+﻿{% load static %}
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة المستخدمين - Kasim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; display: flex; flex-direction: column; }
-        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
-        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
-        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
-        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
-        .logout-form { margin-top: auto; padding-top: 14px; border-top: 1px solid #1e293b; }
-        .btn-logout { width: 100%; background: #dc2626; color: #fff; border: 0; padding: 10px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .main { flex: 1; padding: 24px; }
-        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 1060px; }
-        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-        h1 { margin: 0; font-size: 22px; }
-        .btn-add { background: #0284c7; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { background: #0f172a; color: #fff; padding: 11px 12px; text-align: right; border: 1px solid #1e293b; }
-        td { padding: 10px 12px; border: 1px solid #e2e8f0; }
-        tr:nth-child(even) { background: #f8fafc; }
-        .badge-admin { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .badge-user { background: #e2e8f0; color: #334155; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .badge-active { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-        .btn-del { background: #dc2626; color: #fff; border: 0; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; }
-        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            margin: 0;
+            background: #eef2f6;
+            color: #0f172a;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            max-width: 1060px;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+        }
+        .btn-add {
+            background: #0284c7;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th {
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 12px;
+            text-align: right;
+            border: 1px solid #1e293b;
+        }
+        td {
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .badge-admin {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-user {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-active {
+            background: #dcfce7;
+            color: #166534;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .btn-del {
+            background: #dc2626;
+            color: #fff;
+            border: 0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+        }
     </style>
-{% load static %}
-<link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
 </head>
 <body>
-<div class="layout">
+<div class="layout-wrapper">
     {% include 'accounting/sidebar.html' %}
-    <main class="main">
+
+    <main class="main-content">
         <div class="card">
             <div class="top">
                 <h1>إدارة المستخدمين</h1>
@@ -47,49 +131,49 @@
                     <div class="alert">{{ message }}</div>
                 {% endfor %}
             {% endif %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>اسم المستخدم</th>
-                        <th>الصلاحيات</th>
-                        <th>الحالة</th>
-                        <th>تاريخ الانضمام</th>
-                        <th>الإجراء</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for u in users %}
-                    <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td>{{ u.username }}</td>
-                        <td>
-                            {% if u.is_superuser or u.is_staff %}
-                                <span class="badge-admin">مدير نظام</span>
-                            {% else %}
-                                <span class="badge-user">مستخدم عادي</span>
-                            {% endif %}
-                        </td>
-                        <td><span class="badge-active">{% if u.is_active %}نشط{% else %}معطل{% endif %}</span></td>
-                        <td>{{ u.date_joined|date:"Y-m-d" }}</td>
-                        <td>
-                            {% if u.pk != request.user.pk %}
-                                <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn-del">حذف</button>
-                                </form>
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم المستخدم</th>
+                            <th>الصلاحيات</th>
+                            <th>الحالة</th>
+                            <th>تاريخ الانضمام</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ u.username }}</td>
+                            <td>
+                                {% if u.is_superuser or u.is_staff %}
+                                    <span class="badge-admin">مدير نظام</span>
+                                {% else %}
+                                    <span class="badge-user">مستخدم عادي</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-active">{% if u.is_active %}نشط{% else %}معطل{% endif %}</span></td>
+                            <td>{{ u.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                {% if u.pk != request.user.pk %}
+                                    <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-del">حذف</button>
+                                    </form>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 </div>
 </body>
 </html>
-
-
