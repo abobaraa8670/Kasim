@@ -5,111 +5,92 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تعديل قيد يومية - Kasim</title>
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #eef2f6; color: #0f172a; }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar { width: 240px; background: #0f172a; color: #f8fafc; padding: 20px 14px; flex-shrink: 0; }
-        .brand { font-size: 22px; font-weight: 800; color: #38bdf8; }
-        .brand-sub { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
-        .nav-link { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
-        .nav-link.active, .nav-link:hover { background: #1e293b; color: #38bdf8; }
-        .main { flex: 1; padding: 24px; }
-        .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); max-width: 1060px; }
-        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
-        h1 { margin: 0; font-size: 22px; }
-        .btn-back { background: #334155; color: #fff; text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
-        th { background: #0f172a; color: #fff; padding: 10px 12px; text-align: right; border: 1px solid #1e293b; }
-        td { padding: 8px 10px; border: 1px solid #e2e8f0; }
-        .num { direction: ltr; unicode-bidi: isolate; text-align: left; }
-        .actions { display: flex; gap: 10px; margin-top: 20px; }
-        .btn-save { background: #0284c7; color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .btn-cancel { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
-        .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #fee2e2; color: #991b1b; font-weight: 600; }
+        body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:#eef2f6; color:#0f172a; }
+        .wrap { max-width:980px; margin:28px auto; background:#fff; padding:24px; border-radius:12px; box-shadow:0 6px 20px rgba(15,23,42,0.08); }
+        .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+        .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+        label { display:block; font-weight:700; margin-bottom:6px; font-size:13px; }
+        input, select { width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; }
+        table { width:100%; border-collapse:collapse; margin-top:10px; }
+        th, td { border:1px solid #e2e8f0; padding:8px; }
+        .actions { display:flex; gap:10px; margin-top:18px; }
+        .btn { padding:10px 18px; border-radius:8px; border:0; font-weight:700; cursor:pointer; text-decoration:none; }
+        .btn-save { background:#0284c7; color:#fff; }
+        .btn-add { background:#0f766e; color:#fff; }
+        .btn-back { background:#e2e8f0; color:#0f172a; }
+        .err { background:#fee2e2; color:#991b1b; padding:10px 14px; border-radius:8px; margin-bottom:14px; }
     </style>
 </head>
 <body>
-<div class="layout">
-    <aside class="sidebar">
-        <div class="brand">KASIM</div>
-        <div class="brand-sub">النظام المحاسبي المتكامل</div>
-        <a class="nav-link" href="/accounting/dashboard/">لوحة التحكم</a>
-        <a class="nav-link" href="/accounting/financial-summary/">ملخص الأرصدة</a>
-        <a class="nav-link" href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
-        <a class="nav-link active" href="/accounting/journal-entries/">عرض القيود</a>
-        <a class="nav-link" href="/accounting/accounts/">شجرة الحسابات</a>
-        <a class="nav-link" href="/accounting/general-ledger/">دفتر الأستاذ العام</a>
-        <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
-        <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
-        <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        {% if request.user.is_staff or request.user.is_superuser %}
-            <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
-        {% endif %}
-        <form id="logoutForm" method="post" action="/accounting/logout/" style="margin-top:auto;padding-top:14px;border-top:1px solid #1e293b;">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="/accounting/login/">
-            <button type="submit" style="width:100%;background:#dc2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;">تسجيل الخروج</button>
-        </form>
-    </aside>
-    <main class="main">
-        <div class="card">
-            <div class="top">
-                <h1>تعديل قيد يومية #{{ entry.id }}</h1>
-                <a class="btn-back" href="/accounting/journal-entries/">العودة إلى القيود</a>
-            </div>
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-            <form method="post">
-                {% csrf_token %}
-                <div class="grid">
-                    <div>
-                        <label for="date">التاريخ</label>
-                        <input id="date" name="date" type="date" value="{{ entry.date|date:'Y-m-d' }}" required>
-                    </div>
-                    <div>
-                        <label for="description">البيان / الوصف</label>
-                        <input id="description" name="description" type="text" value="{{ entry.description }}" required>
-                    </div>
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الحساب</th>
-                            <th>مدين</th>
-                            <th>دائن</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for line in lines %}
-                        <tr>
-                            <td>
-                                <select name="account_{{ forloop.counter0 }}">
-                                    {% for acc in accounts %}
-                                        <option value="{{ acc.id }}" {% if acc.id == line.account_id %}selected{% endif %}>
-                                            {{ acc.code }} - {{ acc.name }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </td>
-                            <td><input class="num" name="debit_{{ forloop.counter0 }}" type="number" step="0.01" value="{{ line.debit }}"></td>
-                            <td><input class="num" name="credit_{{ forloop.counter0 }}" type="number" step="0.01" value="{{ line.credit }}"></td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                <div class="actions">
-                    <button type="submit" class="btn-save">حفظ التعديلات</button>
-                    <a class="btn-cancel" href="/accounting/journal-entries/">إلغاء</a>
-                </div>
-            </form>
+<div class="wrap">
+    <div class="top">
+        <h2>تعديل القيد #{{ entry.id }}</h2>
+        <a class="btn btn-back" href="{% url 'journal_entries_list' %}">العودة للقيود</a>
+    </div>
+    {% if errors %}
+        <div class="err">
+            {% for e in errors %}<div>{{ e }}</div>{% endfor %}
         </div>
-    </main>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="grid3">
+            <div>
+                <label for="id_date">التاريخ</label>
+                <input id="id_date" type="date" name="date" value="{{ form_date }}" required>
+            </div>
+            <div>
+                <label for="id_reference">المرجع</label>
+                <input id="id_reference" type="text" name="reference" value="{{ form_reference }}">
+            </div>
+            <div>
+                <label for="id_description">البيان</label>
+                <input id="id_description" type="text" name="description" value="{{ form_description }}">
+            </div>
+        </div>
+        <table id="linesTable">
+            <thead>
+                <tr>
+                    <th>الحساب</th>
+                    <th>مدين</th>
+                    <th>دائن</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in lines_payload %}
+                <tr>
+                    <td>
+                        <select name="account">
+                            <option value="">-- اختر الحساب --</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if row.account_id == acc.id|stringformat:"s" %}selected{% endif %}>{{ acc.code }} - {{ acc.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><input type="number" step="0.01" name="debit" value="{{ row.debit }}"></td>
+                    <td><input type="number" step="0.01" name="credit" value="{{ row.credit }}"></td>
+                    <td><button type="button" onclick="this.closest('tr').remove()">×</button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="actions">
+            <button type="button" class="btn btn-add" onclick="addLineRow()">+ إضافة سطر</button>
+            <button type="submit" class="btn btn-save">حفظ التعديلات</button>
+        </div>
+    </form>
 </div>
+<script>
+function addLineRow() {
+    const tbody = document.querySelector('#linesTable tbody');
+    const first = tbody.querySelector('tr');
+    if (!first) return;
+    const clone = first.cloneNode(true);
+    clone.querySelectorAll('input').forEach(i => i.value = '');
+    clone.querySelector('select').selectedIndex = 0;
+    tbody.appendChild(clone);
+}
+</script>
 </body>
 </html>

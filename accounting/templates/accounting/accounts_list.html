@@ -79,22 +79,7 @@
                 <h1>شجرة الحسابات</h1>
                 <a class="btn-add" href="{% url 'add_account' %}">+ إضافة حساب جديد</a>
             </div>
-            <form id="kasimLedgerRangeForm" method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin:14px 0;">
-    {% if request.GET.account %}
-        <input type="hidden" name="account" value="{{ request.GET.account }}">
-    {% endif %}
-    <div>
-        <label for="date_from" style="display:block;font-weight:700;font-size:13px;margin-bottom:4px;">من تاريخ</label>
-        <input id="date_from" type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;">
-    </div>
-    <div>
-        <label for="date_to" style="display:block;font-weight:700;font-size:13px;margin-bottom:4px;">إلى تاريخ</label>
-        <input id="date_to" type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}" style="padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;">
-    </div>
-    <button type="submit" style="background:#0284c7;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;">بحث بالمدة</button>
-    <a href="/accounting/general-ledger/" style="background:#e2e8f0;color:#0f172a;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:700;">إعادة تعيين</a>
-</form>
-<form method="get" class="filters">
+            <form method="get" class="filters">
                 <div>
                     <label for="q">بحث بالكود أو اسم الحساب</label>
                     <input id="q" name="q" type="text" value="{{ q }}" placeholder="مثال: 101 أو الصندوق...">
@@ -211,75 +196,76 @@
     });
 })();
 </script>
-<style id="kasim-coa-3cols">
-    .coa-code-col { font-weight: 800; white-space: nowrap; text-align: center; min-width: 90px; }
-    .coa-parent-badge { background:#0f172a; color:#38bdf8; padding:3px 9px; border-radius:6px; display:inline-block; }
-    .coa-main-badge { background:#e0f2fe; color:#0369a1; padding:3px 9px; border-radius:6px; display:inline-block; }
-    .coa-sub-badge { background:#f1f5f9; color:#334155; padding:3px 9px; border-radius:6px; display:inline-block; }
-    .coa-parent-row td { background:#f8fafc !important; font-weight:800; border-top:2px solid #0f172a; }
+<style id="kasim-coa-3cols-clean">
+    .coa-col { white-space: nowrap; text-align: center; font-weight: 700; min-width: 95px; }
+    .coa-parent-pill { background:#0f172a; color:#38bdf8; padding:3px 10px; border-radius:6px; display:inline-block; }
+    .coa-main-pill { background:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:6px; display:inline-block; }
+    .coa-sub-pill { background:#f1f5f9; color:#334155; padding:3px 10px; border-radius:6px; display:inline-block; }
+    tr.coa-mother-row td { background:#f8fafc !important; border-top:2px solid #0f172a; font-weight:800; }
 </style>
-<script id="kasim-coa-3cols-js">
+<script id="kasim-coa-3cols-clean-js">
 (function () {
     const table = document.querySelector('table');
     if (!table) return;
-    const theadRow = table.querySelector('thead tr');
-    const rows = Array.from(table.querySelectorAll('tbody tr'));
-    if (!theadRow || !rows.length) return;
+    const headRow = table.querySelector('thead tr');
+    const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
+    if (!headRow || !bodyRows.length) return;
 
-    if (!theadRow.querySelector('.coa-extra-th')) {
-        const thCode = theadRow.children[0];
-        if (thCode) thCode.textContent = 'الكود الأم';
+    if (!headRow.querySelector('.coa-added-th')) {
+        const th0 = headRow.children[0];
+        if (th0) th0.textContent = 'الكود الأم';
         const thMain = document.createElement('th');
-        thMain.className = 'coa-extra-th';
+        thMain.className = 'coa-added-th';
         thMain.textContent = 'الكود الرئيسي';
         const thSub = document.createElement('th');
-        thSub.className = 'coa-extra-th';
+        thSub.className = 'coa-added-th';
         thSub.textContent = 'الكود الفرعي';
-        thCode.insertAdjacentElement('afterend', thMain);
+        th0.insertAdjacentElement('afterend', thMain);
         thMain.insertAdjacentElement('afterend', thSub);
     }
 
-    rows.forEach((tr) => {
-        if (tr.dataset.coaSplit === '1') return;
-        const codeTd = tr.children[0];
-        if (!codeTd) return;
-        const raw = (codeTd.textContent || '').trim();
+    bodyRows.forEach((tr) => {
+        if (tr.dataset.coaDone === '1') return;
+        const td0 = tr.children[0];
+        if (!td0) return;
+        const raw = (td0.textContent || '').trim();
         const clean = raw.replace(/\s+/g, '');
-        const parts = clean.split('-');
-        const digits = parts[0].replace(/[^\d]/g, '');
+        const hasDash = clean.includes('-');
+        const digits = clean.split('-')[0].replace(/[^\d]/g, '');
 
-        let parentCode = digits ? digits[0] : '';
-        let mainCode = '';
-        let subCode = '';
-
-        if (parts.length > 1) {
-            mainCode = parts[0].length >= 2 ? parts[0] : '';
+        let mother = '', mainCode = '', subCode = '';
+        if (/^[1-6]000$/.test(digits) && !hasDash) {
+            mother = digits;
+            tr.classList.add('coa-mother-row');
+        } else if (hasDash) {
+            mother = digits ? digits[0] + '000' : '';
+            mainCode = digits;
             subCode = clean;
-        } else if (digits.length >= 4) {
+        } else if (/^\d{4}$/.test(digits) && !digits.endsWith('00')) {
+            mother = digits[0] + '000';
             mainCode = digits.slice(0, 2) + '00';
-            subCode = clean;
-        } else if (digits.length === 2 || digits.length === 3) {
-            mainCode = clean;
+            subCode = digits;
+        } else if (/^\d{4}$/.test(digits)) {
+            mother = digits[0] + '000';
+            mainCode = digits;
+        } else {
+            subCode = raw;
         }
 
-        codeTd.className = 'coa-code-col';
-        codeTd.innerHTML = parentCode ? '<span class="coa-parent-badge">' + parentCode + '</span>' : '';
+        td0.className = 'coa-col';
+        td0.innerHTML = mother ? '<span class="coa-parent-pill">' + mother + '</span>' : '—';
 
         const tdMain = document.createElement('td');
-        tdMain.className = 'coa-code-col';
-        tdMain.innerHTML = mainCode ? '<span class="coa-main-badge">' + mainCode + '</span>' : '—';
+        tdMain.className = 'coa-col';
+        tdMain.innerHTML = mainCode ? '<span class="coa-main-pill">' + mainCode + '</span>' : '—';
 
         const tdSub = document.createElement('td');
-        tdSub.className = 'coa-code-col';
-        tdSub.innerHTML = subCode ? '<span class="coa-sub-badge">' + subCode + '</span>' : '—';
+        tdSub.className = 'coa-col';
+        tdSub.innerHTML = subCode ? '<span class="coa-sub-pill">' + subCode + '</span>' : '—';
 
-        codeTd.insertAdjacentElement('afterend', tdMain);
+        td0.insertAdjacentElement('afterend', tdMain);
         tdMain.insertAdjacentElement('afterend', tdSub);
-
-        if (digits.length === 1 || /^1000$|^2000$|^3000$|^4000$|^5000$|^6000$/.test(digits)) {
-            tr.classList.add('coa-parent-row');
-        }
-        tr.dataset.coaSplit = '1';
+        tr.dataset.coaDone = '1';
     });
 })();
 </script>

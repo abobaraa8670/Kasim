@@ -103,31 +103,5 @@
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
 </script>
-<script id="kasim-equity-chart-hook">
-(function () {
-    const eqVal = parseFloat("{{ equity_total|default:total_equity|default:equity_balance|default:'0' }}".replace(/,/g, '')) || 0;
-    const hook = setInterval(function () {
-        if (typeof Chart === 'undefined') return;
-        const charts = Object.values(Chart.instances || {});
-        if (!charts.length) return;
-        charts.forEach(function (ch) {
-            const labels = ch.data.labels || [];
-            if (!labels.includes('حقوق الملكية')) {
-                labels.push('حقوق الملكية');
-                const ds = ch.data.datasets && ch.data.datasets[0];
-                if (ds && Array.isArray(ds.data)) {
-                    ds.data.push(eqVal);
-                    if (Array.isArray(ds.backgroundColor)) {
-                        ds.backgroundColor.push('#7c3aed');
-                    }
-                }
-                ch.update();
-            }
-        });
-        clearInterval(hook);
-    }, 250);
-    setTimeout(function () { clearInterval(hook); }, 5000);
-})();
-</script>
 </body>
 </html>

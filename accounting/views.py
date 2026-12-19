@@ -662,6 +662,8 @@ def delete_account(request, account_id):
 def general_ledger(request):
     accounts = Account.objects.all().order_by('code', 'id')
     account_id = request.GET.get('account_id')
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
     selected_account = None
     lines_data = []
     total_debit = ZERO
@@ -672,11 +674,12 @@ def general_ledger(request):
     if account_id:
         selected_account = get_object_or_404(Account, pk=account_id)
         norm_type = _normalize_account_type(selected_account.account_type)
-        entries_lines = (
-            JournalEntryLine.objects.filter(account=selected_account)
-            .select_related('entry')
-            .order_by('entry__date', 'entry__id', 'id')
-        )
+        entries_qs = JournalEntryLine.objects.filter(account=selected_account).select_related('entry')
+        if date_from:
+            entries_qs = entries_qs.filter(entry__date__gte=date_from)
+        if date_to:
+            entries_qs = entries_qs.filter(entry__date__lte=date_to)
+        entries_lines = entries_qs.order_by('entry__date', 'entry__id', 'id')
         running_balance = ZERO
         for line in entries_lines:
             d = _to_decimal(line.debit)
@@ -708,6 +711,8 @@ def general_ledger(request):
             balance_side = 'دائن' if final_balance >= ZERO else 'مدين'
 
     return render(request, 'accounting/general_ledger.html', {
+        'date_from': date_from,
+        'date_to': date_to,
         'accounts': accounts,
         'account': selected_account,
         'lines': lines_data,
