@@ -1,11 +1,13 @@
-﻿<!DOCTYPE html>
+﻿{% load static %}
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>قيود اليومية - Kasim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
         * {
             box-sizing: border-box;
@@ -30,27 +32,19 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05) !important;
             border-top: 4px solid #38bdf8 !important;
         }
+        table th, table td {
+            vertical-align: middle;
+        }
+        table th:nth-child(2),
+        table td:nth-child(2) {
+            white-space: nowrap !important;
+            min-width: 125px !important;
+            word-break: keep-all !important;
+        }
     </style>
-<style id="kasim-je-nowrap">
-    table th:nth-child(2), table td:nth-child(2) {
-        white-space: nowrap !important;
-        min-width: 120px !important;
-    }
-</style>
-<style id="kasim-je-strict">
-    table th, table td { vertical-align: middle; }
-    table th:nth-child(2), table td:nth-child(2),
-    td[data-label*="التاريخ"], th[data-label*="التاريخ"] {
-        white-space: nowrap !important;
-        min-width: 125px !important;
-        word-break: keep-all !important;
-    }
-</style>
-{% load static %}
-<link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
 </head>
 <body>
-<div class="d-flex min-vh-100">
+<div class="layout-wrapper">
     {% include 'accounting/sidebar.html' %}
 
     <main class="main-content">
