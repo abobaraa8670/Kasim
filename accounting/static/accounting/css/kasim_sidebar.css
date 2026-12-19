@@ -23,4 +23,12 @@ main::after,
 .main-content::before,
 .main-content::after {
     background-image: none !important;
+}img[src*="kasim_logo"]:not(.sidebar-brand img),
+img.report-logo:not(.sidebar-brand img) {
+    width: auto !important;
+    max-width: 180px !important;
+    max-height: 72px !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: inline-block !important;
 }
