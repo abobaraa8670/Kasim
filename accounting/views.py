@@ -163,11 +163,14 @@ def financial_summary(request):
     total_liabilities = sum((item['balance'] for item in liabilities), ZERO).quantize(TWO_PLACES)
     total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
     total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
+    equity_items = _get_accounts_with_totals('equity')
+    total_equity = sum((item['balance'] for item in equity_items), ZERO).quantize(TWO_PLACES)
     net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
 
     return render(request, 'accounting/financial_summary.html', {
         'total_assets': total_assets,
         'total_liabilities': total_liabilities,
+        'total_equity': total_equity,
         'total_revenue': total_revenue,
         'total_expense': total_expense,
         'net_income': net_income,
