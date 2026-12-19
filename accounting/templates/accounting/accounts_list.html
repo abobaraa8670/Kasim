@@ -269,5 +269,66 @@
     });
 })();
 </script>
+<style id="kasim-coa-strict">
+    .coa-cell { white-space: nowrap; text-align: center; min-width: 96px; font-weight: 700; }
+    .coa-b-mother { background:#0f172a; color:#38bdf8; padding:3px 10px; border-radius:6px; display:inline-block; }
+    .coa-b-main { background:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:6px; display:inline-block; }
+    .coa-b-sub { background:#f1f5f9; color:#334155; padding:3px 10px; border-radius:6px; display:inline-block; }
+</style>
+<script id="kasim-coa-strict-js">
+(function () {
+    const table = document.querySelector('table');
+    if (!table) return;
+    const headRow = table.querySelector('thead tr');
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    if (!headRow || !rows.length) return;
+
+    if (!headRow.dataset.coaHeaderDone) {
+        const th0 = headRow.children[0];
+        if (th0) th0.textContent = 'الكود الأم';
+        const thMain = document.createElement('th');
+        thMain.textContent = 'الكود الرئيسي';
+        const thSub = document.createElement('th');
+        thSub.textContent = 'الكود الفرعي';
+        th0.insertAdjacentElement('afterend', thMain);
+        thMain.insertAdjacentElement('afterend', thSub);
+        headRow.dataset.coaHeaderDone = '1';
+    }
+
+    rows.forEach((tr) => {
+        if (tr.dataset.coaStrictDone === '1') return;
+        const td0 = tr.children[0];
+        if (!td0) return;
+        const raw = (td0.textContent || '').trim();
+        const clean = raw.replace(/\s+/g, '');
+        const hasDash = clean.includes('-');
+        const headCode = clean.split('-')[0].replace(/[^\d]/g, '');
+
+        let mother = '', mainCode = '', subCode = '';
+        if (/^[1-6]000$/.test(clean) && !hasDash) {
+            mother = clean;
+        } else if (/^\d{4}$/.test(headCode) && headCode.endsWith('00') && !hasDash) {
+            mainCode = headCode;
+        } else {
+            subCode = raw;
+        }
+
+        td0.className = 'coa-cell';
+        td0.innerHTML = mother ? '<span class="coa-b-mother">' + mother + '</span>' : '';
+
+        const tdMain = document.createElement('td');
+        tdMain.className = 'coa-cell';
+        tdMain.innerHTML = mainCode ? '<span class="coa-b-main">' + mainCode + '</span>' : '';
+
+        const tdSub = document.createElement('td');
+        tdSub.className = 'coa-cell';
+        tdSub.innerHTML = subCode ? '<span class="coa-b-sub">' + subCode + '</span>' : '';
+
+        td0.insertAdjacentElement('afterend', tdMain);
+        tdMain.insertAdjacentElement('afterend', tdSub);
+        tr.dataset.coaStrictDone = '1';
+    });
+})();
+</script>
 </body>
 </html>
