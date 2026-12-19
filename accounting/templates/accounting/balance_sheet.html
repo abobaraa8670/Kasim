@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             font-family: 'Cairo', sans-serif;
         }
@@ -16,11 +16,6 @@
             margin: 0;
             background: #eef2f6;
             color: #0f172a;
-        }
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 24px;
         }
         .card {
             background: #fff;
@@ -89,4 +84,171 @@
         th {
             background: #0f172a;
             color: #fff;
-            padding: 10px 12
+            padding: 10px 12px;
+            text-align: right;
+            border: 1px solid #1e293b;
+        }
+        td {
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .code {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-weight: 700;
+            white-space: nowrap;
+            width: 120px;
+        }
+        .num {
+            direction: ltr;
+            unicode-bidi: isolate;
+            text-align: left;
+            font-weight: 700;
+            width: 170px;
+            white-space: nowrap;
+        }
+        .subtotal-row td {
+            background: #e0f2fe;
+            font-weight: 800;
+            color: #0369a1;
+        }
+        .total-row td {
+            background: #0f172a;
+            color: #f8fafc;
+            font-weight: 800;
+            font-size: 15px;
+        }
+        @media print {
+            .btn-print { display: none; }
+            body { background: #fff; }
+            .card { box-shadow: none; max-width: 100%; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/sidebar.html' %}
+        <main class="main-content">
+            <div class="card">
+                <div class="top">
+                    <div>
+                        <h1>الميزانية العمومية</h1>
+                        {% if is_balanced %}
+                            <span class="badge-ok">متوازنة</span>
+                        {% else %}
+                            <span class="badge-warn">غير متوازنة (الفرق: {{ balance_diff }})</span>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn-print" onclick="window.print()">طباعة الميزانية</button>
+                </div>
+
+                <h2>الأصول</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>الرصيد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in assets %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد أصول ذات أرصدة حالياً.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي الأصول</td>
+                                <td class="num">{{ total_assets }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>الخصوم</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>الرصيد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in liabilities %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد خصوم ذات أرصدة حالياً.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي الخصوم</td>
+                                <td class="num">{{ total_liabilities }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>حقوق الملكية</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>الرصيد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in equity %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد بنود حقوق ملكية ذات أرصدة حالياً.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي حقوق الملكية قبل صافي الدخل</td>
+                                <td class="num">{{ total_equity }}</td>
+                            </tr>
+                            <tr class="subtotal-row">
+                                <td colspan="2">صافي الدخل (الفترة الحالية)</td>
+                                <td class="num">{{ net_income }}</td>
+                            </tr>
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي حقوق الملكية النهائي</td>
+                                <td class="num">{{ total_equity_final }}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="2">إجمالي الخصوم وحقوق الملكية</td>
+                                <td class="num">{{ total_liabilities_and_equity }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             font-family: 'Cairo', sans-serif;
         }
@@ -16,11 +16,6 @@
             margin: 0;
             background: #eef2f6;
             color: #0f172a;
-        }
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 24px;
         }
         .card {
             background: #fff;
@@ -115,3 +110,127 @@
             color: #f8fafc;
             font-weight: 800;
             font-size: 16px;
+        }
+        @media print {
+            .btn-print { display: none; }
+            body { background: #fff; }
+            .card { box-shadow: none; max-width: 100%; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/sidebar.html' %}
+        <main class="main-content">
+            <div class="card">
+                <div class="top">
+                    <h1>قائمة الدخل</h1>
+                    <button type="button" class="btn-print" onclick="window.print()">طباعة القائمة</button>
+                </div>
+
+                <h2>الإيرادات</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in revenues %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد إيرادات مسجلة.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي الإيرادات</td>
+                                <td class="num">{{ total_revenue }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>تكلفة الإيرادات / المبيعات</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in cogs_rows %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد بنود تكلفة إيرادات.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي تكلفة الإيرادات</td>
+                                <td class="num">{{ total_cogs }}</td>
+                            </tr>
+                            <tr class="gross-row">
+                                <td colspan="2">مجمل الربح / الخسارة</td>
+                                <td class="num">{{ gross_profit }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2>المصروفات التشغيلية</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رمز الحساب</th>
+                                <th>الحساب</th>
+                                <th>المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in operating_expense_rows %}
+                            <tr>
+                                <td class="code">{{ row.code }}</td>
+                                <td>{{ row.account_name }}</td>
+                                <td class="num">{{ row.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">لا توجد مصروفات تشغيلية.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي المصروفات التشغيلية</td>
+                                <td class="num">{{ total_operating_expense }}</td>
+                            </tr>
+                            <tr class="subtotal-row">
+                                <td colspan="2">إجمالي المصروفات والتكاليف</td>
+                                <td class="num">{{ total_expense }}</td>
+                            </tr>
+                            <tr class="net-row">
+                                <td colspan="2">صافي الدخل (الربح / الخسارة)</td>
+                                <td class="num">{{ net_income }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
