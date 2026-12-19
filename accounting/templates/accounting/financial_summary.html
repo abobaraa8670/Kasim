@@ -1,7 +1,185 @@
-$tplPath = "accounting\templates\accounting\financial_summary.html"
-[System.IO.File]::WriteAllText((Join-Path $PWD $tplPath), (Get-Clipboard -Raw), [System.Text.UTF8Encoding]::new($false))
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملخص الأرصدة — KASIM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+            color: #1f2937;
+        }
+        .main-content {
+            padding: 24px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: #ffffff;
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        .page-header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .page-header-brand img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .page-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .page-subtitle {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .summary-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-right: 4px solid #0f766e;
+        }
+        .summary-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #334155;
+        }
+        .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 28px;
+            color: #64748b;
+        }
+        .messages-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 16px;
+        }
+        .message-item {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/partials/sidebar.html' %}
 
-python manage.py collectstatic --noinput
-git add accounting/templates/accounting/financial_summary.html
-git commit -m "Align financial_summary template variables with views context"
-git push origin main
+        <main class="main-content">
+            {% if messages %}
+                <ul class="messages-list">
+                    {% for message in messages %}
+                        <li class="message-item">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <header class="page-header">
+                <div class="page-header-brand">
+                    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM">
+                    <div>
+                        <h1 class="page-title">ملخص الأرصدة المالية</h1>
+                        <p class="page-subtitle">نظرة شاملة على الأصول والخصوم وحقوق الملكية والإيرادات والمصروفات</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="summary-grid" aria-label="المؤشرات المالية">
+                <div class="summary-card">
+                    <div class="summary-label">إجمالي الأصول</div>
+                    <div class="summary-value num">{{ assets_total|default:"0.00" }}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">إجمالي الخصوم</div>
+                    <div class="summary-value num">{{ liabilities_total|default:"0.00" }}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">حقوق الملكية</div>
+                    <div class="summary-value num">{{ equity_total|default:"0.00" }}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">الإيرادات</div>
+                    <div class="summary-value num">{{ revenue_total|default:"0.00" }}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">المصروفات</div>
+                    <div class="summary-value num">{{ expenses_total|default:"0.00" }}</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">صافي الدخل</div>
+                    <div class="summary-value num">{{ net_income|default:"0.00" }}</div>
+                </div>
+            </section>
+
+            <section class="table-card" aria-label="تفاصيل أرصدة الحسابات">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ك
