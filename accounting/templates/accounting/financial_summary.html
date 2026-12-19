@@ -27,31 +27,10 @@
         .chart-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; height: 360px; }
     </style>
 {% load static %}
-<link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
 </head>
 <body>
 <div class="layout">
-    <aside class="sidebar">
-        <div class="brand">KASIM</div>
-        <div class="brand-sub">النظام المحاسبي المتكامل</div>
-        <a class="nav-link" href="/accounting/dashboard/">لوحة التحكم</a>
-        <a class="nav-link active" href="/accounting/financial-summary/">ملخص الأرصدة</a>
-        <a class="nav-link" href="/accounting/add-journal-entry/">إضافة قيد يومية</a>
-        <a class="nav-link" href="/accounting/journal-entries/">عرض القيود</a>
-        <a class="nav-link" href="/accounting/accounts/">شجرة الحسابات</a>
-        <a class="nav-link" href="/accounting/general-ledger/">دفتر الأستاذ العام</a>
-        <a class="nav-link" href="/accounting/trial-balance/">ميزان المراجعة</a>
-        <a class="nav-link" href="/accounting/income-statement/">قائمة الدخل</a>
-        <a class="nav-link" href="/accounting/balance-sheet/">الميزانية العمومية</a>
-        {% if request.user.is_staff or request.user.is_superuser %}
-            <a class="nav-link" href="/accounting/users/">إدارة المستخدمين</a>
-        {% endif %}
-        <form id="logoutForm" method="post" action="/accounting/logout/" style="margin-top:auto;padding-top:14px;border-top:1px solid #1e293b;">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="/accounting/login/">
-            <button type="submit" style="width:100%;background:#dc2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;">تسجيل الخروج</button>
-        </form>
-    </aside>
+    {% include 'accounting/sidebar.html' %}
     <main class="main">
         <div class="card">
             <h1>ملخص الأرصدة</h1>
@@ -152,3 +131,4 @@
 
 </body>
 </html>
+
