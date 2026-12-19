@@ -2,7 +2,8 @@
     --kasim-sidebar-width: 260px;
 }
 
-html, body {
+html,
+body {
     max-width: 100%;
     overflow-x: hidden;
 }
@@ -34,9 +35,9 @@ html, body {
 
 .main-content,
 .main {
-    flex: 1 1 auto !important;
+    flex: 1 1 0 !important;
     min-width: 0 !important;
-    max-width: calc(100% - var(--kasim-sidebar-width));
+    max-width: 100%;
 }
 
 @media (max-width: 900px) {
@@ -48,14 +49,15 @@ html, body {
     .sidebar,
     .sidebar-panel {
         width: 100% !important;
-        min-width: 100% !important;
+        min-width: 0 !important;
         max-width: 100% !important;
         flex: 0 0 auto !important;
     }
 
     .main-content,
     .main {
-        max-width: 100%;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 }
 
