@@ -130,7 +130,7 @@
 </head>
 <body>
     <div class="layout-wrapper">
-        {% include 'accounting/partials/sidebar.html' %}
+        {% include 'accounting/sidebar.html' %}
 
         <main class="main-content">
             {% if messages %}
@@ -182,4 +182,44 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>ك
+                            <th>كود الحساب</th>
+                            <th>اسم الحساب</th>
+                            <th>النوع</th>
+                            <th>مدين</th>
+                            <th>دائن</th>
+                            <th>الرصيد</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in summary_rows %}
+                            <tr>
+                                <td class="num">{{ row.code }}</td>
+                                <td>{{ row.name }}</td>
+                                <td>{{ row.account_type_label|default:row.account_type }}</td>
+                                <td class="num">{{ row.debit_total|default:"0.00" }}</td>
+                                <td class="num">{{ row.credit_total|default:"0.00" }}</td>
+                                <td class="num">{{ row.balance|default:"0.00" }}</td>
+                            </tr>
+                        {% empty %}
+                            {% for acc in accounts %}
+                                <tr>
+                                    <td class="num">{{ acc.code }}</td>
+                                    <td>{{ acc.name }}</td>
+                                    <td>{{ acc.get_account_type_display|default:acc.account_type }}</td>
+                                    <td class="num">{{ acc.debit_total|default:"0.00" }}</td>
+                                    <td class="num">{{ acc.credit_total|default:"0.00" }}</td>
+                                    <td class="num">{{ acc.balance|default:"0.00" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="empty-state">لا توجد أرصدة حسابات لعرضها حالياً.</td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
