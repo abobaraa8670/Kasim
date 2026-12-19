@@ -5,3 +5,22 @@ python manage.py collectstatic --noinput
 git add accounting/static/accounting/css/kasim_sidebar.css
 git commit -m "Apply complete unified kasim_sidebar.css"
 git push origin main
+main img:not(.sidebar-brand img),
+.content img:not(.sidebar-brand img),
+.page-content img:not(.sidebar-brand img),
+.main-content .bg-logo,
+.main-content .watermark,
+.main-content .hero-logo {
+    max-width: 100% !important;
+    max-height: 120px !important;
+    object-fit: contain !important;
+}
+
+body::before,
+body::after,
+main::before,
+main::after,
+.main-content::before,
+.main-content::after {
+    background-image: none !important;
+}
