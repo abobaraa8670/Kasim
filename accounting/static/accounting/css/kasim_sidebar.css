@@ -1,174 +1,57 @@
-/* ==========================================================================
-   KASIM Unified Right Sidebar Theme (Dashboard Parity)
-   File: accounting/static/accounting/css/kasim_sidebar.css
-   ========================================================================== */
-
+/* Safe KASIM sidebar colors & typography override (layout-preserving) */
 :root {
   --kasim-sidebar-bg: #0b192c;
   --kasim-sidebar-surface: #122640;
   --kasim-sidebar-text: #e6eef7;
-  --kasim-sidebar-muted: #b8c9dc;
   --kasim-active-bg: #45d6ec;
   --kasim-active-text: #06202a;
   --kasim-logout-bg: #d93829;
-  --kasim-logout-hover: #b92b1e;
-  --kasim-logout-text: #ffffff;
-  --kasim-sidebar-width: 260px;
-  --kasim-font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --kasim-font-family: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
 }
 
-/* Container & Layout */
 .kasim-sidebar,
 aside.sidebar,
-aside[class*="sidebar"],
-nav.sidebar,
-[class*="sidebar"] {
-  direction: rtl;
-  text-align: right;
-  width: var(--kasim-sidebar-width);
-  min-width: var(--kasim-sidebar-width);
-  min-height: 100vh;
+nav.sidebar {
   background-color: var(--kasim-sidebar-bg) !important;
   color: var(--kasim-sidebar-text) !important;
   font-family: var(--kasim-font-family) !important;
   font-size: 16px !important;
-  line-height: 1.45 !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 20px 14px;
-  box-sizing: border-box;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* Brand Header */
-.kasim-sidebar .brand-box,
-.kasim-sidebar .sidebar-header,
-[class*="sidebar"] .brand-box,
-[class*="sidebar"] .sidebar-header {
-  text-align: center;
-  padding: 6px 8px 18px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.kasim-sidebar .brand-title,
-[class*="sidebar"] .brand-title {
-  color: var(--kasim-active-bg) !important;
-  font-family: var(--kasim-font-family) !important;
-  font-size: 22px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.04em;
-  line-height: 1.25 !important;
-  margin: 0 0 4px;
-}
-
-.kasim-sidebar .brand-subtitle,
-[class*="sidebar"] .brand-subtitle {
-  color: var(--kasim-sidebar-muted) !important;
-  font-family: var(--kasim-font-family) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  line-height: 1.35 !important;
-  margin: 0;
-}
-
-/* Navigation List & Links */
-.kasim-sidebar ul,
-[class*="sidebar"] ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.kasim-sidebar li,
-.kasim-sidebar .nav-item,
-.kasim-sidebar .menu-item,
-[class*="sidebar"] li,
-[class*="sidebar"] .nav-item,
-[class*="sidebar"] .menu-item {
-  margin: 0;
-  padding: 0;
 }
 
 .kasim-sidebar a,
-.kasim-sidebar .nav-link,
-.kasim-sidebar .menu-item > a,
 aside.sidebar a,
-[class*="sidebar"] a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  border-radius: 10px;
+nav.sidebar a {
   color: var(--kasim-sidebar-text) !important;
-  background-color: transparent !important;
-  font-family: var(--kasim-font-family) !important;
   font-size: 16px !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-  text-decoration: none !important;
-  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.kasim-sidebar a:hover,
-.kasim-sidebar .nav-link:hover,
-.kasim-sidebar .menu-item > a:hover,
-[class*="sidebar"] a:hover {
-  background-color: var(--kasim-sidebar-surface) !important;
-  color: #ffffff !important;
-}
-
-/* Active State (Matches Dashboard) */
 .kasim-sidebar a.active,
-.kasim-sidebar .nav-link.active,
 .kasim-sidebar .active > a,
-.kasim-sidebar .menu-item.active > a,
 aside.sidebar a.active,
-[class*="sidebar"] a.active,
-[class*="sidebar"] .active > a,
-[class*="sidebar"] .menu-item.active > a {
+nav.sidebar a.active {
   background-color: var(--kasim-active-bg) !important;
   color: var(--kasim-active-text) !important;
-  font-family: var(--kasim-font-family) !important;
-  font-size: 16px !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 14px rgba(69, 214, 236, 0.25);
-}
-
-/* Logout Button / Footer Form */
-.kasim-sidebar .sidebar-footer,
-[class*="sidebar"] .sidebar-footer {
-  margin-top: auto;
-  padding-top: 14px;
 }
 
 .kasim-sidebar .logout-btn,
 .kasim-sidebar form button[type="submit"],
-aside.sidebar form button[type="submit"],
-[class*="sidebar"] .logout,
-[class*="sidebar"] [class*="logout"],
-[class*="sidebar"] form button[type="submit"] {
-  width: 100%;
-  padding: 11px 14px;
-  border: none !important;
-  border-radius: 8px;
+aside.sidebar form button[type="submit"] {
   background-color: var(--kasim-logout-bg) !important;
-  color: var(--kasim-logout-text) !important;
-  font-family: var(--kasim-font-family) !important;
+  color: #ffffff !important;
   font-size: 16px !important;
   font-weight: 700 !important;
-  line-height: 1.35 !important;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 0.18s ease;
+}.kasim-sidebar img,
+aside.sidebar img,
+nav.sidebar img {
+  max-width: 100%;
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
 }
 
-.kasim-sidebar .logout-btn:hover,
-.kasim-sidebar form button[type="submit"]:hover,
-[class*="sidebar"] form button[type="submit"]:hover {
-  background-color: var(--kasim-logout-hover) !important;
+.kasim-sidebar,
+aside.sidebar,
+nav.sidebar {
+  padding-bottom: 20px;
 }
