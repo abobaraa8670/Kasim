@@ -7,7 +7,7 @@
     <title>تسجيل الدخول - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
         body {
@@ -60,6 +60,9 @@
             font-weight: 700;
             color: #334155;
         }
+        .input-wrapper {
+            position: relative;
+        }
         .form-group input,
         .form-group select {
             width: 100%;
@@ -72,6 +75,26 @@
             border-radius: 10px;
             outline: none;
             transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .password-wrapper input {
+            padding-left: 48px;
+        }
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #475569;
+            font-family: 'Cairo', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+        .toggle-password:hover {
+            color: #0f172a;
         }
         .form-group input:focus,
         .form-group select:focus {
@@ -136,11 +159,25 @@
 
         <form method="post" action="" autocomplete="on">
             {% csrf_token %}
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+            {% elif request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
 
             {% for field in form %}
                 <div class="form-group">
                     <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
-                    {{ field }}
+                    {% if field.name == "password" %}
+                        <div class="input-wrapper password-wrapper">
+                            {{ field }}
+                            <button type="button" class="toggle-password" id="togglePassword">إظهار</button>
+                        </div>
+                    {% else %}
+                        <div class="input-wrapper">
+                            {{ field }}
+                        </div>
+                    {% endif %}
                     {% if field.errors %}
                         {{ field.errors }}
                     {% endif %}
@@ -155,6 +192,7 @@
         document.addEventListener("DOMContentLoaded", function () {
             const usernameInput = document.querySelector('input[name="username"]');
             const passwordInput = document.querySelector('input[name="password"]');
+            const toggleBtn = document.getElementById("togglePassword");
 
             if (usernameInput) {
                 usernameInput.setAttribute("autocomplete", "username");
@@ -164,6 +202,13 @@
             }
             if (passwordInput) {
                 passwordInput.setAttribute("autocomplete", "current-password");
+            }
+            if (toggleBtn && passwordInput) {
+                toggleBtn.addEventListener("click", function () {
+                    const isHidden = passwordInput.type === "password";
+                    passwordInput.type = isHidden ? "text" : "password";
+                    toggleBtn.textContent = isHidden ? "إخفاء" : "إظهار";
+                });
             }
         });
     </script>
