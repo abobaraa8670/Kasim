@@ -1,173 +1,77 @@
 :root {
     --kasim-sidebar-width: 260px;
-    --kasim-bg-dark: #0f172a;
-    --kasim-bg-card: #1e293b;
-    --kasim-accent: #0f766e;
-    --kasim-text: #f8fafc;
-    --kasim-text-muted: #cbd5e1;
-    --kasim-border: rgba(255, 255, 255, 0.12);
 }
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
-body {
-    font-family: 'Cairo', sans-serif;
-    margin: 0;
-    background-color: #f4f6f9;
-    color: #1f2937;
-}
-
-.layout-wrapper {
-    display: flex;
+.layout-wrapper,
+.layout {
+    display: flex !important;
+    flex-direction: row !important;
     align-items: stretch;
     min-height: 100vh;
-    width: 100%;
-    direction: rtl;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
-/* يدعم كلا الاسمين لتفادي أي تعارض في القوالب */
 .sidebar,
 .sidebar-panel {
-    width: var(--kasim-sidebar-width);
-    flex: 0 0 var(--kasim-sidebar-width);
-    min-width: var(--kasim-sidebar-width);
-    background-color: var(--kasim-bg-dark);
-    color: var(--kasim-text);
+    width: var(--kasim-sidebar-width) !important;
+    min-width: var(--kasim-sidebar-width) !important;
+    max-width: var(--kasim-sidebar-width) !important;
+    flex: 0 0 var(--kasim-sidebar-width) !important;
+    background-color: #0f172a;
+    color: #f8fafc;
     padding: 20px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
-    border-left: 1px solid var(--kasim-border);
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
 }
 
-.sidebar-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding-bottom: 14px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--kasim-border);
-}
-
-.sidebar-brand img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    border-radius: 8px;
-    background-color: #ffffff;
-    padding: 4px;
-    flex-shrink: 0;
-}
-
-.sidebar-brand-title,
-.sidebar-brand h5 {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--kasim-text);
-    line-height: 1.2;
-    margin: 0;
-}
-
-.sidebar-nav,
-.sidebar-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: var(--kasim-text-muted);
-    text-decoration: none;
-    font-weight: 600;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.sidebar-link:hover,
-.sidebar-link.active,
-.sidebar-link.active-link {
-    background-color: var(--kasim-accent);
-    color: #ffffff;
-}
-
-.logout-form {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--kasim-border);
-}
-
-.logout-btn {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    background-color: rgba(239, 68, 68, 0.16);
-    color: #fecaca;
-    font-family: 'Cairo', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.logout-btn:hover {
-    background-color: #dc2626;
-    color: #ffffff;
-}
-
-.main-content {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 24px;
-}
-
-.table-responsive,
-.table-card {
-    overflow-x: auto;
-    max-width: 100%;
-}
-
-/* تحجيم الشعار في جميع الصفحات ومنع التمدد */
-img[src*="kasim_logo"]:not(.sidebar-brand img),
-img.report-logo:not(.sidebar-brand img) {
-    width: auto !important;
-    max-width: 180px !important;
-    max-height: 72px !important;
-    height: auto !important;
-    object-fit: contain !important;
-    display: inline-block !important;
+.main-content,
+.main {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - var(--kasim-sidebar-width));
 }
 
 @media (max-width: 900px) {
-    .layout-wrapper {
-        flex-direction: column;
+    .layout-wrapper,
+    .layout {
+        flex-direction: column !important;
     }
 
     .sidebar,
     .sidebar-panel {
-        width: 100%;
-        flex: none;
-        min-width: 100%;
-        height: auto;
-        position: static;
-        border-left: none;
-        border-bottom: 1px solid var(--kasim-border);
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+
+    .main-content,
+    .main {
+        max-width: 100%;
+    }
+}
+
+@media print {
+    .sidebar,
+    .sidebar-panel {
+        display: none !important;
+    }
+
+    .layout-wrapper,
+    .layout {
+        display: block !important;
+    }
+
+    .main-content,
+    .main {
+        max-width: 100% !important;
     }
 }
