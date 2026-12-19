@@ -1,0 +1,57 @@
+/* KASIM Unified Right Sidebar Theme */
+:root {
+  --kasim-sidebar-bg: #0b192c;
+  --kasim-sidebar-text: #e6eef7;
+  --kasim-active-bg: #45d6ec;
+  --kasim-active-text: #06202a;
+  --kasim-logout-bg: #d93829;
+  --kasim-logout-text: #ffffff;
+}
+
+.kasim-sidebar,
+aside.sidebar,
+.sidebar-nav {
+  background-color: var(--kasim-sidebar-bg) !important;
+  color: var(--kasim-sidebar-text) !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.kasim-sidebar .brand-title {
+  color: var(--kasim-active-bg);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.kasim-sidebar .brand-subtitle {
+  color: var(--kasim-sidebar-text);
+  opacity: 0.9;
+  text-align: center;
+}
+
+.kasim-sidebar a.nav-link,
+.kasim-sidebar .menu-item a {
+  color: var(--kasim-sidebar-text) !important;
+  background: transparent !important;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.kasim-sidebar a.nav-link.active,
+.kasim-sidebar .menu-item.active a {
+  background-color: var(--kasim-active-bg) !important;
+  color: var(--kasim-active-text) !important;
+  font-weight: 700;
+}
+
+.kasim-sidebar .logout-btn,
+.kasim-sidebar form button[type="submit"] {
+  background-color: var(--kasim-logout-bg) !important;
+  color: var(--kasim-logout-text) !important;
+  border: none;
+  border-radius: 6px;
+  width: 100%;
+  font-weight: 700;
+}
