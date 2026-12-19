@@ -59,8 +59,8 @@
         <div class="summary-card equity-card" style="background:#fff;border-right:5px solid #7c3aed;border-radius:12px;padding:18px 20px;box-shadow:0 4px 14px rgba(15,23,42,0.06);">
             <div style="font-size:13px;color:#64748b;font-weight:700;margin-bottom:6px;">حقوق الملكية</div>
             <div style="font-size:24px;font-weight:800;color:#4c1d95;">
-                {% if equity_total is not None %}{{ equity_total|floatformat:2 }}
-                {% elif total_equity is not None %}{{ total_equity|floatformat:2 }}
+                {% if total_equity is not None %}{{ total_equity|floatformat:2 }}
+                {% elif equity_total is not None %}{{ equity_total|floatformat:2 }}
                 {% elif equity_balance is not None %}{{ equity_balance|floatformat:2 }}
                 {% else %}0.00{% endif %}
             </div>
@@ -103,35 +103,40 @@
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
 </script>
+
+
 <script id="kasim-equity-chart-hook">
 (function () {
     const eqVal = Number("{{ total_equity|default:0 }}") || 0;
-    const eqCard = document.querySelector('.equity-card .value, .equity-card h2, .equity-card h3, .equity-card p:last-child');
-    if (eqCard && eqCard.textContent.trim() === '0.00' && eqVal !== 0) {
-        eqCard.textContent = eqVal.toFixed(2);
-    }
-    const timer = setInterval(function () {
-        if (typeof Chart === 'undefined') return;
-        const list = Chart.instances ? (Array.isArray(Chart.instances) ? Chart.instances : Object.values(Chart.instances)) : [];
-        if (!list.length) return;
-        list.forEach(function (ch) {
-            if (!ch || !ch.data || !Array.isArray(ch.data.labels)) return;
-            const idx = ch.data.labels.indexOf('حقوق الملكية');
-            const ds = ch.data.datasets && ch.data.datasets[0];
-            if (!ds || !Array.isArray(ds.data)) return;
-            if (idx === -1) {
-                ch.data.labels.push('حقوق الملكية');
-                ds.data.push(eqVal);
-                if (Array.isArray(ds.backgroundColor)) ds.backgroundColor.push('#7c3aed');
-            } else {
-                ds.data[idx] = eqVal;
-            }
-            ch.update();
-        });
-        clearInterval(timer);
-    }, 250);
-    setTimeout(function () { clearInterval(timer); }, 6000);
+    const canvas = document.getElementById('summaryChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const tryPatch = () => {
+        const chart = Chart.getChart ? Chart.getChart(canvas) : null;
+        if (!chart || !chart.data || !Array.isArray(chart.data.labels)) return false;
+        const ds = chart.data.datasets && chart.data.datasets[0];
+        if (!ds || !Array.isArray(ds.data)) return false;
+
+        const idx = chart.data.labels.indexOf('???? ???????');
+        if (idx === -1) {
+            chart.data.labels.splice(2, 0, '???? ???????');
+            ds.data.splice(2, 0, eqVal);
+            if (Array.isArray(ds.backgroundColor)) ds.backgroundColor.splice(2, 0, '#7c3aed');
+        } else {
+            ds.data[idx] = eqVal;
+            if (Array.isArray(ds.backgroundColor)) ds.backgroundColor[idx] = '#7c3aed';
+        }
+        chart.update();
+        return true;
+    };
+
+    let n = 0;
+    const timer = setInterval(() => {
+        n += 1;
+        if (tryPatch() || n >= 30) clearInterval(timer);
+    }, 200);
 })();
 </script>
+
 </body>
 </html>
