@@ -1,0 +1,6 @@
+﻿__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+.backup_*
+accounting/templates/accounting_bak/
