@@ -1,57 +1,76 @@
-/* Safe KASIM sidebar colors & typography override (layout-preserving) */
-:root {
-  --kasim-sidebar-bg: #0b192c;
-  --kasim-sidebar-surface: #122640;
-  --kasim-sidebar-text: #e6eef7;
-  --kasim-active-bg: #45d6ec;
-  --kasim-active-text: #06202a;
-  --kasim-logout-bg: #d93829;
-  --kasim-font-family: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+﻿.sidebar-panel {
+    width: 250px;
+    min-width: 250px;
+    background-color: #0b192c;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.kasim-sidebar,
-aside.sidebar,
-nav.sidebar {
-  background-color: var(--kasim-sidebar-bg) !important;
-  color: var(--kasim-sidebar-text) !important;
-  font-family: var(--kasim-font-family) !important;
-  font-size: 16px !important;
+.sidebar-brand {
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
 }
 
-.kasim-sidebar a,
-aside.sidebar a,
-nav.sidebar a {
-  color: var(--kasim-sidebar-text) !important;
-  font-size: 16px !important;
+.sidebar-brand img {
+    max-width: 100%;
+    max-height: 75px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-bottom: 8px;
 }
 
-.kasim-sidebar a.active,
-.kasim-sidebar .active > a,
-aside.sidebar a.active,
-nav.sidebar a.active {
-  background-color: var(--kasim-active-bg) !important;
-  color: var(--kasim-active-text) !important;
-  font-weight: 700 !important;
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
-.kasim-sidebar .logout-btn,
-.kasim-sidebar form button[type="submit"],
-aside.sidebar form button[type="submit"] {
-  background-color: var(--kasim-logout-bg) !important;
-  color: #ffffff !important;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-}.kasim-sidebar img,
-aside.sidebar img,
-nav.sidebar img {
-  max-width: 100%;
-  height: auto;
-  max-height: 72px;
-  object-fit: contain;
+.sidebar-link {
+    display: block;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.kasim-sidebar,
-aside.sidebar,
-nav.sidebar {
-  padding-bottom: 20px;
+.sidebar-link:hover {
+    background-color: rgba(69, 214, 236, 0.16);
+    color: #ffffff;
+}
+
+.sidebar-link.active-link {
+    background-color: #45d6ec;
+    color: #0b192c;
+    font-weight: 700;
+}
+
+.logout-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 8px;
+    background-color: #dc2626;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background-color: #b91c1c;
+}
+
+@media print {
+    .sidebar-panel {
+        display: none !important;
+    }
 }
