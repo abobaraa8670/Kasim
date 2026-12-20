@@ -3,44 +3,169 @@
 {% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
 {% block page_heading %}ملخص الأرصدة المالية{% endblock %}
 
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .summary-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px 16px;
+    }
+    .summary-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+    .summary-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .chart-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 22px;
+        height: 320px;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th,
+    .data-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .data-table thead th {
+        background: #f1f5f9;
+        color: #0f172a;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
-    <div style="flex:1;min-width:180px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
-        <div style="color:#64748b;font-size:13px;">إجمالي المدين</div>
-        <div style="font-size:20px;font-weight:800;color:#0369a1;">{{ total_debit|default:"0.00" }}</div>
+{% with rows=account_rows|default:summary_rows|default:accounts %}
+<div class="summary-grid">
+    <div class="summary-box">
+        <div class="summary-label">إجمالي المدين</div>
+        <div class="summary-value" style="color:#0369a1;">{{ total_debit|default:debit_total|default:"0.00" }}</div>
     </div>
-    <div style="flex:1;min-width:180px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
-        <div style="color:#64748b;font-size:13px;">إجمالي الدائن</div>
-        <div style="font-size:20px;font-weight:800;color:#15803d;">{{ total_credit|default:"0.00" }}</div>
+    <div class="summary-box">
+        <div class="summary-label">إجمالي الدائن</div>
+        <div class="summary-value" style="color:#15803d;">{{ total_credit|default:credit_total|default:"0.00" }}</div>
     </div>
-    <div style="flex:1;min-width:180px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
-        <div style="color:#64748b;font-size:13px;">الفرق</div>
-        <div style="font-size:20px;font-weight:800;color:#0f172a;">{{ difference|default:"0.00" }}</div>
+    <div class="summary-box">
+        <div class="summary-label">الفرق</div>
+        <div class="summary-value">{{ difference|default:diff|default:"0.00" }}</div>
     </div>
 </div>
 
-<table style="width:100%;border-collapse:collapse;">
+<div class="chart-box">
+    <canvas id="financialSummaryChart"></canvas>
+</div>
+
+<table class="data-table" id="summaryTable">
     <thead>
-        <tr style="background:#f1f5f9;text-align:right;">
-            <th style="padding:10px;border-bottom:1px solid #cbd5e1;">الحساب</th>
-            <th style="padding:10px;border-bottom:1px solid #cbd5e1;">مدين</th>
-            <th style="padding:10px;border-bottom:1px solid #cbd5e1;">دائن</th>
-            <th style="padding:10px;border-bottom:1px solid #cbd5e1;">الرصيد</th>
+        <tr>
+            <th>الحساب</th>
+            <th>مدين</th>
+            <th>دائن</th>
+            <th>الرصيد</th>
         </tr>
     </thead>
     <tbody>
-        {% for row in account_rows %}
+        {% for row in rows %}
         <tr>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;">{{ row.name|default:row.account|default:row }}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;">{{ row.debit|default:"0.00" }}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;">{{ row.credit|default:"0.00" }}</td>
-            <td style="padding:10px;border-bottom:1px solid #e2e8f0;">{{ row.balance|default:"0.00" }}</td>
+            <td>{{ row.name|default:row.account_name|default:row.account|default:row }}</td>
+            <td>{{ row.debit|default:row.total_debit|default:"0.00" }}</td>
+            <td>{{ row.credit|default:row.total_credit|default:"0.00" }}</td>
+            <td>{{ row.balance|default:row.net_balance|default:"0.00" }}</td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4" style="padding:16px;text-align:center;color:#64748b;">لا توجد بيانات متاحة حالياً.</td>
+            <td colspan="4" style="text-align:center;color:#64748b;padding:18px;">لا توجد بيانات متاحة حالياً.</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const canvas = document.getElementById('financialSummaryChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const tableRows = Array.from(document.querySelectorAll('#summaryTable tbody tr'));
+    const labels = [];
+    const debits = [];
+    const credits = [];
+
+    tableRows.forEach((tr) => {
+        const cells = tr.querySelectorAll('td');
+        if (cells.length < 4) return;
+        const name = cells[0].textContent.trim();
+        const debit = parseFloat(cells[1].textContent.replace(/,/g, '')) || 0;
+        const credit = parseFloat(cells[2].textContent.replace(/,/g, '')) || 0;
+        if (name) {
+            labels.push(name);
+            debits.push(debit);
+            credits.push(credit);
+        }
+    });
+
+    if (!labels.length) {
+        labels.push('إجمالي المدين', 'إجمالي الدائن');
+        const vals = Array.from(document.querySelectorAll('.summary-value')).map((el) =>
+            parseFloat(el.textContent.replace(/,/g, '')) || 0
+        );
+        debits.push(vals[0] || 0, 0);
+        credits.push(0, vals[1] || 0);
+    }
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'مدين',
+                    data: labels.length === 2 && labels[0] === 'إجمالي المدين' ? [debits[0], 0] : debits,
+                    backgroundColor: '#0284c7',
+                    borderRadius: 6,
+                },
+                {
+                    label: 'دائن',
+                    data: labels.length === 2 && labels[0] === 'إجمالي المدين' ? [0, credits[1]] : credits,
+                    backgroundColor: '#16a34a',
+                    borderRadius: 6,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+            },
+            scales: {
+                y: { beginAtZero: true },
+            },
+        },
+    });
+})();
+</script>
 {% endblock %}
