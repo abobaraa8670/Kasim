@@ -23,10 +23,13 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.sidebar-brand img {
+.sidebar-brand img,
+.sidebar img,
+aside img {
     width: 76px;
     height: 76px;
-    flex: 0 0 auto;
+    max-width: 76px;
+    max-height: 76px;
     object-fit: contain;
     background-color: #ffffff;
     padding: 4px;
@@ -51,12 +54,6 @@
     color: #e2e8f0;
     text-decoration: none;
     font-weight: 600;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.sidebar-link:hover {
-    background-color: rgba(56, 189, 248, 0.16);
-    color: #ffffff;
 }
 
 .sidebar-link.active-link {
