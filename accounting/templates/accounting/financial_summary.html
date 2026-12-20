@@ -8,15 +8,15 @@
 <style>
     .summary-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap: 14px;
-        margin-bottom: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
     }
     .summary-box {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 14px 16px;
+        padding: 12px 14px;
     }
     .summary-label {
         color: #64748b;
@@ -24,7 +24,7 @@
         margin-bottom: 4px;
     }
     .summary-value {
-        font-size: 20px;
+        font-size: 19px;
         font-weight: 800;
         color: #0f172a;
     }
@@ -32,8 +32,8 @@
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 12px;
-        padding: 16px;
-        margin-bottom: 22px;
+        padding: 14px;
+        margin-bottom: 20px;
         height: 320px;
     }
     .data-table {
@@ -56,19 +56,30 @@
 {% endblock %}
 
 {% block content %}
-{% with rows=account_rows|default:summary_rows|default:accounts %}
 <div class="summary-grid">
     <div class="summary-box">
-        <div class="summary-label">إجمالي المدين</div>
-        <div class="summary-value" style="color:#0369a1;">{{ total_debit|default:debit_total|default:"0.00" }}</div>
+        <div class="summary-label">إجمالي الأصول</div>
+        <div class="summary-value" style="color:#0369a1;">{{ total_assets|default:"0.00" }}</div>
     </div>
     <div class="summary-box">
-        <div class="summary-label">إجمالي الدائن</div>
-        <div class="summary-value" style="color:#15803d;">{{ total_credit|default:credit_total|default:"0.00" }}</div>
+        <div class="summary-label">إجمالي الخصوم</div>
+        <div class="summary-value" style="color:#b45309;">{{ total_liabilities|default:"0.00" }}</div>
     </div>
     <div class="summary-box">
-        <div class="summary-label">الفرق</div>
-        <div class="summary-value">{{ difference|default:diff|default:"0.00" }}</div>
+        <div class="summary-label">حقوق الملكية</div>
+        <div class="summary-value" style="color:#4338ca;">{{ total_equity|default:"0.00" }}</div>
+    </div>
+    <div class="summary-box">
+        <div class="summary-label">إجمالي الإيرادات</div>
+        <div class="summary-value" style="color:#15803d;">{{ total_revenue|default:"0.00" }}</div>
+    </div>
+    <div class="summary-box">
+        <div class="summary-label">إجمالي المصروفات</div>
+        <div class="summary-value" style="color:#b91c1c;">{{ total_expense|default:"0.00" }}</div>
+    </div>
+    <div class="summary-box">
+        <div class="summary-label">صافي الدخل</div>
+        <div class="summary-value">{{ net_income|default:"0.00" }}</div>
     </div>
 </div>
 
@@ -80,6 +91,7 @@
     <thead>
         <tr>
             <th>الحساب</th>
+            <th>النوع</th>
             <th>مدين</th>
             <th>دائن</th>
             <th>الرصيد</th>
@@ -88,19 +100,19 @@
     <tbody>
         {% for row in rows %}
         <tr>
-            <td>{{ row.name|default:row.account_name|default:row.account|default:row }}</td>
-            <td>{{ row.debit|default:row.total_debit|default:"0.00" }}</td>
-            <td>{{ row.credit|default:row.total_credit|default:"0.00" }}</td>
-            <td>{{ row.balance|default:row.net_balance|default:"0.00" }}</td>
+            <td>{{ row.name }}</td>
+            <td>{{ row.account_type_label }}</td>
+            <td>{{ row.debit }}</td>
+            <td>{{ row.credit }}</td>
+            <td>{{ row.balance }}</td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4" style="text-align:center;color:#64748b;padding:18px;">لا توجد بيانات متاحة حالياً.</td>
+            <td colspan="5" style="text-align:center;color:#64748b;padding:18px;">لا توجد بيانات متاحة حالياً.</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
-{% endwith %}
 {% endblock %}
 
 {% block extra_js %}
@@ -109,61 +121,33 @@
     const canvas = document.getElementById('financialSummaryChart');
     if (!canvas || typeof Chart === 'undefined') return;
 
-    const tableRows = Array.from(document.querySelectorAll('#summaryTable tbody tr'));
-    const labels = [];
-    const debits = [];
-    const credits = [];
-
-    tableRows.forEach((tr) => {
-        const cells = tr.querySelectorAll('td');
-        if (cells.length < 4) return;
-        const name = cells[0].textContent.trim();
-        const debit = parseFloat(cells[1].textContent.replace(/,/g, '')) || 0;
-        const credit = parseFloat(cells[2].textContent.replace(/,/g, '')) || 0;
-        if (name) {
-            labels.push(name);
-            debits.push(debit);
-            credits.push(credit);
-        }
-    });
-
-    if (!labels.length) {
-        labels.push('إجمالي المدين', 'إجمالي الدائن');
-        const vals = Array.from(document.querySelectorAll('.summary-value')).map((el) =>
-            parseFloat(el.textContent.replace(/,/g, '')) || 0
-        );
-        debits.push(vals[0] || 0, 0);
-        credits.push(0, vals[1] || 0);
-    }
+    const toNum = (txt) => parseFloat(String(txt || '0').replace(/,/g, '')) || 0;
+    const cards = Array.from(document.querySelectorAll('.summary-value'));
+    const totals = [
+        toNum(cards[0]?.textContent),
+        toNum(cards[1]?.textContent),
+        toNum(cards[2]?.textContent),
+        toNum(cards[3]?.textContent),
+        toNum(cards[4]?.textContent),
+        toNum(cards[5]?.textContent),
+    ];
 
     new Chart(canvas, {
         type: 'bar',
         data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'مدين',
-                    data: labels.length === 2 && labels[0] === 'إجمالي المدين' ? [debits[0], 0] : debits,
-                    backgroundColor: '#0284c7',
-                    borderRadius: 6,
-                },
-                {
-                    label: 'دائن',
-                    data: labels.length === 2 && labels[0] === 'إجمالي المدين' ? [0, credits[1]] : credits,
-                    backgroundColor: '#16a34a',
-                    borderRadius: 6,
-                },
-            ],
+            labels: ['الأصول', 'الخصوم', 'حقوق الملكية', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
+            datasets: [{
+                label: 'القيمة',
+                data: totals,
+                backgroundColor: ['#0284c7', '#d97706', '#4f46e5', '#16a34a', '#dc2626', '#0f172a'],
+                borderRadius: 6,
+            }],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top' },
-            },
-            scales: {
-                y: { beginAtZero: true },
-            },
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
         },
     });
 })();
