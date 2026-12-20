@@ -10,11 +10,14 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-k*1c1j+8^m&m2=^x!h$k#j1l0!5w3v9o=2z7r4q8s1t6u9v0w'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-k*1c1j+8^m&m2=^x!h$k#j1l0!5w3v9o=2z7r4q8s1t6u9v0w',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# تم تحويله إلى False ليكون جاهزاً للنشر
 DEBUG = False
+
 ALLOWED_HOSTS = [
     'kasim-fie0.onrender.com',
     'localhost',
@@ -35,7 +38,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # تمت إضافته لإدارة الملفات الثابتة
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -63,16 +66,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-
 # Database
-# سيتم استخدام قاعدة بيانات SQLite على جهازك، وقاعدة بيانات PostgreSQL على الإنترنت
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600
+        conn_max_age=600,
     )
 }
-
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -82,39 +82,75 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-
 # Internationalization
 LANGUAGE_CODE = 'ar'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles' # المجلد الذي ستجمع فيه الملفات عند النشر
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# إعدادات نظام الحماية (Kasim)
+# إعدادات نظام الحماية والجلسات (Kasim)
+LOGIN_URL = '/accounting/login/'
 LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
-LOGIN_URL = '/accounting/login/'
 CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
-# --- Kasim Production Session & Auth Redirects ---
-import os as _os
-SECRET_KEY = _os.environ.get('SECRET_KEY') or SECRET_KEY
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
-CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
-LOGIN_URL = '/accounting/login/'
-LOGIN_REDIRECT_URL = '/accounting/dashboard/'
-LOGOUT_REDIRECT_URL = '/accounting/login/'
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_SAVE_EVERY_REQUEST = True
+
+# مؤقت: إظهار Traceback لأخطاء 500 في سجلات Render
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{levelname}] {asctime} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
