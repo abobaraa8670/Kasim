@@ -156,18 +156,21 @@ def dashboard(request):
 def financial_summary(request):
     assets = _get_accounts_with_totals('asset')
     liabilities = _get_accounts_with_totals('liability')
+    equity_items = _get_accounts_with_totals('equity')
     revenues = _get_accounts_with_totals('revenue')
     expenses = _get_accounts_with_totals('expense')
 
     total_assets = sum((item['balance'] for item in assets), ZERO).quantize(TWO_PLACES)
     total_liabilities = sum((item['balance'] for item in liabilities), ZERO).quantize(TWO_PLACES)
+    total_equity = sum((item['balance'] for item in equity_items), ZERO).quantize(TWO_PLACES)
     total_revenue = sum((item['balance'] for item in revenues), ZERO).quantize(TWO_PLACES)
     total_expense = sum((item['balance'] for item in expenses), ZERO).quantize(TWO_PLACES)
-    equity_items = _get_accounts_with_totals('equity')
-    total_equity = sum((item['balance'] for item in equity_items), ZERO).quantize(TWO_PLACES)
     net_income = (total_revenue - total_expense).quantize(TWO_PLACES)
 
+    rows = _format_report_rows(assets + liabilities + equity_items + revenues + expenses)
+
     return render(request, 'accounting/financial_summary.html', {
+        'rows': rows,
         'total_assets': total_assets,
         'total_liabilities': total_liabilities,
         'total_equity': total_equity,
@@ -773,6 +776,8 @@ def trial_balance(request):
         'total_credit': sum_credit,
         'is_balanced': sum_debit == sum_credit,
     })
+
+
 def logout_view(request):
     logout(request)
     request.session.flush()
