@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title|default:"تقرير محاسبي - Kasim" }}</title>
+    <title>{% block title %}{{ page_title|default:"تقرير محاسبي - Kasim" }}{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
@@ -42,10 +42,6 @@
         .brand-title img {
             width: 48px;
             height: 48px;
-            min-width: 48px;
-            max-width: 48px;
-            min-height: 48px;
-            max-height: 48px;
             flex: 0 0 48px;
             object-fit: contain;
             background-color: #ffffff;
@@ -79,11 +75,13 @@
             .card { box-shadow: none; max-width: 100%; padding: 0; }
         }
     </style>
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
     <div class="layout-wrapper">
         {% include 'accounting/sidebar.html' %}
         <main class="main-content">
+            {% block page_shell %}
             <div class="card">
                 <div class="top">
                     <div class="brand-title">
@@ -99,7 +97,9 @@
                     {% block content %}{% endblock %}
                 </div>
             </div>
+            {% endblock %}
         </main>
     </div>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
