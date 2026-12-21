@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+﻿from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -709,4 +709,4 @@ def general_ledger(request):
             total_credit += c
             if norm_type in ('asset', 'expense'):
                 running_balance = (running_balance + d - c).quantize(TWO_PLACES)
-            else
+            else:
