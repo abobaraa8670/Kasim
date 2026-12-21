@@ -337,6 +337,7 @@ def add_journal_entry(request):
         'credit1_val': '',
         'debit2_val': '',
         'credit2_val': '',
+        'posted_lines': [],
     }
 
     if request.method == 'POST':
@@ -348,6 +349,15 @@ def add_journal_entry(request):
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
 
+        posted_lines = [
+            {
+                'account_id': str(acc_id),
+                'debit': debits[i] if i < len(debits) else '',
+                'credit': credits[i] if i < len(credits) else '',
+            }
+            for i, acc_id in enumerate(account_ids)
+        ]
+
         context.update({
             'form_date': date_str,
             'form_reference': reference,
@@ -358,6 +368,7 @@ def add_journal_entry(request):
             'credit1_val': credits[0] if len(credits) > 0 else '',
             'debit2_val': debits[1] if len(debits) > 1 else '',
             'credit2_val': credits[1] if len(credits) > 1 else '',
+            'posted_lines': posted_lines,
         })
 
         lines_data = []

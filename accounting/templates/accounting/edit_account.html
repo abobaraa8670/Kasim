@@ -1,37 +1,41 @@
-﻿@login_required
-def edit_account(request, account_id):
-    account = get_object_or_404(Account, pk=account_id)
-    if request.method == 'POST':
-        code = (request.POST.get('code') or '').strip()
-        name = (request.POST.get('name') or '').strip()
-        account_type = _normalize_account_type(request.POST.get('account_type') or '')
-        expense_category = _normalize_expense_category(
-            request.POST.get('expense_category'),
-            account_type,
-            code,
-        )
-        if not code or not name or not account_type:
-            messages.error(request, 'يرجى تعبئة جميع الحقول المطلوبة.')
-        elif Account.objects.filter(code=code).exclude(pk=account.pk).exists():
-            messages.error(request, 'كود الحساب موجود مسبقاً لحساب آخر.')
-        else:
-            account.code = code
-            account.name = name
-            account.account_type = account_type
-            account.expense_category = expense_category
-            account.save()
-            messages.success(request, 'تم تحديث بيانات الحساب بنجاح.')
-            return redirect('accounts_list')
-    normalized_type = _normalize_account_type(account.account_type)
-    normalized_category = _normalize_expense_category(
-        getattr(account, 'expense_category', ''),
-        normalized_type,
-        account.code,
-    )
-    return render(request, 'accounting/edit_account.html', {
-        'account': account,
-        'normalized_type': normalized_type,
-        'normalized_expense_category': normalized_category,
-        'account_type_choices': ACCOUNT_TYPE_LABELS,
-        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
-    })
+﻿{% extends "accounting/base.html" %}
+{% block title %}تعديل الحساب{% endblock %}
+{% block content %}
+<div class="card" style="max-width:680px;margin:24px auto;padding:24px;">
+  <h2>تعديل الحساب: {{ account.code }} - {{ account.name }}</h2>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:12px;">
+      <label>رمز الحساب</label>
+      <input type="text" name="code" value="{{ account.code }}" required style="width:100%;padding:8px;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>اسم الحساب</label>
+      <input type="text" name="name" value="{{ account.name }}" required style="width:100%;padding:8px;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>نوع الحساب</label>
+      <select name="account_type" required style="width:100%;padding:8px;">
+        {% for key, label in account_type_choices.items %}
+          <option value="{{ key }}" {% if normalized_type == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>تصنيف المصروف</label>
+      <select name="expense_category" style="width:100%;padding:8px;">
+        {% for key, label in expense_category_choices.items %}
+          <option value="{{ key }}" {% if normalized_expense_category == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+    <a href="{% url 'accounts_list' %}" class="btn btn-secondary">رجوع</a>
+  </form>
+</div>
+{% endblock %}

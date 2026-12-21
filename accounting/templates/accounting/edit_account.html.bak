@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تعديل الحساب</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; margin: 24px; background: #f6f7f9; }
+        .card { max-width: 640px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+        .field { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .actions { display: flex; gap: 10px; margin-top: 20px; }
+        button, a.btn { padding: 10px 18px; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; }
+        button { background: #0f766e; color: #fff; }
+        a.btn { background: #e2e8f0; color: #0f172a; }
+        .msg { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; background: #fef2f2; color: #991b1b; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>تعديل الحساب: {{ account.code }} - {{ account.name }}</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="msg">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+            <label for="code">رمز الحساب</label>
+            <input id="code" name="code" type="text" value="{{ account.code }}" required>
+        </div>
+
+        <div class="field">
+            <label for="name">اسم الحساب</label>
+            <input id="name" name="name" type="text" value="{{ account.name }}" required>
+        </div>
+
+        <div class="field">
+            <label for="account_type">نوع الحساب</label>
+            <select id="account_type" name="account_type" required>
+                {% for key, label in account_type_choices.items %}
+                    <option value="{{ key }}" {% if normalized_type == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="expense_category">تصنيف المصروف</label>
+            <select id="expense_category" name="expense_category">
+                {% for key, label in expense_category_choices.items %}
+                    <option value="{{ key }}" {% if normalized_expense_category == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="actions">
+            <button type="submit">حفظ التعديلات</button>
+            <a class="btn" href="{% url 'accounts_list' %}">رجوع إلى شجرة الحسابات</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
