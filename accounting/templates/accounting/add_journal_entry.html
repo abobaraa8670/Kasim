@@ -20,6 +20,12 @@
         border-radius: 12px;
         padding: 14px 18px;
     }
+    .journal-line-row {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px;
+    }
     .kasim-header-actions {
         display: flex;
         align-items: center;
@@ -159,7 +165,7 @@
 
 <div class="card entry-card border-0">
     <div class="card-body p-4">
-        <form method="post">
+        <form method="post" id="journalEntryForm">
             {% csrf_token %}
 
             <div class="row g-3 mb-4">
@@ -178,49 +184,60 @@
             </div>
 
             <hr class="my-4">
-            <h5 class="fw-bold mb-3">سطور القيد (مدين / دائن)</h5>
-
-            <div class="row g-3 mb-3 align-items-end journal-line-row" data-line="1">
-                <div class="col-md-6">
-                    <label class="form-label">الحساب الأول</label>
-                    <select name="account" id="account1Select" class="form-select journal-account-select" required>
-                        <option value="">-- اختر الحساب --</option>
-                        {% for acc in accounts %}
-                            <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                {{ acc.code }} - {{ acc.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">مدين</label>
-                    <input type="number" step="0.01" name="debit" id="debit1Input" class="form-control amount-input" value="{{ debit1_val }}">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">دائن</label>
-                    <input type="number" step="0.01" name="credit" id="credit1Input" class="form-control amount-input" value="{{ credit1_val }}">
-                </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="fw-bold mb-0">سطور القيد (مدين / دائن)</h5>
+                <button type="button" id="addLineBtn" class="btn btn-outline-primary btn-sm">+ إضافة سطر</button>
             </div>
 
-            <div class="row g-3 mb-4 align-items-end journal-line-row" data-line="2">
-                <div class="col-md-6">
-                    <label class="form-label">الحساب الثاني</label>
-                    <select name="account" id="account2Select" class="form-select journal-account-select" required>
-                        <option value="">-- اختر الحساب --</option>
-                        {% for acc in accounts %}
-                            <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                {{ acc.code }} - {{ acc.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
+            <div id="journalLinesContainer" class="d-flex flex-column gap-3 mb-4">
+                <div class="row g-3 align-items-end journal-line-row" data-line="1">
+                    <div class="col-md-6">
+                        <label class="form-label line-label">الحساب الأول</label>
+                        <select name="account" class="form-select journal-account-select" required>
+                            <option value="">-- اختر الحساب --</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ acc.code }} - {{ acc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">مدين</label>
+                        <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit1_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">دائن</label>
+                        <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit1_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>حذف</button>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">مدين</label>
-                    <input type="number" step="0.01" name="debit" id="debit2Input" class="form-control amount-input" value="{{ debit2_val }}">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">دائن</label>
-                    <input type="number" step="0.01" name="credit" id="credit2Input" class="form-control amount-input" value="{{ credit2_val }}">
+
+                <div class="row g-3 align-items-end journal-line-row" data-line="2">
+                    <div class="col-md-6">
+                        <label class="form-label line-label">الحساب الثاني</label>
+                        <select name="account" class="form-select journal-account-select" required>
+                            <option value="">-- اختر الحساب --</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ acc.code }} - {{ acc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">مدين</label>
+                        <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit2_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">دائن</label>
+                        <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit2_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>حذف</button>
+                    </div>
                 </div>
             </div>
 
@@ -261,12 +278,8 @@
         dateInput.value = `${yyyy}-${mm}-${dd}`;
     }
 
-    const acc1Select = document.getElementById('account1Select');
-    const acc2Select = document.getElementById('account2Select');
-    const debit1 = document.getElementById('debit1Input');
-    const debit2 = document.getElementById('debit2Input');
-    const credit1 = document.getElementById('credit1Input');
-    const credit2 = document.getElementById('credit2Input');
+    const linesContainer = document.getElementById('journalLinesContainer');
+    const addLineBtn = document.getElementById('addLineBtn');
 
     const totalDebitDisplay = document.getElementById('totalDebitDisplay');
     const totalCreditDisplay = document.getElementById('totalCreditDisplay');
@@ -282,8 +295,9 @@
     const lineImpact = document.getElementById('kasimLineImpact');
     const livePillText = document.getElementById('kasimLivePillText');
 
-    const orderedAccounts = acc1Select
-        ? Array.from(acc1Select.options)
+    const firstSelect = linesContainer ? linesContainer.querySelector('.journal-account-select') : null;
+    const orderedAccounts = firstSelect
+        ? Array.from(firstSelect.options)
               .filter((opt) => opt.value)
               .map((opt) => ({
                   id: opt.value,
@@ -291,7 +305,11 @@
               }))
         : [];
 
-    let activeLineNumber = null;
+    let activeLineIndex = 0;
+
+    function getRows() {
+        return Array.from(linesContainer.querySelectorAll('.journal-line-row'));
+    }
 
     function parseNum(el) {
         const v = parseFloat(el && el.value ? el.value : '0');
@@ -304,18 +322,40 @@
         livePillBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    function resolveTargetLine() {
-        if (activeLineNumber === 2 && acc2Select && acc2Select.value) return 2;
-        if (activeLineNumber === 1 && acc1Select && acc1Select.value) return 1;
-        if (acc1Select && acc1Select.value) return 1;
-        if (acc2Select && acc2Select.value) return 2;
-        return null;
+    function refreshRowLabelsAndButtons() {
+        const rows = getRows();
+        const canRemove = rows.length > 2;
+        rows.forEach((row, idx) => {
+            row.dataset.line = String(idx + 1);
+            const labelEl = row.querySelector('.line-label');
+            if (labelEl) {
+                labelEl.textContent = idx === 0 ? 'الحساب الأول' : idx === 1 ? 'الحساب الثاني' : `الحساب ${idx + 1}`;
+            }
+            const delBtn = row.querySelector('.remove-line-btn');
+            if (delBtn) {
+                delBtn.disabled = !canRemove;
+            }
+        });
+        if (activeLineIndex >= rows.length) {
+            activeLineIndex = Math.max(0, rows.length - 1);
+        }
     }
 
-    function renderLiveTreeForLine(lineNum) {
-        const selectEl = lineNum === 2 ? acc2Select : acc1Select;
-        const debitEl = lineNum === 2 ? debit2 : debit1;
-        const creditEl = lineNum === 2 ? credit2 : credit1;
+    function resolveTargetRowIndex() {
+        const rows = getRows();
+        if (rows[activeLineIndex] && rows[activeLineIndex].querySelector('.journal-account-select')?.value) {
+            return activeLineIndex;
+        }
+        const firstSelected = rows.findIndex((r) => r.querySelector('.journal-account-select')?.value);
+        return firstSelected >= 0 ? firstSelected : 0;
+    }
+
+    function renderLiveTreeForRow(rowIndex) {
+        const rows = getRows();
+        const row = rows[rowIndex];
+        const selectEl = row?.querySelector('.journal-account-select');
+        const debitEl = row?.querySelector('.debit-input');
+        const creditEl = row?.querySelector('.credit-input');
 
         if (!selectEl || !selectEl.value) {
             livePillText.textContent = 'معاينة الشجرة';
@@ -338,7 +378,7 @@
         const cVal = parseNum(creditEl);
         const netLine = dVal - cVal;
 
-        treeTitle.textContent = `محيط الحساب (السطر ${lineNum})`;
+        treeTitle.textContent = `محيط الحساب (السطر ${rowIndex + 1})`;
         livePillText.textContent = `الشجرة: ${currentAcc.label}`;
 
         treeSlice.innerHTML = slice
@@ -360,24 +400,30 @@
     }
 
     function refreshPreviewIfOpen() {
-        const target = resolveTargetLine();
-        if (target) {
-            const sel = target === 2 ? acc2Select : acc1Select;
+        const targetIdx = resolveTargetRowIndex();
+        const row = getRows()[targetIdx];
+        const sel = row?.querySelector('.journal-account-select');
+        if (sel && sel.value) {
             const found = orderedAccounts.find((a) => a.id === sel.value);
             if (found) {
                 livePillText.textContent = `الشجرة: ${found.label}`;
             }
         }
         if (treeWindow.classList.contains('is-open')) {
-            renderLiveTreeForLine(target || 1);
+            renderLiveTreeForRow(targetIdx);
         }
     }
 
     function updateSummary() {
-        const dTotal = parseNum(debit1) + parseNum(debit2);
-        const cTotal = parseNum(credit1) + parseNum(credit2);
-        const diff = dTotal - cTotal;
+        let dTotal = 0;
+        let cTotal = 0;
 
+        getRows().forEach((row) => {
+            dTotal += parseNum(row.querySelector('.debit-input'));
+            cTotal += parseNum(row.querySelector('.credit-input'));
+        });
+
+        const diff = dTotal - cTotal;
         totalDebitDisplay.textContent = dTotal.toFixed(2);
         totalCreditDisplay.textContent = cTotal.toFixed(2);
         diffDisplay.textContent = Math.abs(diff).toFixed(2);
@@ -396,43 +442,74 @@
         refreshPreviewIfOpen();
     }
 
-    if (acc1Select) {
-        acc1Select.addEventListener('change', () => {
-            if (acc1Select.value) activeLineNumber = 1;
-            refreshPreviewIfOpen();
-        });
-    }
-    if (acc2Select) {
-        acc2Select.addEventListener('change', () => {
-            if (acc2Select.value) activeLineNumber = 2;
-            refreshPreviewIfOpen();
-        });
-    }
+    function bindRowEvents(row) {
+        const selectEl = row.querySelector('.journal-account-select');
+        const debitEl = row.querySelector('.debit-input');
+        const creditEl = row.querySelector('.credit-input');
+        const delBtn = row.querySelector('.remove-line-btn');
 
-    [debit1, credit1].forEach((input) => {
-        if (input) {
-            input.addEventListener('input', () => {
-                if (acc1Select && acc1Select.value) activeLineNumber = 1;
+        row.addEventListener('focusin', () => {
+            activeLineIndex = getRows().indexOf(row);
+        });
+
+        if (selectEl) {
+            selectEl.addEventListener('change', () => {
+                activeLineIndex = getRows().indexOf(row);
+                refreshPreviewIfOpen();
+            });
+        }
+
+        [debitEl, creditEl].forEach((input) => {
+            if (input) {
+                input.addEventListener('input', () => {
+                    if (selectEl && selectEl.value) {
+                        activeLineIndex = getRows().indexOf(row);
+                    }
+                    updateSummary();
+                });
+            }
+        });
+
+        if (delBtn) {
+            delBtn.addEventListener('click', () => {
+                if (getRows().length <= 2) return;
+                row.remove();
+                refreshRowLabelsAndButtons();
                 updateSummary();
             });
         }
-    });
+    }
 
-    [debit2, credit2].forEach((input) => {
-        if (input) {
-            input.addEventListener('input', () => {
-                if (acc2Select && acc2Select.value) activeLineNumber = 2;
-                updateSummary();
-            });
-        }
-    });
+    if (addLineBtn && linesContainer) {
+        addLineBtn.addEventListener('click', () => {
+            const rows = getRows();
+            const templateRow = rows[rows.length - 1] || rows[0];
+            if (!templateRow) return;
+
+            const newRow = templateRow.cloneNode(true);
+            const sel = newRow.querySelector('.journal-account-select');
+            const dInp = newRow.querySelector('.debit-input');
+            const cInp = newRow.querySelector('.credit-input');
+
+            if (sel) sel.value = '';
+            if (dInp) dInp.value = '0.00';
+            if (cInp) cInp.value = '0.00';
+
+            linesContainer.appendChild(newRow);
+            bindRowEvents(newRow);
+            refreshRowLabelsAndButtons();
+            activeLineIndex = getRows().length - 1;
+            updateSummary();
+            if (sel) sel.focus();
+        });
+    }
 
     if (livePillBtn) {
         livePillBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const willOpen = !treeWindow.classList.contains('is-open');
             if (willOpen) {
-                renderLiveTreeForLine(resolveTargetLine() || 1);
+                renderLiveTreeForRow(resolveTargetRowIndex());
             }
             setTreeOpen(willOpen);
         });
@@ -457,6 +534,8 @@
         }
     });
 
+    getRows().forEach(bindRowEvents);
+    refreshRowLabelsAndButtons();
     updateSummary();
 })();
 </script>
