@@ -111,10 +111,28 @@
             font-weight: 800;
             font-size: 16px;
         }
+        .print-footer {
+            display: none;
+        }
         @media print {
-            .btn-print { display: none; }
+            .btn-print, .sidebar, .sidebar-panel, aside { display: none !important; }
             body { background: #fff; }
+            .layout-wrapper { display: block; }
+            .main-content { margin: 0; padding: 0 0 36px 0; width: 100%; }
             .card { box-shadow: none; max-width: 100%; padding: 0; }
+            .print-footer {
+                display: flex !important;
+                justify-content: space-between;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 8px 24px;
+                font-size: 11px;
+                color: #64748b;
+                border-top: 1px solid #e2e8f0;
+                background: #fff;
+            }
         }
     </style>
 </head>
@@ -231,6 +249,10 @@
                 </div>
             </div>
         </main>
+    </div>
+    <div class="print-footer">
+        <span>نظام KASIM المحاسبي</span>
+        <span>تمت الطباعة في: {% now "Y-m-d H:i" %}</span>
     </div>
 </body>
 </html>
