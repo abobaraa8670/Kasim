@@ -217,7 +217,7 @@
                     </select>
                 </div>
                 <button type="submit" class="btn-filter">تصفية</button>
-                <a href="/accounting/accounts/" class="btn-reset">إعادة</a>
+                <a href="{% url 'accounts_list' %}" class="btn-reset">إعادة</a>
             </form>
             <div class="table-wrap">
                 <table>
@@ -246,8 +246,8 @@
                             </td>
                             <td>
                                 <div class="actions">
-                                    <a class="btn-edit" href="/accounting/edit-account/{{ acc.id }}/">تعديل</a>
-                                    <form method="post" action="/accounting/delete-account/{{ acc.id }}/" style="display:inline;">
+                                    <a class="btn-edit" href="{% url 'edit_account' acc.id %}">تعديل</a>
+                                    <form method="post" action="{% url 'delete_account' acc.id %}" style="display:inline;">
                                         {% csrf_token %}
                                         <button type="submit" class="btn-del" onclick="return confirm('حذف هذا الحساب؟');">حذف</button>
                                     </form>
