@@ -1,4 +1,4 @@
-﻿from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -381,3 +381,5 @@ def add_journal_entry(request):
 
         for idx, acc_id in enumerate(account_ids):
             if not acc_id:
+                continue
+
