@@ -1014,6 +1014,65 @@ def run_depreciation(request):
 
 
 @login_required
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(
+        FixedAsset.objects.select_related(
+            'asset_account',
+            'accumulated_depreciation_account',
+            'expense_account',
+        ),
+        pk=asset_id,
+    )
+    if request.method == 'POST':
+        period_str = (request.POST.get('period_date') or '').strip()
+        if not period_str:
+            period_str = timezone.now().date().replace(day=1).isoformat()
+
+        if DepreciationSchedule.objects.filter(asset=asset, period_date=period_str).exists():
+            messages.info(request, 'تم ترحيل إهلاك هذا الأصل لهذه الفترة مسبقاً.')
+            return redirect('fixed_assets_list')
+
+        existing_total = sum(
+            (_to_decimal(s.amount) for s in asset.schedules.all()),
+            ZERO,
+        ).quantize(TWO_PLACES)
+        remaining = (asset.depreciable_amount - existing_total).quantize(TWO_PLACES)
+        amount = min(asset.monthly_depreciation, remaining)
+
+        if amount <= ZERO:
+            messages.info(request, 'الأصل مكتمل الإهلاك ولا يوجد قسط متبقٍ.')
+            return redirect('fixed_assets_list')
+
+        with transaction.atomic():
+            entry = JournalEntry.objects.create(
+                date=period_str,
+                reference=f"DEP-{asset.code}-{period_str.replace('-', '')[:6]}",
+                description=f"إهلاك قسط ثابت - {asset.code} ({asset.name})",
+            )
+            JournalEntryLine.objects.create(
+                entry=entry,
+                account=asset.expense_account,
+                debit=amount,
+                credit=ZERO,
+            )
+            JournalEntryLine.objects.create(
+                entry=entry,
+                account=asset.accumulated_depreciation_account,
+                debit=ZERO,
+                credit=amount,
+            )
+            DepreciationSchedule.objects.create(
+                asset=asset,
+                period_date=period_str,
+                amount=amount,
+                journal_entry=entry,
+            )
+        messages.success(request, f'تم ترحيل إهلاك الأصل {asset.code} بنجاح.')
+
+    return redirect('fixed_assets_list')
+
+
+@login_required
 def logout_view(request):
     logout(request)
     return redirect('login')
