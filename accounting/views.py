@@ -464,3 +464,339 @@ def edit_journal_entry(request, entry_id):
     lines_payload = [
         {
             'account_id': str(line.account_id),
+            'debit': str(line.debit),
+            'credit': str(line.credit),
+        }
+        for line in existing_lines
+    ]
+
+    if request.method == 'POST':
+        form_date = request.POST.get('date') or form_date
+        form_reference = (request.POST.get('reference') or '').strip()
+        form_description = (request.POST.get('description') or '').strip()
+
+        account_ids = request.POST.getlist('account')
+        debits = request.POST.getlist('debit')
+        credits = request.POST.getlist('credit')
+
+        lines_payload = [
+            {
+                'account_id': str(acc_id or ''),
+                'debit': str(debits[i] if i < len(debits) else ''),
+                'credit': str(credits[i] if i < len(credits) else ''),
+            }
+            for i, acc_id in enumerate(account_ids)
+        ]
+
+        lines_data = []
+        total_debit = ZERO
+        total_credit = ZERO
+
+        for row in lines_payload:
+            if not row['account_id']:
+                continue
+            debit_val = _to_decimal(row['debit'])
+            credit_val = _to_decimal(row['credit'])
+            if debit_val == ZERO and credit_val == ZERO:
+                continue
+            acc_obj = get_object_or_404(Account, pk=row['account_id'])
+            total_debit += debit_val
+            total_credit += credit_val
+            lines_data.append({
+                'account': acc_obj,
+                'debit': debit_val,
+                'credit': credit_val,
+            })
+
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+
+        if len(lines_data) < 2:
+            messages.error(request, 'يجب أن يحتوي القيد على سطرين على الأقل.')
+        elif total_debit != total_credit or total_debit == ZERO:
+            diff = abs(total_debit - total_credit).quantize(TWO_PLACES)
+            messages.error(request, f'تعذر الحفظ: القيد غير متوازن (الفرق: {diff}).')
+        else:
+            with transaction.atomic():
+                entry.date = form_date
+                entry.reference = form_reference
+                entry.description = form_description
+                entry.save()
+                entry.lines.all().delete()
+                for row in lines_data:
+                    JournalEntryLine.objects.create(
+                        entry=entry,
+                        account=row['account'],
+                        debit=row['debit'],
+                        credit=row['credit'],
+                    )
+            messages.success(request, 'تم تحديث القيد اليومي بنجاح.')
+            return redirect('journal_entries_list')
+
+    return render(request, 'accounting/edit_journal_entry.html', {
+        'entry': entry,
+        'accounts': accounts,
+        'lines': existing_lines,
+        'form_date': form_date,
+        'form_reference': form_reference,
+        'form_description': form_description,
+        'lines_payload': lines_payload,
+    })
+
+
+@login_required
+def delete_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    if request.method == 'POST':
+        entry.delete()
+        messages.success(request, 'تم حذف القيد اليومي بنجاح.')
+        return redirect('journal_entries_list')
+    return redirect('journal_entries_list')
+
+
+@login_required
+def accounts_list(request):
+    q = (request.GET.get('q') or '').strip()
+    account_type = _normalize_account_type(request.GET.get('account_type') or '')
+    expense_category = (request.GET.get('expense_category') or '').strip().lower()
+    accounts = list(Account.objects.all().order_by('code', 'id'))
+
+    if q:
+        q_lower = q.lower()
+        accounts = [
+            acc for acc in accounts
+            if q_lower in (acc.name or '').lower() or q_lower in (acc.code or '').lower()
+        ]
+    if account_type:
+        accounts = [
+            acc for acc in accounts
+            if _normalize_account_type(acc.account_type) == account_type
+        ]
+
+    for acc in accounts:
+        norm = _normalize_account_type(acc.account_type)
+        acc.normalized_type = norm
+        acc.display_type = ACCOUNT_TYPE_LABELS.get(norm, acc.account_type)
+        acc.expense_category_norm = _normalize_expense_category(
+            getattr(acc, 'expense_category', ''),
+            norm,
+            acc.code,
+        )
+        acc.expense_category_label = EXPENSE_CATEGORY_LABELS.get(
+            acc.expense_category_norm,
+            acc.expense_category_norm,
+        )
+
+    if expense_category in ('operating', 'cogs'):
+        accounts = [acc for acc in accounts if acc.expense_category_norm == expense_category]
+
+    return render(request, 'accounting/accounts_list.html', {
+        'accounts': accounts,
+        'q': q,
+        'account_type': account_type,
+        'expense_category': expense_category,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def add_account(request):
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
+        if not code or not name or not account_type:
+            messages.error(request, 'يرجى تعبئة رمز الحساب واسمه ونوعه.')
+        elif Account.objects.filter(code=code).exists():
+            messages.error(request, 'كود الحساب موجود مسبقاً.')
+        else:
+            Account.objects.create(
+                code=code,
+                name=name,
+                account_type=account_type,
+                expense_category=expense_category,
+            )
+            messages.success(request, 'تمت إضافة الحساب بنجاح.')
+            return redirect('accounts_list')
+    return render(request, 'accounting/add_account.html', {
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def edit_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
+        if not code or not name or not account_type:
+            messages.error(request, 'يرجى تعبئة جميع الحقول المطلوبة.')
+        else:
+            account.code = code
+            account.name = name
+            account.account_type = account_type
+            account.expense_category = expense_category
+            account.save()
+            messages.success(request, 'تم تحديث بيانات الحساب بنجاح.')
+            return redirect('accounts_list')
+    normalized_type = _normalize_account_type(account.account_type)
+    normalized_category = _normalize_expense_category(
+        getattr(account, 'expense_category', ''),
+        normalized_type,
+        account.code,
+    )
+    return render(request, 'accounting/edit_account.html', {
+        'account': account,
+        'normalized_type': normalized_type,
+        'normalized_expense_category': normalized_category,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def delete_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        if JournalEntryLine.objects.filter(account=account).exists():
+            messages.error(request, 'لا يمكن حذف حساب مرتبط بقيود يومية.')
+            return redirect('accounts_list')
+        account.delete()
+        messages.success(request, 'تم حذف الحساب بنجاح.')
+        return redirect('accounts_list')
+    return redirect('accounts_list')
+
+
+@login_required
+def general_ledger(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    account_id = request.GET.get('account_id')
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+    selected_account = None
+    lines_data = []
+    total_debit = ZERO
+    total_credit = ZERO
+    final_balance = ZERO
+    balance_side = 'متوازن'
+
+    if account_id:
+        selected_account = get_object_or_404(Account, pk=account_id)
+        norm_type = _normalize_account_type(selected_account.account_type)
+        entries_qs = JournalEntryLine.objects.filter(account=selected_account).select_related('entry')
+        if date_from:
+            entries_qs = entries_qs.filter(entry__date__gte=date_from)
+        if date_to:
+            entries_qs = entries_qs.filter(entry__date__lte=date_to)
+        entries_lines = entries_qs.order_by('entry__date', 'entry__id', 'id')
+        running_balance = ZERO
+        for line in entries_lines:
+            d = _to_decimal(line.debit)
+            c = _to_decimal(line.credit)
+            total_debit += d
+            total_credit += c
+            if norm_type in ('asset', 'expense'):
+                running_balance = (running_balance + d - c).quantize(TWO_PLACES)
+            else:
+                running_balance = (running_balance + c - d).quantize(TWO_PLACES)
+
+            lines_data.append({
+                'date': line.entry.date,
+                'entry_id': line.entry.id,
+                'reference': line.entry.reference or '-',
+                'description': line.entry.description or '-',
+                'debit': d,
+                'credit': c,
+                'balance': running_balance,
+            })
+
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+        final_balance = running_balance.quantize(TWO_PLACES)
+
+        if norm_type in ('asset', 'expense'):
+            balance_side = 'مدين' if final_balance >= ZERO else 'دائن'
+        else:
+            balance_side = 'دائن' if final_balance >= ZERO else 'مدين'
+
+    return render(request, 'accounting/general_ledger.html', {
+        'date_from': date_from,
+        'date_to': date_to,
+        'accounts': accounts,
+        'account': selected_account,
+        'lines': lines_data,
+        'total_debit': total_debit,
+        'total_credit': total_credit,
+        'final_balance': abs(final_balance).quantize(TWO_PLACES),
+        'balance_side': balance_side,
+    })
+
+
+@login_required
+def trial_balance(request):
+    items = _get_accounts_with_totals()
+    rows = []
+    sum_debit = ZERO
+    sum_credit = ZERO
+
+    for item in items:
+        acc = item['account']
+        norm_type = item['account_type']
+        bal = item['balance']
+        debit_col = ZERO
+        credit_col = ZERO
+
+        if norm_type in ('asset', 'expense'):
+            if bal >= ZERO:
+                debit_col = bal
+            else:
+                credit_col = abs(bal).quantize(TWO_PLACES)
+        else:
+            if bal >= ZERO:
+                credit_col = bal
+            else:
+                debit_col = abs(bal).quantize(TWO_PLACES)
+
+        sum_debit += debit_col
+        sum_credit += credit_col
+        rows.append({
+            'code': acc.code,
+            'name': acc.name,
+            'account': acc,
+            'account_type_label': item['account_type_label'],
+            'debit': debit_col,
+            'credit': credit_col,
+            'balance': bal,
+        })
+
+    sum_debit = sum_debit.quantize(TWO_PLACES)
+    sum_credit = sum_credit.quantize(TWO_PLACES)
+
+    return render(request, 'accounting/trial_balance.html', {
+        'rows': rows,
+        'accounts': rows,
+        'total_debit': sum_debit,
+        'total_credit': sum_credit,
+        'is_balanced': sum_debit == sum_credit,
+    })
+
+
+def logout_view(request):
+    logout(request)
+    request.session.flush()
+    response = redirect('/accounting/login/')
+    response.delete_cookie('sessionid')
+    return response
