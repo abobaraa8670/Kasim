@@ -382,4 +382,85 @@ def add_journal_entry(request):
         for idx, acc_id in enumerate(account_ids):
             if not acc_id:
                 continue
+            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
+            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
+            if debit_val == ZERO and credit_val == ZERO:
+                continue
+            acc_obj = get_object_or_404(Account, pk=acc_id)
+            total_debit += debit_val
+            total_credit += credit_val
+            lines_data.append({
+                'account': acc_obj,
+                'debit': debit_val,
+                'credit': credit_val,
+            })
 
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+
+        if len(lines_data) < 2:
+            messages.error(request, 'يجب إدخال سطرين على الأقل في القيد اليومي.')
+        elif total_debit != total_credit or total_debit == ZERO:
+            messages.error(
+                request,
+                f'القيد غير متوازن: إجمالي المدين ({total_debit}) لا يساوي إجمالي الدائن ({total_credit}).'
+            )
+        else:
+            with transaction.atomic():
+                entry = JournalEntry.objects.create(
+                    date=date_str,
+                    reference=reference,
+                    description=description,
+                )
+                for row in lines_data:
+                    JournalEntryLine.objects.create(
+                        entry=entry,
+                        account=row['account'],
+                        debit=row['debit'],
+                        credit=row['credit'],
+                    )
+            messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
+            return redirect('journal_entries_list')
+
+    return render(request, 'accounting/add_journal_entry.html', context)
+
+
+@login_required
+def journal_entries_list(request):
+    q = (request.GET.get('q') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    entries = JournalEntry.objects.prefetch_related('lines__account').order_by('-date', '-id')
+    if q:
+        entries = entries.filter(
+            Q(description__icontains=q)
+            | Q(reference__icontains=q)
+            | Q(lines__account__name__icontains=q)
+            | Q(lines__account__code__icontains=q)
+        ).distinct()
+    if date_from:
+        entries = entries.filter(date__gte=date_from)
+    if date_to:
+        entries = entries.filter(date__lte=date_to)
+
+    return render(request, 'accounting/journal_entries_list.html', {
+        'entries': entries,
+        'q': q,
+        'date_from': date_from,
+        'date_to': date_to,
+    })
+
+
+@login_required
+def edit_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    accounts = Account.objects.all().order_by('code', 'id')
+    existing_lines = list(entry.lines.select_related('account').all())
+
+    form_date = entry.date.isoformat() if hasattr(entry.date, 'isoformat') else str(entry.date)
+    form_reference = entry.reference or ''
+    form_description = entry.description or ''
+    lines_payload = [
+        {
+            'account_id': str(
