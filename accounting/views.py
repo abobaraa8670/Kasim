@@ -380,4 +380,4 @@ def add_journal_entry(request):
         total_credit = ZERO
 
         for idx, acc_id in enumerate(account_ids):
-            if not acc_
+            if not acc_id:
