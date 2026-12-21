@@ -463,4 +463,4 @@ def edit_journal_entry(request, entry_id):
     form_description = entry.description or ''
     lines_payload = [
         {
-            'account_id': str(
+            'account_id': str(line.account_id),
