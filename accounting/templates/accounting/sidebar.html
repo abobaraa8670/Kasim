@@ -35,6 +35,11 @@
                 </a>
             </li>
             <li>
+                <a href="{% url 'fixed_assets_list' %}" class="sidebar-link {% if url_name == 'fixed_assets_list' or url_name == 'add_fixed_asset' or url_name == 'post_depreciation' %}active-link{% endif %}">
+                    الأصول الثابتة
+                </a>
+            </li>
+            <li>
                 <a href="{% url 'general_ledger' %}" class="sidebar-link {% if url_name == 'general_ledger' %}active-link{% endif %}">
                     دفتر الأستاذ العام
                 </a>
