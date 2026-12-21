@@ -580,3 +580,440 @@ def accounts_list(request):
         ]
 
     for acc in accounts:
+        norm = _normalize_account_type(acc.account_type)
+        acc.normalized_type = norm
+        acc.display_type = ACCOUNT_TYPE_LABELS.get(norm, acc.account_type)
+        acc.expense_category_norm = _normalize_expense_category(
+            getattr(acc, 'expense_category', ''),
+            norm,
+            acc.code,
+        )
+        acc.expense_category_label = EXPENSE_CATEGORY_LABELS.get(
+            acc.expense_category_norm,
+            acc.expense_category_norm,
+        )
+
+    if expense_category in ('operating', 'cogs'):
+        accounts = [acc for acc in accounts if acc.expense_category_norm == expense_category]
+
+    return render(request, 'accounting/accounts_list.html', {
+        'accounts': accounts,
+        'q': q,
+        'account_type': account_type,
+        'expense_category': expense_category,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def add_account(request):
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
+        if not code or not name or not account_type:
+            messages.error(request, 'يرجى تعبئة رمز الحساب واسمه ونوعه.')
+        elif Account.objects.filter(code=code).exists():
+            messages.error(request, 'كود الحساب موجود مسبقاً.')
+        else:
+            Account.objects.create(
+                code=code,
+                name=name,
+                account_type=account_type,
+                expense_category=expense_category,
+            )
+            messages.success(request, 'تمت إضافة الحساب بنجاح.')
+            return redirect('accounts_list')
+    return render(request, 'accounting/add_account.html', {
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def edit_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        account_type = _normalize_account_type(request.POST.get('account_type') or '')
+        expense_category = _normalize_expense_category(
+            request.POST.get('expense_category'),
+            account_type,
+            code,
+        )
+        if not code or not name or not account_type:
+            messages.error(request, 'يرجى تعبئة جميع الحقول المطلوبة.')
+        else:
+            account.code = code
+            account.name = name
+            account.account_type = account_type
+            account.expense_category = expense_category
+            account.save()
+            messages.success(request, 'تم تحديث بيانات الحساب بنجاح.')
+            return redirect('accounts_list')
+    normalized_type = _normalize_account_type(account.account_type)
+    normalized_category = _normalize_expense_category(
+        getattr(account, 'expense_category', ''),
+        normalized_type,
+        account.code,
+    )
+    return render(request, 'accounting/edit_account.html', {
+        'account': account,
+        'normalized_type': normalized_type,
+        'normalized_expense_category': normalized_category,
+        'account_type_choices': ACCOUNT_TYPE_LABELS,
+        'expense_category_choices': EXPENSE_CATEGORY_LABELS,
+    })
+
+
+@login_required
+def delete_account(request, account_id):
+    account = get_object_or_404(Account, pk=account_id)
+    if request.method == 'POST':
+        if JournalEntryLine.objects.filter(account=account).exists():
+            messages.error(request, 'لا يمكن حذف حساب مرتبط بقيود يومية.')
+            return redirect('accounts_list')
+        account.delete()
+        messages.success(request, 'تم حذف الحساب بنجاح.')
+        return redirect('accounts_list')
+    return redirect('accounts_list')
+
+
+@login_required
+def general_ledger(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    account_id = (request.GET.get('account_id') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    selected_account = None
+    lines_data = []
+    total_debit = ZERO
+    total_credit = ZERO
+    final_balance = ZERO
+    balance_side = 'متوازن'
+
+    if account_id:
+        selected_account = get_object_or_404(Account, pk=account_id)
+        norm_type = _normalize_account_type(selected_account.account_type)
+
+        target_accounts = [selected_account]
+        base_code = (selected_account.code or '').strip()
+        if base_code.endswith('00'):
+            prefix = base_code[:-2]
+            for acc in accounts:
+                if (
+                    acc.pk != selected_account.pk
+                    and acc.code.startswith(prefix)
+                    and len(acc.code) > len(base_code)
+                    and acc.code[len(base_code):len(base_code) + 1] in ('-', '_')
+                ):
+                    target_accounts.append(acc)
+
+        entries_qs = JournalEntryLine.objects.filter(
+            account__in=target_accounts
+        ).select_related('entry', 'account')
+        if date_from:
+            entries_qs = entries_qs.filter(entry__date__gte=date_from)
+        if date_to:
+            entries_qs = entries_qs.filter(entry__date__lte=date_to)
+
+        entries_lines = entries_qs.order_by('entry__date', 'entry__id', 'id')
+        running_balance = ZERO
+        for line in entries_lines:
+            d = _to_decimal(line.debit)
+            c = _to_decimal(line.credit)
+            total_debit += d
+            total_credit += c
+            line_type = _normalize_account_type(line.account.account_type)
+            if line_type in ('asset', 'expense'):
+                running_balance = (running_balance + d - c).quantize(TWO_PLACES)
+            else:
+                running_balance = (running_balance + c - d).quantize(TWO_PLACES)
+
+            lines_data.append({
+                'date': line.entry.date,
+                'entry_id': line.entry.id,
+                'reference': line.entry.reference or '-',
+                'description': (
+                    f"{line.account.code} - {line.entry.description}"
+                    if len(target_accounts) > 1
+                    else (line.entry.description or '-')
+                ),
+                'debit': d,
+                'credit': c,
+                'balance': running_balance,
+            })
+
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+        final_balance = running_balance.quantize(TWO_PLACES)
+
+        if norm_type in ('asset', 'expense'):
+            balance_side = 'مدين' if final_balance >= ZERO else 'دائن'
+        else:
+            balance_side = 'دائن' if final_balance >= ZERO else 'مدين'
+
+    return render(request, 'accounting/general_ledger.html', {
+        'date_from': date_from,
+        'date_to': date_to,
+        'accounts': accounts,
+        'account': selected_account,
+        'lines': lines_data,
+        'total_debit': total_debit,
+        'total_credit': total_credit,
+        'final_balance': abs(final_balance).quantize(TWO_PLACES),
+        'balance_side': balance_side,
+    })
+
+
+@login_required
+def trial_balance(request):
+    items = _get_accounts_with_totals()
+    rows = []
+    sum_debit = ZERO
+    sum_credit = ZERO
+
+    for item in items:
+        acc = item['account']
+        norm_type = item['account_type']
+        bal = item['balance']
+        debit_col = ZERO
+        credit_col = ZERO
+
+        if norm_type in ('asset', 'expense'):
+            if bal >= ZERO:
+                debit_col = bal
+            else:
+                credit_col = abs(bal).quantize(TWO_PLACES)
+        else:
+            if bal >= ZERO:
+                credit_col = bal
+            else:
+                debit_col = abs(bal).quantize(TWO_PLACES)
+
+        sum_debit += debit_col
+        sum_credit += credit_col
+        rows.append({
+            'code': acc.code,
+            'name': acc.name,
+            'account': acc,
+            'account_type_label': item['account_type_label'],
+            'debit': debit_col,
+            'credit': credit_col,
+            'balance': bal,
+        })
+
+    sum_debit = sum_debit.quantize(TWO_PLACES)
+    sum_credit = sum_credit.quantize(TWO_PLACES)
+
+    return render(request, 'accounting/trial_balance.html', {
+        'rows': rows,
+        'accounts': rows,
+        'total_debit': sum_debit,
+        'total_credit': sum_credit,
+        'is_balanced': sum_debit == sum_credit,
+    })
+
+
+@login_required
+def fixed_assets_list(request):
+    assets = list(
+        FixedAsset.objects.select_related(
+            'asset_account',
+            'accumulated_depreciation_account',
+            'expense_account',
+        ).prefetch_related('schedules__journal_entry').order_by('code', 'id')
+    )
+
+    rows = []
+    total_cost = ZERO
+    total_accumulated = ZERO
+    total_book_value = ZERO
+
+    for asset in assets:
+        schedules = list(asset.schedules.all())
+        accumulated = sum((_to_decimal(s.amount) for s in schedules), ZERO).quantize(TWO_PLACES)
+        book_value = (asset.cost - accumulated).quantize(TWO_PLACES)
+        remaining_depreciable = (asset.depreciable_amount - accumulated).quantize(TWO_PLACES)
+        if remaining_depreciable < ZERO:
+            remaining_depreciable = ZERO
+
+        total_cost += asset.cost
+        total_accumulated += accumulated
+        total_book_value += book_value
+
+        rows.append({
+            'asset': asset,
+            'accumulated': accumulated,
+            'book_value': book_value,
+            'remaining_depreciable': remaining_depreciable,
+            'schedules': schedules,
+        })
+
+    default_period = timezone.now().date().replace(day=1).isoformat()
+
+    return render(request, 'accounting/fixed_assets_list.html', {
+        'rows': rows,
+        'total_cost': total_cost.quantize(TWO_PLACES),
+        'total_accumulated': total_accumulated.quantize(TWO_PLACES),
+        'total_book_value': total_book_value.quantize(TWO_PLACES),
+        'default_period': default_period,
+    })
+
+
+@login_required
+def add_fixed_asset(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    context = {
+        'accounts': accounts,
+        'form_code': '',
+        'form_name': '',
+        'form_purchase_date': timezone.now().date().isoformat(),
+        'form_cost': '',
+        'form_salvage_value': '0.00',
+        'form_useful_life_years': '5',
+        'asset_account_id': '',
+        'accum_account_id': '',
+        'expense_account_id': '',
+    }
+
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        purchase_date = (request.POST.get('purchase_date') or timezone.now().date().isoformat()).strip()
+        cost = _to_decimal(request.POST.get('cost'), default=None)
+        salvage_value = _to_decimal(request.POST.get('salvage_value'), default=ZERO)
+        useful_life_raw = (request.POST.get('useful_life_years') or '').strip()
+        asset_account_id = request.POST.get('asset_account') or ''
+        accum_account_id = request.POST.get('accum_depreciation_account') or ''
+        expense_account_id = request.POST.get('expense_account') or ''
+
+        context.update({
+            'form_code': code,
+            'form_name': name,
+            'form_purchase_date': purchase_date,
+            'form_cost': request.POST.get('cost') or '',
+            'form_salvage_value': request.POST.get('salvage_value') or '0.00',
+            'form_useful_life_years': useful_life_raw,
+            'asset_account_id': asset_account_id,
+            'accum_account_id': accum_account_id,
+            'expense_account_id': expense_account_id,
+        })
+
+        try:
+            useful_life_years = int(useful_life_raw)
+        except (TypeError, ValueError):
+            useful_life_years = 0
+
+        if not code or not name or cost is None or cost <= ZERO or useful_life_years <= 0:
+            messages.error(request, 'يرجى إدخال رمز واسم الأصل وتكلفة موجبة وعمر إنتاجي صحيح.')
+        elif FixedAsset.objects.filter(code=code).exists():
+            messages.error(request, 'رمز الأصل موجود مسبقاً.')
+        elif not (asset_account_id and accum_account_id and expense_account_id):
+            messages.error(request, 'يرجى اختيار حسابات الأصل ومجمع الإهلاك ومصروف الإهلاك.')
+        else:
+            asset_acc = get_object_or_404(Account, pk=asset_account_id)
+            accum_acc = get_object_or_404(Account, pk=accum_account_id)
+            exp_acc = get_object_or_404(Account, pk=expense_account_id)
+            FixedAsset.objects.create(
+                code=code,
+                name=name,
+                purchase_date=purchase_date,
+                cost=cost,
+                salvage_value=salvage_value,
+                useful_life_years=useful_life_years,
+                asset_account=asset_acc,
+                accumulated_depreciation_account=accum_acc,
+                expense_account=exp_acc,
+            )
+            messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+            return redirect('fixed_assets_list')
+
+    return render(request, 'accounting/add_fixed_asset.html', context)
+
+
+@login_required
+def run_depreciation(request):
+    if request.method == 'POST':
+        period_str = (request.POST.get('period_date') or '').strip()
+        if not period_str:
+            period_str = timezone.now().date().replace(day=1).isoformat()
+
+        assets = list(
+            FixedAsset.objects.filter(is_active=True).select_related(
+                'asset_account',
+                'accumulated_depreciation_account',
+                'expense_account',
+            )
+        )
+
+        posted_count = 0
+        skipped_count = 0
+
+        for asset in assets:
+            if DepreciationSchedule.objects.filter(asset=asset, period_date=period_str).exists():
+                skipped_count += 1
+                continue
+
+            existing_total = sum(
+                (_to_decimal(s.amount) for s in asset.schedules.all()),
+                ZERO,
+            ).quantize(TWO_PLACES)
+            remaining = (asset.depreciable_amount - existing_total).quantize(TWO_PLACES)
+            if remaining <= ZERO:
+                skipped_count += 1
+                continue
+
+            amount = asset.monthly_depreciation
+            if amount > remaining:
+                amount = remaining
+            if amount <= ZERO:
+                skipped_count += 1
+                continue
+
+            with transaction.atomic():
+                entry = JournalEntry.objects.create(
+                    date=period_str,
+                    reference=f"DEP-{asset.code}-{period_str.replace('-', '')[:6]}",
+                    description=f"إهلاك قسط ثابت - {asset.code} ({asset.name})",
+                )
+                JournalEntryLine.objects.create(
+                    entry=entry,
+                    account=asset.expense_account,
+                    debit=amount,
+                    credit=ZERO,
+                )
+                JournalEntryLine.objects.create(
+                    entry=entry,
+                    account=asset.accumulated_depreciation_account,
+                    debit=ZERO,
+                    credit=amount,
+                )
+                DepreciationSchedule.objects.create(
+                    asset=asset,
+                    period_date=period_str,
+                    amount=amount,
+                    journal_entry=entry,
+                )
+                posted_count += 1
+
+        if posted_count:
+            messages.success(request, f'تم ترحيل إهلاك {posted_count} أصل بنجاح.')
+        if skipped_count:
+            messages.info(request, f'تم تجاوز {skipped_count} أصل (مرحّل مسبقاً أو مكتمل الإهلاك).')
+
+    return redirect('fixed_assets_list')
+
+
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('login')
