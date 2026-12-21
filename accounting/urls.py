@@ -21,4 +21,5 @@ urlpatterns = [
     path('users/add/', views.add_user, name='add_user'),
     path('users/<int:user_id>/delete/', views.delete_user, name='delete_user'),
     path('logout/', LogoutView.as_view(next_page='/accounting/login/'), name='logout'),
+    path('edit-account/<int:account_id>/', views.edit_account),
 ]

@@ -4,380 +4,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>شجرة الحسابات - Kasim</title>
+    <title>شجرة الحسابات - KASIM</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
         body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f6f9;
             margin: 0;
-            background: #eef2f6;
-            color: #0f172a;
         }
         .main-content {
-            flex: 1;
-            min-width: 0;
             padding: 24px;
         }
         .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 22px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
         }
-        .top {
+        .header-bar {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-        }
-        .btn-add {
-            background: #059669;
-            color: #fff;
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: 700;
+            margin-bottom: 18px;
         }
         .filters {
-            display: grid;
-            grid-template-columns: 2fr 1fr auto auto;
+            display: flex;
+            flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 16px;
-            align-items: end;
+            align-items: center;
         }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-        input, select {
-            width: 100%;
-            padding: 9px 12px;
+        .filters input,
+        .filters select {
+            padding: 8px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 14px;
-            background: #fff;
+            font-family: inherit;
+        }
+        .btn-add {
+            background: #16a34a;
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
         }
         .btn-filter {
-            background: #0284c7;
+            background: #2563eb;
             color: #fff;
-            border: 0;
-            padding: 10px 16px;
+            border: none;
+            padding: 9px 16px;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: 700;
+            font-family: inherit;
+            font-weight: 600;
         }
         .btn-reset {
             background: #e2e8f0;
-            color: #0f172a;
-            text-decoration: none;
-            padding: 10px 14px;
+            color: #1e293b;
+            padding: 9px 14px;
             border-radius: 8px;
+            text-decoration: none;
             font-weight: 600;
-        }
-        .table-wrap {
-            overflow-x: auto;
-            width: 100%;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
+        }
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: right;
         }
         th {
-            background: #0f172a;
-            color: #fff;
-            padding: 11px 12px;
-            text-align: right;
-            border: 1px solid #1e293b;
-        }
-        td {
-            padding: 10px 12px;
-            border: 1px solid #e2e8f0;
-            vertical-align: middle;
-        }
-        tr:nth-child(even) {
             background: #f8fafc;
-        }
-        .code {
-            direction: ltr;
-            unicode-bidi: isolate;
-            text-align: left;
             font-weight: 700;
-            white-space: nowrap;
-        }
-        .bidi {
-            unicode-bidi: isolate;
-        }
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #e0f2fe;
-            color: #0369a1;
         }
         .actions {
             display: flex;
-            gap: 6px;
+            gap: 8px;
+            align-items: center;
         }
         .btn-edit {
-            background: #d97706;
-            color: #fff;
-            text-decoration: none;
-            padding: 5px 10px;
+            background: #f59e0b;
+            color: #111827;
+            padding: 6px 12px;
             border-radius: 6px;
-            font-size: 13px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
         }
         .btn-del {
             background: #dc2626;
             color: #fff;
-            border: 0;
-            padding: 5px 10px;
+            border: none;
+            padding: 6px 12px;
             border-radius: 6px;
-            font-size: 13px;
             cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
         }
-        .coa-th, .coa-td {
-            white-space: nowrap !important;
-            text-align: center !important;
-            min-width: 105px !important;
-            font-weight: 700 !important;
-        }
-        .coa-chip-mother {
-            background: #0f172a;
-            color: #38bdf8;
-            padding: 3px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        .coa-chip-main {
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 3px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        .coa-chip-sub {
-            background: #f1f5f9;
-            color: #334155;
-            padding: 3px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        tr.coa-row-mother td {
-            background: #f8fafc !important;
-            border-top: 2px solid #0f172a;
-            font-weight: 800;
-        }
-        @media (max-width: 820px) {
-            .filters {
-                grid-template-columns: 1fr;
-            }
+        .msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            margin-bottom: 14px;
         }
     </style>
 </head>
 <body>
-<div class="layout-wrapper">
     {% include 'accounting/sidebar.html' %}
 
-    <main class="main-content">
-        <div class="card">
-            <div class="top">
-                <h1>شجرة الحسابات</h1>
-                <a class="btn-add" href="{% url 'add_account' %}">+ إضافة حساب جديد</a>
+    <div class="main-content">
+        <div class="header-bar">
+            <div>
+                <h2 style="margin: 0 0 4px;">شجرة الحسابات</h2>
+                <div style="color: #64748b;">إدارة الحسابات المحاسبية وتعديلها أو حذفها</div>
             </div>
+            <a class="btn-add" href="{% url 'add_account' %}">+ إضافة حساب جديد</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
             <form method="get" class="filters">
-                <div>
-                    <label for="q">بحث بالكود أو اسم الحساب</label>
-                    <input id="q" name="q" type="text" value="{{ q }}" placeholder="مثال: 101 أو الصندوق...">
-                </div>
-                <div>
-                    <label for="account_type">نوع الحساب</label>
-                    <select id="account_type" name="account_type">
-                        <option value="">الكل</option>
-                        <option value="asset" {% if account_type == 'asset' %}selected{% endif %}>أصول (Asset)</option>
-                        <option value="liability" {% if account_type == 'liability' %}selected{% endif %}>خصوم (Liability)</option>
-                        <option value="equity" {% if account_type == 'equity' %}selected{% endif %}>حقوق ملكية (Equity)</option>
-                        <option value="revenue" {% if account_type == 'revenue' %}selected{% endif %}>إيرادات (Revenue)</option>
-                        <option value="expense" {% if account_type == 'expense' %}selected{% endif %}>مصروفات (Expense)</option>
-                    </select>
-                </div>
+                <input type="text" name="q" placeholder="بحث بالرمز أو الاسم..." value="{{ q }}">
+                <select name="account_type">
+                    <option value="">كل الأنواع</option>
+                    <option value="asset" {% if account_type == 'asset' %}selected{% endif %}>أصول</option>
+                    <option value="liability" {% if account_type == 'liability' %}selected{% endif %}>خصوم</option>
+                    <option value="equity" {% if account_type == 'equity' %}selected{% endif %}>حقوق ملكية</option>
+                    <option value="revenue" {% if account_type == 'revenue' %}selected{% endif %}>إيرادات</option>
+                    <option value="expense" {% if account_type == 'expense' %}selected{% endif %}>مصروفات</option>
+                </select>
                 <button type="submit" class="btn-filter">تصفية</button>
-                <a href="/accounting/accounts/" class="btn-reset">إعادة</a>
+                <a href="{% url 'accounts_list' %}" class="btn-reset">إعادة</a>
             </form>
-            <div class="table-wrap">
-                <table>
-                    <thead>
+        </div>
+
+        <div class="card" style="padding: 0; overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الرمز</th>
+                        <th>اسم الحساب</th>
+                        <th>النوع</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acc in accounts %}
                         <tr>
-                            <th>الكود</th>
-                            <th>اسم الحساب</th>
-                            <th>النوع</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for acc in accounts %}
-                        <tr>
-                            <td class="code">{{ acc.code }}</td>
-                            <td class="bidi">{{ acc.name }}</td>
-                            <td>
-                                <span class="badge bidi">
-                                    {% if acc.normalized_type == 'asset' %}أصول (Asset)
-                                    {% elif acc.normalized_type == 'liability' %}خصوم (Liability)
-                                    {% elif acc.normalized_type == 'equity' %}حقوق ملكية (Equity)
-                                    {% elif acc.normalized_type == 'revenue' %}إيرادات (Revenue)
-                                    {% elif acc.normalized_type == 'expense' %}مصروفات (Expense)
-                                    {% else %}{{ acc.display_type|default:acc.account_type }}{% endif %}
-                                </span>
-                            </td>
+                            <td>{{ acc.code }}</td>
+                            <td>{{ acc.name }}</td>
+                            <td>{{ acc.get_account_type_display|default:acc.account_type }}</td>
                             <td>
                                 <div class="actions">
-                                    <a class="btn-edit" href="/accounting/edit-account/{{ acc.id }}/">تعديل</a>
-                                    <form method="post" action="/accounting/delete-account/{{ acc.id }}/" style="display:inline;">
+                                    <a class="btn-edit" href="{% url 'edit_account' acc.id %}">تعديل</a>
+                                    <form method="post" action="{% url 'delete_account' acc.id %}" style="display:inline;">
                                         {% csrf_token %}
                                         <button type="submit" class="btn-del" onclick="return confirm('حذف هذا الحساب؟');">حذف</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
-                        {% empty %}
-                        <tr><td colspan="4" style="text-align:center;color:#64748b;padding:18px;">لا توجد حسابات مطابقة.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">لا توجد حسابات مطابقة.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </main>
-</div>
-
-<script id="kasim-coa-single-col-js">
-(function () {
-    const table = document.querySelector('table');
-    if (!table) return;
-
-    const theadRow = table.querySelector('thead tr');
-    const tbodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    if (!theadRow || !tbodyRows.length) return;
-
-    const oldAddedHeaders = Array.from(theadRow.querySelectorAll('[data-kasim-coa-th="1"]'));
-    oldAddedHeaders.forEach(el => el.remove());
-
-    const headers = Array.from(theadRow.children);
-    const nameHeader = headers.find(th => (th.textContent || '').includes('اسم الحساب')) || headers[1];
-    const otherHeaders = headers.filter(th => th !== nameHeader);
-
-    const thMother = document.createElement('th');
-    thMother.className = 'coa-th';
-    thMother.dataset.kasimCoaTh = '1';
-    thMother.textContent = 'الكود الأم';
-
-    const thMain = document.createElement('th');
-    thMain.className = 'coa-th';
-    thMain.dataset.kasimCoaTh = '1';
-    thMain.textContent = 'الكود الرئيسي';
-
-    const thSub = document.createElement('th');
-    thSub.className = 'coa-th';
-    thSub.dataset.kasimCoaTh = '1';
-    thSub.textContent = 'الكود الفرعي';
-
-    theadRow.innerHTML = '';
-    theadRow.appendChild(thMother);
-    theadRow.appendChild(thMain);
-    theadRow.appendChild(thSub);
-    if (nameHeader) theadRow.appendChild(nameHeader);
-    otherHeaders.forEach(th => {
-        const txt = (th.textContent || '').trim();
-        if (txt === 'الكود الأم' || txt === 'الكود الرئيسي' || txt === 'الكود الفرعي' || txt === 'الكود') return;
-        theadRow.appendChild(th);
-    });
-
-    tbodyRows.forEach((tr) => {
-        const cells = Array.from(tr.children);
-        if (!cells.length) return;
-
-        let rawCode = tr.dataset.rawCode;
-        if (!rawCode) {
-            const chip = tr.querySelector('.coa-chip-mother, .coa-chip-main, .coa-chip-sub, .coa-parent-badge, .coa-main-badge, .coa-sub-badge, .coa-b-mother, .coa-b-main, .coa-b-sub');
-            if (chip) {
-                rawCode = (chip.textContent || '').trim();
-            } else {
-                const candidate = cells.find(td => /^[1-6]\d{2,3}(-\d+)?$/.test((td.textContent || '').trim().replace(/\s+/g, '')));
-                rawCode = candidate ? (candidate.textContent || '').trim() : (cells[0].textContent || '').trim();
-            }
-            tr.dataset.rawCode = rawCode;
-        }
-
-        let nameCell = tr.querySelector('[data-kasim-name-td="1"]');
-        let tailCells = Array.from(tr.querySelectorAll('[data-kasim-tail-td="1"]'));
-
-        if (!nameCell) {
-            const codeIdx = cells.findIndex(td => (td.textContent || '').replace(/\s+/g, '') === rawCode.replace(/\s+/g, ''));
-            if (codeIdx !== -1 && cells[codeIdx + 1]) {
-                nameCell = cells[codeIdx + 1];
-                tailCells = cells.slice(codeIdx + 2).filter(td => {
-                    const t = (td.textContent || '').trim();
-                    return t !== '—' && t !== '-' && !/^[1-6]\d{2,3}(-\d+)?$/.test(t.replace(/\s+/g, ''));
-                });
-            } else {
-                nameCell = cells[cells.length - 2] || cells[0];
-                tailCells = cells.slice(-1);
-            }
-            nameCell.dataset.kasimNameTd = '1';
-            tailCells.forEach(td => td.dataset.kasimTailTd = '1');
-        }
-
-        const clean = rawCode.replace(/\s+/g, '');
-        const hasDash = clean.includes('-');
-        const headDigits = clean.split('-')[0].replace(/[^\d]/g, '');
-
-        let motherHtml = '';
-        let mainHtml = '';
-        let subHtml = '';
-
-        if (/^[1-6]000$/.test(clean) && !hasDash) {
-            motherHtml = '<span class="coa-chip-mother">' + clean + '</span>';
-            tr.classList.add('coa-row-mother');
-        } else if (/^\d{4}$/.test(headDigits) && headDigits.endsWith('00') && !hasDash) {
-            mainHtml = '<span class="coa-chip-main">' + headDigits + '</span>';
-        } else {
-            subHtml = '<span class="coa-chip-sub">' + rawCode + '</span>';
-        }
-
-        const tdMother = document.createElement('td');
-        tdMother.className = 'coa-td';
-        tdMother.innerHTML = motherHtml;
-
-        const tdMain = document.createElement('td');
-        tdMain.className = 'coa-td';
-        tdMain.innerHTML = mainHtml;
-
-        const tdSub = document.createElement('td');
-        tdSub.className = 'coa-td';
-        tdSub.innerHTML = subHtml;
-
-        tr.innerHTML = '';
-        tr.appendChild(tdMother);
-        tr.appendChild(tdMain);
-        tr.appendChild(tdSub);
-        tr.appendChild(nameCell);
-        tailCells.forEach(td => tr.appendChild(td));
-    });
-})();
-</script>
+    </div>
 </body>
 </html>
