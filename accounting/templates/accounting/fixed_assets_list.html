@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأصول الثابتة والإهلاك - KASIM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+        .page-card {
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+        }
+        .kpi-card {
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+            padding: 16px 20px;
+        }
+        .schedule-badge {
+            display: inline-block;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 3px 9px;
+            margin: 2px 0;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/sidebar.html' %}
+
+        <div class="main-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h3 class="fw-bold mb-1">الأصول الثابتة والإهلاك</h3>
+                    <p class="text-muted mb-0">إدارة الأصول الثابتة وترحيل أقساط الإهلاك الشهري (القسط الثابت)</p>
+                </div>
+                <a href="{% url 'add_fixed_asset' %}" class="btn btn-success">+ إضافة أصل ثابت</a>
+            </div>
+
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div class="text-muted small">إجمالي التكلفة التاريخية</div>
+                        <div class="fs-5 fw-bold mt-1">{{ total_cost }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div class="text-muted small">إجمالي مجمع الإهلاك المرحّل</div>
+                        <div class="fs-5 fw-bold text-warning mt-1">{{ total_accumulated }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div class="text-muted small">صافي القيمة الدفترية</div>
+                        <div class="fs-5 fw-bold text-primary mt-1">{{ total_book_value }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card page-card border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>الرمز</th>
+                                    <th>الأصل والحسابات</th>
+                                    <th>التكلفة / التخريد</th>
+                                    <th>العمر / القسط الشهري</th>
+                                    <th>المجمع / القيمة الدفترية</th>
+                                    <th>سجل القيود</th>
+                                    <th class="text-center">ترحيل إهلاك</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in rows %}
+                                    <tr>
+                                        <td class="fw-bold">{{ row.asset.code }}</td>
+                                        <td>
+                                            <div class="fw-bold">{{ row.asset.name }}</div>
+                                            <div class="text-muted small">أصل: {{ row.asset.asset_account.code }} - {{ row.asset.asset_account.name }}</div>
+                                            <div class="text-muted small">مجمع: {{ row.asset.accumulated_depreciation_account.code }} - {{ row.asset.accumulated_depreciation_account.name }}</div>
+                                            <div class="text-muted small">مصروف: {{ row.asset.expense_account.code }} - {{ row.asset.expense_account.name }}</div>
+                                        </td>
+                                        <td>
+                                            <div>تكلفة: <strong>{{ row.asset.cost }}</strong></div>
+                                            <div class="text-muted small">تخريد: {{ row.asset.salvage_value }}</div>
+                                            <div class="text-muted small">شراء: {{ row.asset.purchase_date }}</div>
+                                        </td>
+                                        <td>
+                                            <div>{{ row.asset.useful_life_years }} سنوات</div>
+                                            <div class="text-muted small">شهري: <strong>{{ row.asset.monthly_depreciation }}</strong></div>
+                                            <div class="text-muted small">سنوي: {{ row.asset.annual_depreciation }}</div>
+                                        </td>
+                                        <td>
+                                            <div>مجمع: <strong class="text-warning">{{ row.accumulated }}</strong></div>
+                                            <div>دفترية: <strong class="text-primary">{{ row.book_value }}</strong></div>
+                                            <div class="text-muted small">متبقي للإهلاك: {{ row.remaining_depreciable }}</div>
+                                        </td>
+                                        <td>
+                                            {% for sch in row.schedules|slice:":4" %}
+                                                <div class="schedule-badge">
+                                                    {{ sch.period_date }} | {{ sch.amount }}
+                                                    {% if sch.journal_entry %}
+                                                        (#{{ sch.journal_entry.id }})
+                                                    {% endif %}
+                                                </div>
+                                            {% empty %}
+                                                <span class="text-muted small">لم يُرحّل بعد</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if row.remaining_depreciable > 0 %}
+                                                <form method="post" action="{% url 'post_depreciation' row.asset.id %}" class="d-flex flex-column gap-1 align-items-center">
+                                                    {% csrf_token %}
+                                                    <input type="date" name="period_date" class="form-control form-control-sm" value="{{ default_period }}" required>
+                                                    <button type="submit" class="btn btn-sm btn-primary w-100">ترحيل قسط</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="badge bg-secondary">مهلك بالكامل</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">لا توجد أصول ثابتة مسجلة بعد.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

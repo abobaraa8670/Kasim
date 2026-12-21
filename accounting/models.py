@@ -1,4 +1,6 @@
+from decimal import Decimal
 from django.db import models
+from django.utils import timezone
 
 
 class Account(models.Model):
@@ -58,3 +60,103 @@ class JournalEntryLine(models.Model):
     class Meta:
         verbose_name = "تفصيل قيد"
         verbose_name_plural = "تفاصيل القيود"
+
+
+class FixedAsset(models.Model):
+    METHOD_CHOICES = (
+        ('straight_line', 'القسط الثابت'),
+    )
+
+    name = models.CharField(max_length=255, verbose_name="اسم الأصل")
+    code = models.CharField(max_length=50, unique=True, verbose_name="رمز الأصل")
+    asset_account = models.ForeignKey(
+        Account,
+        on_delete=models.PROTECT,
+        related_name='fixed_assets',
+        verbose_name="حساب الأصل",
+    )
+    accumulated_depreciation_account = models.ForeignKey(
+        Account,
+        on_delete=models.PROTECT,
+        related_name='accumulated_depreciation_assets',
+        verbose_name="حساب مجمع الإهلاك",
+    )
+    expense_account = models.ForeignKey(
+        Account,
+        on_delete=models.PROTECT,
+        related_name='depreciation_expense_assets',
+        verbose_name="حساب مصروف الإهلاك",
+    )
+    purchase_date = models.DateField(default=timezone.now, verbose_name="تاريخ الشراء")
+    cost = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="التكلفة التاريخية")
+    salvage_value = models.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name="القيمة التخريدية",
+    )
+    useful_life_years = models.PositiveIntegerField(verbose_name="العمر الإنتاجي (بالسنوات)")
+    method = models.CharField(
+        max_length=30,
+        choices=METHOD_CHOICES,
+        default='straight_line',
+        verbose_name="طريقة الإهلاك",
+    )
+    is_active = models.BooleanField(default=True, verbose_name="نشط")
+
+    class Meta:
+        ordering = ['code', 'id']
+        verbose_name = "أصل ثابت"
+        verbose_name_plural = "الأصول الثابتة"
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+    @property
+    def depreciable_amount(self):
+        amount = (self.cost - self.salvage_value).quantize(Decimal('0.01'))
+        return amount if amount > Decimal('0.00') else Decimal('0.00')
+
+    @property
+    def annual_depreciation(self):
+        if not self.useful_life_years:
+            return Decimal('0.00')
+        return (self.depreciable_amount / Decimal(self.useful_life_years)).quantize(Decimal('0.01'))
+
+    @property
+    def monthly_depreciation(self):
+        return (self.annual_depreciation / Decimal('12')).quantize(Decimal('0.01'))
+
+
+class DepreciationSchedule(models.Model):
+    asset = models.ForeignKey(
+        FixedAsset,
+        on_delete=models.CASCADE,
+        related_name='schedules',
+        verbose_name="الأصل الثابت",
+    )
+    period_date = models.DateField(verbose_name="تاريخ الفترة")
+    amount = models.DecimalField(max_digits=14, decimal_places=2, verbose_name="قيمة القسط")
+    journal_entry = models.OneToOneField(
+        JournalEntry,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='depreciation_schedule',
+        verbose_name="قيد اليومية",
+    )
+    posted_at = models.DateTimeField(auto_now_add=True, verbose_name="تاريخ الترحيل")
+
+    class Meta:
+        ordering = ['-period_date', '-id']
+        verbose_name = "سجل إهلاك"
+        verbose_name_plural = "سجلات الإهلاك"
+        constraints = [
+            models.UniqueConstraint(
+                fields=['asset', 'period_date'],
+                name='unique_asset_depreciation_period',
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.asset.code} - {self.period_date} ({self.amount})"

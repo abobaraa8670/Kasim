@@ -1,0 +1,128 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة أصل ثابت - KASIM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+        .page-card {
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/sidebar.html' %}
+
+        <div class="main-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <h3 class="fw-bold mb-1">إضافة أصل ثابت</h3>
+                    <p class="text-muted mb-0">تسجيل الأصل وربطه بحسابات الأصل ومجمع الإهلاك ومصروف الإهلاك</p>
+                </div>
+                <a href="{% url 'fixed_assets_list' %}" class="btn btn-outline-secondary">العودة للأصول الثابتة</a>
+            </div>
+
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="card page-card border-0">
+                <div class="card-body p-4">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">رمز الأصل</label>
+                            <input type="text" name="code" class="form-control" value="{{ form_code }}" placeholder="مثال: FA-001" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">اسم الأصل</label>
+                            <input type="text" name="name" class="form-control" value="{{ form_name }}" placeholder="مثال: أجهزة حاسوب المكتب" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">تاريخ الشراء</label>
+                            <input type="date" name="purchase_date" class="form-control" value="{{ form_purchase_date }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">التكلفة التاريخية</label>
+                            <input type="number" step="0.01" min="0.01" name="cost" class="form-control" value="{{ form_cost }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">القيمة التخريدية</label>
+                            <input type="number" step="0.01" min="0" name="salvage_value" class="form-control" value="{{ form_salvage_value }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">العمر الإنتاجي (بالسنوات)</label>
+                            <input type="number" min="1" name="useful_life_years" class="form-control" value="{{ form_useful_life_years }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">حساب الأصل الثابت</label>
+                            <select name="asset_account" class="form-select" required>
+                                <option value="">اختر حساب الأصل...</option>
+                                {% for acc in accounts %}
+                                    <option value="{{ acc.id }}" {% if acc.id|stringformat:"s" == asset_account_id %}selected{% endif %}>
+                                        {{ acc.code }} - {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">حساب مجمع الإهلاك</label>
+                            <select name="accumulated_depreciation_account" class="form-select" required>
+                                <option value="">اختر حساب مجمع الإهلاك...</option>
+                                {% for acc in accounts %}
+                                    <option value="{{ acc.id }}" {% if acc.id|stringformat:"s" == accum_account_id %}selected{% endif %}>
+                                        {{ acc.code }} - {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">حساب مصروف الإهلاك</label>
+                            <select name="expense_account" class="form-select" required>
+                                <option value="">اختر حساب مصروف الإهلاك...</option>
+                                {% for acc in accounts %}
+                                    <option value="{{ acc.id }}" {% if acc.id|stringformat:"s" == expense_account_id %}selected{% endif %}>
+                                        {{ acc.code }} - {{ acc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                            <a href="{% url 'fixed_assets_list' %}" class="btn btn-outline-secondary">إلغاء</a>
+                            <button type="submit" class="btn btn-success">حفظ الأصل الثابت</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

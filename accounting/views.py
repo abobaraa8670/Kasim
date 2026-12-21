@@ -7,7 +7,13 @@ from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .models import Account, JournalEntry, JournalEntryLine
+from .models import (
+    Account,
+    DepreciationSchedule,
+    FixedAsset,
+    JournalEntry,
+    JournalEntryLine,
+)
 
 ZERO = Decimal('0.00')
 TWO_PLACES = Decimal('0.01')
@@ -792,6 +798,195 @@ def trial_balance(request):
         'total_credit': sum_credit,
         'is_balanced': sum_debit == sum_credit,
     })
+
+
+@login_required
+def fixed_assets_list(request):
+    assets = list(
+        FixedAsset.objects.select_related(
+            'asset_account',
+            'accumulated_depreciation_account',
+            'expense_account',
+        ).prefetch_related('schedules__journal_entry').order_by('code', 'id')
+    )
+
+    rows = []
+    total_cost = ZERO
+    total_accumulated = ZERO
+    total_book_value = ZERO
+
+    for asset in assets:
+        schedules = list(asset.schedules.all())
+        accumulated = sum((_to_decimal(s.amount) for s in schedules), ZERO).quantize(TWO_PLACES)
+        book_value = (asset.cost - accumulated).quantize(TWO_PLACES)
+        remaining_depreciable = (asset.depreciable_amount - accumulated).quantize(TWO_PLACES)
+        if remaining_depreciable < ZERO:
+            remaining_depreciable = ZERO
+
+        total_cost += asset.cost
+        total_accumulated += accumulated
+        total_book_value += book_value
+
+        rows.append({
+            'asset': asset,
+            'accumulated': accumulated,
+            'book_value': book_value,
+            'remaining_depreciable': remaining_depreciable,
+            'schedules': schedules,
+        })
+
+    default_period = timezone.now().date().replace(day=1).isoformat()
+
+    return render(request, 'accounting/fixed_assets_list.html', {
+        'rows': rows,
+        'total_cost': total_cost.quantize(TWO_PLACES),
+        'total_accumulated': total_accumulated.quantize(TWO_PLACES),
+        'total_book_value': total_book_value.quantize(TWO_PLACES),
+        'default_period': default_period,
+    })
+
+
+@login_required
+def add_fixed_asset(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    context = {
+        'accounts': accounts,
+        'form_code': '',
+        'form_name': '',
+        'form_purchase_date': timezone.now().date().isoformat(),
+        'form_cost': '',
+        'form_salvage_value': '0.00',
+        'form_useful_life_years': '5',
+        'asset_account_id': '',
+        'accum_account_id': '',
+        'expense_account_id': '',
+    }
+
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        purchase_date = (request.POST.get('purchase_date') or timezone.now().date().isoformat()).strip()
+        cost = _to_decimal(request.POST.get('cost'), default=None)
+        salvage_value = _to_decimal(request.POST.get('salvage_value'), default=ZERO)
+        useful_life_raw = (request.POST.get('useful_life_years') or '').strip()
+        asset_account_id = request.POST.get('asset_account') or ''
+        accum_account_id = request.POST.get('accumulated_depreciation_account') or ''
+        expense_account_id = request.POST.get('expense_account') or ''
+
+        context.update({
+            'form_code': code,
+            'form_name': name,
+            'form_purchase_date': purchase_date,
+            'form_cost': '' if cost is None else str(cost),
+            'form_salvage_value': str(salvage_value),
+            'form_useful_life_years': useful_life_raw,
+            'asset_account_id': str(asset_account_id),
+            'accum_account_id': str(accum_account_id),
+            'expense_account_id': str(expense_account_id),
+        })
+
+        try:
+            useful_life_years = int(useful_life_raw)
+        except ValueError:
+            useful_life_years = 0
+
+        if not code or not name or not asset_account_id or not accum_account_id or not expense_account_id:
+            messages.error(request, 'يرجى تعبئة جميع الحقول والحسابات المطلوبة.')
+        elif FixedAsset.objects.filter(code=code).exists():
+            messages.error(request, 'رمز الأصل موجود مسبقاً.')
+        elif cost is None or cost <= ZERO:
+            messages.error(request, 'يجب أن تكون التكلفة التاريخية أكبر من الصفر.')
+        elif salvage_value < ZERO or salvage_value >= cost:
+            messages.error(request, 'القيمة التخريدية يجب أن تكون أقل من التكلفة التاريخية وغير سالبة.')
+        elif useful_life_years <= 0:
+            messages.error(request, 'العمر الإنتاجي يجب أن يكون سنة واحدة على الأقل.')
+        else:
+            asset_acc = get_object_or_404(Account, pk=asset_account_id)
+            accum_acc = get_object_or_404(Account, pk=accum_account_id)
+            expense_acc = get_object_or_404(Account, pk=expense_account_id)
+
+            FixedAsset.objects.create(
+                code=code,
+                name=name,
+                asset_account=asset_acc,
+                accumulated_depreciation_account=accum_acc,
+                expense_account=expense_acc,
+                purchase_date=purchase_date,
+                cost=cost,
+                salvage_value=salvage_value,
+                useful_life_years=useful_life_years,
+                method='straight_line',
+                is_active=True,
+            )
+            messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+            return redirect('fixed_assets_list')
+
+    return render(request, 'accounting/add_fixed_asset.html', context)
+
+
+@login_required
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(FixedAsset, pk=asset_id, is_active=True)
+    if request.method != 'POST':
+        return redirect('fixed_assets_list')
+
+    period_str = (
+        request.POST.get('period_date')
+        or timezone.now().date().replace(day=1).isoformat()
+    ).strip()
+
+    try:
+        period_date = timezone.datetime.fromisoformat(period_str).date()
+    except ValueError:
+        messages.error(request, 'تاريخ الفترة غير صالح.')
+        return redirect('fixed_assets_list')
+
+    if DepreciationSchedule.objects.filter(asset=asset, period_date=period_date).exists():
+        messages.error(request, 'تم ترحيل إهلاك هذا الأصل لهذه الفترة مسبقاً.')
+        return redirect('fixed_assets_list')
+
+    posted_total = sum(
+        (_to_decimal(s.amount) for s in asset.schedules.all()),
+        ZERO,
+    ).quantize(TWO_PLACES)
+    remaining = (asset.depreciable_amount - posted_total).quantize(TWO_PLACES)
+
+    if remaining <= ZERO:
+        messages.error(request, 'تم إهلاك هذا الأصل بالكامل بالفعل.')
+        return redirect('fixed_assets_list')
+
+    amount = min(asset.monthly_depreciation, remaining).quantize(TWO_PLACES)
+    if amount <= ZERO:
+        messages.error(request, 'قيمة القسط غير صالحة للترحيل.')
+        return redirect('fixed_assets_list')
+
+    with transaction.atomic():
+        entry = JournalEntry.objects.create(
+            date=period_date,
+            reference=f'DEP-{asset.code}-{period_date.strftime("%Y%m")}',
+            description=f'قيد إهلاك الأصل الثابت: {asset.code} - {asset.name}',
+        )
+        JournalEntryLine.objects.create(
+            entry=entry,
+            account=asset.expense_account,
+            debit=amount,
+            credit=ZERO,
+        )
+        JournalEntryLine.objects.create(
+            entry=entry,
+            account=asset.accumulated_depreciation_account,
+            debit=ZERO,
+            credit=amount,
+        )
+        DepreciationSchedule.objects.create(
+            asset=asset,
+            period_date=period_date,
+            amount=amount,
+            journal_entry=entry,
+        )
+
+    messages.success(request, f'تم ترحيل قيد الإهلاك ({amount}) بنجاح.')
+    return redirect('fixed_assets_list')
 
 
 def logout_view(request):
