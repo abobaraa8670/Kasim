@@ -1,6 +1,54 @@
 from decimal import Decimal
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+
+class FiscalPeriod(models.Model):
+    name = models.CharField(max_length=100, unique=True, verbose_name="اسم الفترة")
+    start_date = models.DateField(verbose_name="تاريخ البداية")
+    end_date = models.DateField(verbose_name="تاريخ النهاية")
+    is_closed = models.BooleanField(default=False, verbose_name="مقفلة")
+    closed_at = models.DateTimeField(null=True, blank=True, verbose_name="تاريخ الإغلاق")
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='closed_fiscal_periods',
+        verbose_name="أُغلقت بواسطة",
+    )
+    notes = models.CharField(max_length=255, blank=True, default='', verbose_name="ملاحظات")
+
+    class Meta:
+        ordering = ['-start_date', '-id']
+        verbose_name = "فترة محاسبية"
+        verbose_name_plural = "الفترات المحاسبية"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F('start_date')),
+                name='fiscal_period_end_gte_start',
+            ),
+        ]
+
+    def __str__(self):
+        status = 'مقفلة' if self.is_closed else 'مفتوحة'
+        return f"{self.name} ({status})"
+
+    @classmethod
+    def is_date_locked(cls, target_date):
+        if target_date is None:
+            return False
+        if isinstance(target_date, str):
+            try:
+                target_date = timezone.datetime.fromisoformat(target_date).date()
+            except ValueError:
+                return False
+        return cls.objects.filter(
+            is_closed=True,
+            start_date__lte=target_date,
+            end_date__gte=target_date,
+        ).exists()
 
 
 class Account(models.Model):
@@ -160,3 +208,38 @@ class DepreciationSchedule(models.Model):
 
     def __str__(self):
         return f"{self.asset.code} - {self.period_date} ({self.amount})"
+
+
+class AuditLog(models.Model):
+    ACTION_CHOICES = (
+        ('create', 'إنشاء'),
+        ('update', 'تعديل'),
+        ('delete', 'حذف'),
+        ('post', 'ترحيل'),
+        ('lock', 'إغلاق فترة'),
+        ('unlock', 'فتح فترة'),
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='audit_logs',
+        verbose_name="المستخدم",
+    )
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES, verbose_name="الإجراء")
+    model_name = models.CharField(max_length=100, verbose_name="النموذج")
+    object_id = models.CharField(max_length=64, blank=True, default='', verbose_name="معرّف السجل")
+    reference = models.CharField(max_length=120, blank=True, default='', verbose_name="المرجع")
+    summary = models.CharField(max_length=255, verbose_name="ملخص العملية")
+    details = models.TextField(blank=True, default='', verbose_name="التفاصيل")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="وقت التسجيل")
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        verbose_name = "سجل تدقيق"
+        verbose_name_plural = "سجلات التدقيق"
+
+    def __str__(self):
+        return f"{self.get_action_display()} - {self.model_name} ({self.object_id})"
