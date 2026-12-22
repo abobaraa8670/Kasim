@@ -505,6 +505,81 @@ def add_fixed_asset(request):
         salvage_value = _to_decimal(request.POST.get('salvage_value'))
         useful_life_years = int(request.POST.get('useful_life_years') or 0)
 
+
+@login_required
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(FixedAsset, pk=asset_id)
+    if request.method == 'POST':
+        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
+        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('fixed_assets_list')
+
+        amount = asset.monthly_depreciation
+        if amount <= ZERO:
+            messages.error(request, 'قيمة قسط الإهلاك غير صالحة للترحيل.')
+            return redirect('fixed_assets_list')
+
+        if DepreciationSchedule.objects.filter(asset=asset, period_date=period_date).exists():
+            messages.error(request, 'تم ترحيل إهلاك هذا الأصل لهذه الفترة مسبقاً.')
+            return redirect('fixed_assets_list')
+
+        with transaction.atomic():
+            entry = JournalEntry.objects.create(
+                date=period_date,
+                reference=f'DEP-{asset.code}',
+                description=f'إهلاك شهري للأصل {asset.code} - {asset.name}',
+            )
+            JournalEntryLine.objects.create(entry=entry, account=asset.expense_account, debit=amount, credit=ZERO)
+            JournalEntryLine.objects.create(entry=entry, account=asset.accumulated_depreciation_account, debit=ZERO, credit=amount)
+            schedule = DepreciationSchedule.objects.create(asset=asset, period_date=period_date, amount=amount, journal_entry=entry)
+
+        _log_audit(request, 'post', 'DepreciationSchedule', schedule.pk, entry.reference, f'ترحيل إهلاك {asset.code} بتاريخ {period_date}', f'المبلغ: {amount}')
+        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
+    return redirect('fixed_assets_list')
+
+
+@login_required
+@user_passes_test(_is_admin_user)
+def audit_logs_list(request):
+    action = (request.GET.get('action') or '').strip()
+    model_name = (request.GET.get('model_name') or '').strip()
+    q = (request.GET.get('q') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
+    if action:
+        logs = logs.filter(action=action)
+    if model_name:
+        logs = logs.filter(model_name=model_name)
+    if date_from:
+        logs = logs.filter(created_at__date__gte=date_from)
+    if date_to:
+        logs = logs.filter(created_at__date__lte=date_to)
+    if q:
+        logs = logs.filter(
+            Q(reference__icontains=q)
+            | Q(summary__icontains=q)
+            | Q(details__icontains=q)
+            | Q(object_id__icontains=q)
+            | Q(user__username__icontains=q)
+        )
+
+    model_names = AuditLog.objects.values_list('model_name', flat=True).distinct().order_by('model_name')
+
+    return render(request, 'accounting/audit_logs_list.html', {
+        'logs': logs[:300],
+        'action': action,
+        'model_name': model_name,
+        'model_names': model_names,
+        'action_choices': AuditLog.ACTION_CHOICES,
+        'q': q,
+        'date_from': date_from,
+        'date_to': date_to,
+    })
+
 @login_required
 def logout_view(request):
     logout(request)
