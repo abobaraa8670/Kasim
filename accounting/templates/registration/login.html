@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -21,6 +22,15 @@
             padding: 28px;
             border-radius: 10px;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        .brand-logo {
+            display: block;
+            max-width: 150px;
+            max-height: 80px;
+            width: auto;
+            height: auto;
+            margin: 0 auto 14px;
+            object-fit: contain;
         }
         h1 {
             margin: 0 0 20px;
@@ -71,6 +81,12 @@
 </head>
 <body>
     <div class="login-card">
+        <img
+            src="{% static 'accounting/images/kasim_logo.jpg' %}"
+            alt="شعار KASIM"
+            class="brand-logo"
+            onerror="this.style.display='none';"
+        >
         <h1>تسجيل الدخول إلى نظام KASIM</h1>
 
         {% if form.errors %}
