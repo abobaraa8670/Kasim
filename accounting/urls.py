@@ -4,7 +4,11 @@ from . import views
 
 urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('login/', auth_views.LoginView.as_view(template_name='accounting/login.html'), name='login'),
+    path(
+        'login/',
+        auth_views.LoginView.as_view(template_name='registration/login.html'),
+        name='login',
+    ),
     path('logout/', views.logout_view, name='logout'),
     path('journal/add/', views.add_journal_entry, name='add_journal_entry'),
     path('journal/<int:entry_id>/edit/', views.edit_journal_entry, name='edit_journal_entry'),
