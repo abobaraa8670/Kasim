@@ -503,4 +503,4 @@ def add_fixed_asset(request):
         purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
         cost = _to_decimal(request.POST.get('cost'))
         salvage_value = _to_decimal(request.POST.get('salvage_value'))
-        useful_life_years = int(request.POST.get('
+     useful_life_years = int(request.POST.get('useful_life_years') or 0)
