@@ -325,4 +325,182 @@ def add_user(request):
                 last_name=last_name,
                 is_staff=is_staff,
             )
-            _log_audit(request, 'create', 'User',
+            _log_audit(request, 'create', 'User', user.pk, user.username, f'إضافة مستخدم: {user.username}')
+            messages.success(request, 'تمت إضافة المستخدم بنجاح.')
+            return redirect('users_list')
+    return render(request, 'accounting/add_user.html')
+
+
+@login_required
+@user_passes_test(_is_admin_user)
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user.pk == request.user.pk:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول.')
+            return redirect('users_list')
+        if target_user.is_superuser and User.objects.filter(is_superuser=True).count() <= 1:
+            messages.error(request, 'لا يمكن حذف آخر مدير نظام في البرنامج.')
+            return redirect('users_list')
+        _u_id, _u_name = target_user.pk, target_user.username
+        target_user.delete()
+        _log_audit(request, 'delete', 'User', _u_id, _u_name, f'حذف مستخدم: {_u_name}')
+        messages.success(request, 'تم حذف المستخدم بنجاح.')
+    return redirect('users_list')
+
+
+@login_required
+def add_journal_entry(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    context = {
+        'accounts': accounts,
+        'form_date': timezone.now().date().isoformat(),
+        'form_reference': '',
+        'form_description': '',
+        'posted_lines': [],
+    }
+
+    if request.method == 'POST':
+        date_str = request.POST.get('date') or timezone.now().date().isoformat()
+        reference = (request.POST.get('reference') or '').strip()
+        description = (request.POST.get('description') or '').strip()
+        account_ids = request.POST.getlist('account')
+        debits = request.POST.getlist('debit')
+        credits = request.POST.getlist('credit')
+
+        lines_data = []
+        total_debit = ZERO
+        total_credit = ZERO
+        for idx, acc_id in enumerate(account_ids):
+            if not acc_id:
+                continue
+            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
+            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
+            if debit_val == ZERO and credit_val == ZERO:
+                continue
+            acc_obj = get_object_or_404(Account, pk=acc_id)
+            total_debit += debit_val
+            total_credit += credit_val
+            lines_data.append({'account': acc_obj, 'debit': debit_val, 'credit': credit_val})
+
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+        lock_msg = _locked_period_message(date_str, 'حفظ القيد اليومي')
+
+        if lock_msg:
+            messages.error(request, lock_msg)
+        elif len(lines_data) < 2:
+            messages.error(request, 'يجب إدخال سطرين على الأقل في القيد اليومي.')
+        elif total_debit != total_credit or total_debit == ZERO:
+            messages.error(request, f'القيد غير متوازن: المدين ({total_debit}) لا يساوي الدائن ({total_credit}).')
+        else:
+            with transaction.atomic():
+                entry = JournalEntry.objects.create(date=date_str, reference=reference, description=description)
+                for row in lines_data:
+                    JournalEntryLine.objects.create(entry=entry, **row)
+            _log_audit(request, 'create', 'JournalEntry', entry.pk, entry.reference or '', f'إضافة قيد يومي بتاريخ {date_str}', f'البيان: {description} | الإجمالي: {total_debit}')
+            messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
+            return redirect('dashboard')
+
+    return render(request, 'accounting/add_journal_entry.html', context)
+
+
+@login_required
+def edit_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    accounts = Account.objects.all().order_by('code', 'id')
+    existing_lines = list(entry.lines.select_related('account').all())
+    form_date = entry.date.isoformat() if hasattr(entry.date, 'isoformat') else str(entry.date)
+    form_reference = entry.reference or ''
+    form_description = entry.description or ''
+
+    if request.method == 'POST':
+        form_date = request.POST.get('date') or form_date
+        form_reference = (request.POST.get('reference') or '').strip()
+        form_description = (request.POST.get('description') or '').strip()
+        account_ids = request.POST.getlist('account')
+        debits = request.POST.getlist('debit')
+        credits = request.POST.getlist('credit')
+
+        lines_data = []
+        total_debit = ZERO
+        total_credit = ZERO
+        for idx, acc_id in enumerate(account_ids):
+            if not acc_id:
+                continue
+            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
+            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
+            if debit_val == ZERO and credit_val == ZERO:
+                continue
+            acc_obj = get_object_or_404(Account, pk=acc_id)
+            total_debit += debit_val
+            total_credit += credit_val
+            lines_data.append({'account': acc_obj, 'debit': debit_val, 'credit': credit_val})
+
+        total_debit = total_debit.quantize(TWO_PLACES)
+        total_credit = total_credit.quantize(TWO_PLACES)
+        lock_msg = _locked_period_message(entry.date, 'تعديل القيد اليومي') or _locked_period_message(form_date, 'نقل القيد إلى فترة مقفلة')
+
+        if lock_msg:
+            messages.error(request, lock_msg)
+        elif len(lines_data) < 2:
+            messages.error(request, 'يجب أن يحتوي القيد على سطرين على الأقل.')
+        elif total_debit != total_credit or total_debit == ZERO:
+            messages.error(request, 'تعذر الحفظ: القيد غير متوازن.')
+        else:
+            with transaction.atomic():
+                entry.date = form_date
+                entry.reference = form_reference
+                entry.description = form_description
+                entry.save()
+                entry.lines.all().delete()
+                for row in lines_data:
+                    JournalEntryLine.objects.create(entry=entry, **row)
+            _log_audit(request, 'update', 'JournalEntry', entry.pk, entry.reference or '', f'تعديل قيد يومي بتاريخ {form_date}', f'البيان: {form_description} | الإجمالي: {total_debit}')
+            messages.success(request, 'تم تحديث القيد اليومي بنجاح.')
+            return redirect('dashboard')
+
+    return render(request, 'accounting/edit_journal_entry.html', {
+        'entry': entry,
+        'accounts': accounts,
+        'lines': existing_lines,
+        'form_date': form_date,
+        'form_reference': form_reference,
+        'form_description': form_description,
+    })
+
+
+@login_required
+def delete_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    if request.method == 'POST':
+        lock_msg = _locked_period_message(entry.date, 'حذف القيد اليومي')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('dashboard')
+        _del_id, _del_ref, _del_date, _del_desc = entry.pk, entry.reference or '', entry.date, entry.description
+        entry.delete()
+        _log_audit(request, 'delete', 'JournalEntry', _del_id, _del_ref, f'حذف قيد يومي بتاريخ {_del_date}', f'البيان: {_del_desc}')
+        messages.success(request, 'تم حذف القيد اليومي بنجاح.')
+    return redirect('dashboard')
+
+
+@login_required
+def fixed_assets_list(request):
+    assets = FixedAsset.objects.prefetch_related('schedules').order_by('code', 'id')
+    return render(request, 'accounting/fixed_assets_list.html', {'assets': assets})
+
+
+@login_required
+def add_fixed_asset(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    if request.method == 'POST':
+        name = (request.POST.get('name') or '').strip()
+        code = (request.POST.get('code') or '').strip()
+        asset_account = get_object_or_404(Account, pk=request.POST.get('asset_account'))
+        acc_dep_account = get_object_or_404(Account, pk=request.POST.get('accumulated_depreciation_account'))
+        exp_account = get_object_or_404(Account, pk=request.POST.get('expense_account'))
+        purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
+        cost = _to_decimal(request.POST.get('cost'))
+        salvage_value = _to_decimal(request.POST.get('salvage_value'))
+        useful_life_years = int(request.POST.get('
