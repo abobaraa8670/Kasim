@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+﻿from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -22,37 +22,37 @@ TWO_PLACES = Decimal('0.01')
 User = get_user_model()
 
 ACCOUNT_TYPE_LABELS = {
-    'asset': 'أصول',
-    'liability': 'خصوم',
-    'equity': 'حقوق ملكية',
-    'revenue': 'إيرادات',
-    'expense': 'مصروفات',
+    'asset': 'Ø£ØµÙˆÙ„',
+    'liability': 'Ø®ØµÙˆÙ…',
+    'equity': 'Ø­Ù‚ÙˆÙ‚ Ù…Ù„ÙƒÙŠØ©',
+    'revenue': 'Ø¥ÙŠØ±Ø§Ø¯Ø§Øª',
+    'expense': 'Ù…ØµØ±ÙˆÙØ§Øª',
 }
 
 EXPENSE_CATEGORY_LABELS = {
-    'operating': 'مصروفات تشغيلية',
-    'cogs': 'تكلفة إيرادات / مبيعات',
+    'operating': 'Ù…ØµØ±ÙˆÙØ§Øª ØªØ´ØºÙŠÙ„ÙŠØ©',
+    'cogs': 'ØªÙƒÙ„ÙØ© Ø¥ÙŠØ±Ø§Ø¯Ø§Øª / Ù…Ø¨ÙŠØ¹Ø§Øª',
 }
 
 ACCOUNT_TYPE_ALIASES = {
     'asset': 'asset',
     'assets': 'asset',
-    'أصول': 'asset',
-    'أصل': 'asset',
+    'Ø£ØµÙˆÙ„': 'asset',
+    'Ø£ØµÙ„': 'asset',
     'liability': 'liability',
     'liabilities': 'liability',
-    'خصوم': 'liability',
-    'التزامات': 'liability',
+    'Ø®ØµÙˆÙ…': 'liability',
+    'Ø§Ù„ØªØ²Ø§Ù…Ø§Øª': 'liability',
     'equity': 'equity',
-    'حقوق ملكية': 'equity',
+    'Ø­Ù‚ÙˆÙ‚ Ù…Ù„ÙƒÙŠØ©': 'equity',
     'revenue': 'revenue',
     'revenues': 'revenue',
-    'إيرادات': 'revenue',
-    'إيراد': 'revenue',
+    'Ø¥ÙŠØ±Ø§Ø¯Ø§Øª': 'revenue',
+    'Ø¥ÙŠØ±Ø§Ø¯': 'revenue',
     'expense': 'expense',
     'expenses': 'expense',
-    'مصروفات': 'expense',
-    'مصروف': 'expense',
+    'Ù…ØµØ±ÙˆÙØ§Øª': 'expense',
+    'Ù…ØµØ±ÙˆÙ': 'expense',
 }
 
 
@@ -155,9 +155,9 @@ def _format_report_rows(items):
     ]
 
 
-def _locked_period_message(target_date, action_label='تنفيذ العملية'):
+def _locked_period_message(target_date, action_label='ØªÙ†ÙÙŠØ° Ø§Ù„Ø¹Ù…Ù„ÙŠØ©'):
     if FiscalPeriod.is_date_locked(target_date):
-        return f'تعذر {action_label}: التاريخ ({target_date}) يقع ضمن فترة محاسبية مقفلة.'
+        return f'ØªØ¹Ø°Ø± {action_label}: Ø§Ù„ØªØ§Ø±ÙŠØ® ({target_date}) ÙŠÙ‚Ø¹ Ø¶Ù…Ù† ÙØªØ±Ø© Ù…Ø­Ø§Ø³Ø¨ÙŠØ© Ù…Ù‚ÙÙ„Ø©.'
     return None
 
 
@@ -313,9 +313,9 @@ def add_user(request):
         is_staff = bool(request.POST.get('is_staff'))
 
         if not username or not password:
-            messages.error(request, 'يرجى إدخال اسم المستخدم وكلمة المرور.')
+            messages.error(request, 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±.')
         elif User.objects.filter(username=username).exists():
-            messages.error(request, 'اسم المستخدم موجود مسبقاً.')
+            messages.error(request, 'Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
         else:
             user = User.objects.create_user(
                 username=username,
@@ -325,8 +325,8 @@ def add_user(request):
                 last_name=last_name,
                 is_staff=is_staff,
             )
-            _log_audit(request, 'create', 'User', user.pk, user.username, f'إضافة مستخدم: {user.username}')
-            messages.success(request, 'تمت إضافة المستخدم بنجاح.')
+            _log_audit(request, 'create', 'User', user.pk, user.username, f'Ø¥Ø¶Ø§ÙØ© Ù…Ø³ØªØ®Ø¯Ù…: {user.username}')
+            messages.success(request, 'ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø¨Ù†Ø¬Ø§Ø­.')
             return redirect('users_list')
     return render(request, 'accounting/add_user.html')
 
@@ -337,15 +337,15 @@ def delete_user(request, user_id):
     target_user = get_object_or_404(User, pk=user_id)
     if request.method == 'POST':
         if target_user.pk == request.user.pk:
-            messages.error(request, 'لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول.')
+            messages.error(request, 'Ù„Ø§ ÙŠÙ…ÙƒÙ†Ùƒ Ø­Ø°Ù Ø­Ø³Ø§Ø¨Ùƒ Ø§Ù„Ø­Ø§Ù„ÙŠ Ø£Ø«Ù†Ø§Ø¡ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„.')
             return redirect('users_list')
         if target_user.is_superuser and User.objects.filter(is_superuser=True).count() <= 1:
-            messages.error(request, 'لا يمكن حذف آخر مدير نظام في البرنامج.')
+            messages.error(request, 'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø­Ø°Ù Ø¢Ø®Ø± Ù…Ø¯ÙŠØ± Ù†Ø¸Ø§Ù… ÙÙŠ Ø§Ù„Ø¨Ø±Ù†Ø§Ù…Ø¬.')
             return redirect('users_list')
         _u_id, _u_name = target_user.pk, target_user.username
         target_user.delete()
-        _log_audit(request, 'delete', 'User', _u_id, _u_name, f'حذف مستخدم: {_u_name}')
-        messages.success(request, 'تم حذف المستخدم بنجاح.')
+        _log_audit(request, 'delete', 'User', _u_id, _u_name, f'Ø­Ø°Ù Ù…Ø³ØªØ®Ø¯Ù…: {_u_name}')
+        messages.success(request, 'ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø¨Ù†Ø¬Ø§Ø­.')
     return redirect('users_list')
 
 
@@ -385,21 +385,21 @@ def add_journal_entry(request):
 
         total_debit = total_debit.quantize(TWO_PLACES)
         total_credit = total_credit.quantize(TWO_PLACES)
-        lock_msg = _locked_period_message(date_str, 'حفظ القيد اليومي')
+        lock_msg = _locked_period_message(date_str, 'Ø­ÙØ¸ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ')
 
         if lock_msg:
             messages.error(request, lock_msg)
         elif len(lines_data) < 2:
-            messages.error(request, 'يجب إدخال سطرين على الأقل في القيد اليومي.')
+            messages.error(request, 'ÙŠØ¬Ø¨ Ø¥Ø¯Ø®Ø§Ù„ Ø³Ø·Ø±ÙŠÙ† Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ ÙÙŠ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ.')
         elif total_debit != total_credit or total_debit == ZERO:
-            messages.error(request, f'القيد غير متوازن: المدين ({total_debit}) لا يساوي الدائن ({total_credit}).')
+            messages.error(request, f'Ø§Ù„Ù‚ÙŠØ¯ ØºÙŠØ± Ù…ØªÙˆØ§Ø²Ù†: Ø§Ù„Ù…Ø¯ÙŠÙ† ({total_debit}) Ù„Ø§ ÙŠØ³Ø§ÙˆÙŠ Ø§Ù„Ø¯Ø§Ø¦Ù† ({total_credit}).')
         else:
             with transaction.atomic():
                 entry = JournalEntry.objects.create(date=date_str, reference=reference, description=description)
                 for row in lines_data:
                     JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'create', 'JournalEntry', entry.pk, entry.reference or '', f'إضافة قيد يومي بتاريخ {date_str}', f'البيان: {description} | الإجمالي: {total_debit}')
-            messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
+            _log_audit(request, 'create', 'JournalEntry', entry.pk, entry.reference or '', f'Ø¥Ø¶Ø§ÙØ© Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {date_str}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {description} | Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ: {total_debit}')
+            messages.success(request, 'ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
             return redirect('dashboard')
 
     return render(request, 'accounting/add_journal_entry.html', context)
@@ -439,14 +439,14 @@ def edit_journal_entry(request, entry_id):
 
         total_debit = total_debit.quantize(TWO_PLACES)
         total_credit = total_credit.quantize(TWO_PLACES)
-        lock_msg = _locked_period_message(entry.date, 'تعديل القيد اليومي') or _locked_period_message(form_date, 'نقل القيد إلى فترة مقفلة')
+        lock_msg = _locked_period_message(entry.date, 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ') or _locked_period_message(form_date, 'Ù†Ù‚Ù„ Ø§Ù„Ù‚ÙŠØ¯ Ø¥Ù„Ù‰ ÙØªØ±Ø© Ù…Ù‚ÙÙ„Ø©')
 
         if lock_msg:
             messages.error(request, lock_msg)
         elif len(lines_data) < 2:
-            messages.error(request, 'يجب أن يحتوي القيد على سطرين على الأقل.')
+            messages.error(request, 'ÙŠØ¬Ø¨ Ø£Ù† ÙŠØ­ØªÙˆÙŠ Ø§Ù„Ù‚ÙŠØ¯ Ø¹Ù„Ù‰ Ø³Ø·Ø±ÙŠÙ† Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„.')
         elif total_debit != total_credit or total_debit == ZERO:
-            messages.error(request, 'تعذر الحفظ: القيد غير متوازن.')
+            messages.error(request, 'ØªØ¹Ø°Ø± Ø§Ù„Ø­ÙØ¸: Ø§Ù„Ù‚ÙŠØ¯ ØºÙŠØ± Ù…ØªÙˆØ§Ø²Ù†.')
         else:
             with transaction.atomic():
                 entry.date = form_date
@@ -456,8 +456,8 @@ def edit_journal_entry(request, entry_id):
                 entry.lines.all().delete()
                 for row in lines_data:
                     JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'update', 'JournalEntry', entry.pk, entry.reference or '', f'تعديل قيد يومي بتاريخ {form_date}', f'البيان: {form_description} | الإجمالي: {total_debit}')
-            messages.success(request, 'تم تحديث القيد اليومي بنجاح.')
+            _log_audit(request, 'update', 'JournalEntry', entry.pk, entry.reference or '', f'ØªØ¹Ø¯ÙŠÙ„ Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {form_date}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {form_description} | Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ: {total_debit}')
+            messages.success(request, 'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
             return redirect('dashboard')
 
     return render(request, 'accounting/edit_journal_entry.html', {
@@ -474,14 +474,14 @@ def edit_journal_entry(request, entry_id):
 def delete_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     if request.method == 'POST':
-        lock_msg = _locked_period_message(entry.date, 'حذف القيد اليومي')
+        lock_msg = _locked_period_message(entry.date, 'Ø­Ø°Ù Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ')
         if lock_msg:
             messages.error(request, lock_msg)
             return redirect('dashboard')
         _del_id, _del_ref, _del_date, _del_desc = entry.pk, entry.reference or '', entry.date, entry.description
         entry.delete()
-        _log_audit(request, 'delete', 'JournalEntry', _del_id, _del_ref, f'حذف قيد يومي بتاريخ {_del_date}', f'البيان: {_del_desc}')
-        messages.success(request, 'تم حذف القيد اليومي بنجاح.')
+        _log_audit(request, 'delete', 'JournalEntry', _del_id, _del_ref, f'Ø­Ø°Ù Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {_del_date}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {_del_desc}')
+        messages.success(request, 'ØªÙ… Ø­Ø°Ù Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
     return redirect('dashboard')
 
 
@@ -506,9 +506,9 @@ def add_fixed_asset(request):
         useful_life_years = int(request.POST.get('useful_life_years') or 0)
 
         if not name or not code or cost <= ZERO or useful_life_years <= 0:
-            messages.error(request, 'يرجى إدخال بيانات الأصل والتكلفة والعمر الإنتاجي بشكل صحيح.')
+            messages.error(request, 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£ØµÙ„ ÙˆØ§Ù„ØªÙƒÙ„ÙØ© ÙˆØ§Ù„Ø¹Ù…Ø± Ø§Ù„Ø¥Ù†ØªØ§Ø¬ÙŠ Ø¨Ø´ÙƒÙ„ ØµØ­ÙŠØ­.')
         elif FixedAsset.objects.filter(code=code).exists():
-            messages.error(request, 'رمز الأصل موجود مسبقاً.')
+            messages.error(request, 'Ø±Ù…Ø² Ø§Ù„Ø£ØµÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
         else:
             asset = FixedAsset.objects.create(
                 name=name,
@@ -521,8 +521,8 @@ def add_fixed_asset(request):
                 salvage_value=salvage_value,
                 useful_life_years=useful_life_years,
             )
-            _log_audit(request, 'create', 'FixedAsset', asset.pk, asset.code, f'إضافة أصل ثابت: {asset.name}')
-            messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+            _log_audit(request, 'create', 'FixedAsset', asset.pk, asset.code, f'Ø¥Ø¶Ø§ÙØ© Ø£ØµÙ„ Ø«Ø§Ø¨Øª: {asset.name}')
+            messages.success(request, 'ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø£ØµÙ„ Ø§Ù„Ø«Ø§Ø¨Øª Ø¨Ù†Ø¬Ø§Ø­.')
             return redirect('fixed_assets_list')
 
     return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
@@ -533,32 +533,32 @@ def post_depreciation(request, asset_id):
     asset = get_object_or_404(FixedAsset, pk=asset_id)
     if request.method == 'POST':
         period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
-        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
+        lock_msg = _locked_period_message(period_date, 'ØªØ±Ø­ÙŠÙ„ Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ')
         if lock_msg:
             messages.error(request, lock_msg)
             return redirect('fixed_assets_list')
 
         amount = asset.monthly_depreciation
         if amount <= ZERO:
-            messages.error(request, 'قيمة قسط الإهلاك غير صالحة للترحيل.')
+            messages.error(request, 'Ù‚ÙŠÙ…Ø© Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ ØºÙŠØ± ØµØ§Ù„Ø­Ø© Ù„Ù„ØªØ±Ø­ÙŠÙ„.')
             return redirect('fixed_assets_list')
 
         if DepreciationSchedule.objects.filter(asset=asset, period_date=period_date).exists():
-            messages.error(request, 'تم ترحيل إهلاك هذا الأصل لهذه الفترة مسبقاً.')
+            messages.error(request, 'ØªÙ… ØªØ±Ø­ÙŠÙ„ Ø¥Ù‡Ù„Ø§Ùƒ Ù‡Ø°Ø§ Ø§Ù„Ø£ØµÙ„ Ù„Ù‡Ø°Ù‡ Ø§Ù„ÙØªØ±Ø© Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
             return redirect('fixed_assets_list')
 
         with transaction.atomic():
             entry = JournalEntry.objects.create(
                 date=period_date,
                 reference=f'DEP-{asset.code}',
-                description=f'إهلاك شهري للأصل {asset.code} - {asset.name}',
+                description=f'Ø¥Ù‡Ù„Ø§Ùƒ Ø´Ù‡Ø±ÙŠ Ù„Ù„Ø£ØµÙ„ {asset.code} - {asset.name}',
             )
             JournalEntryLine.objects.create(entry=entry, account=asset.expense_account, debit=amount, credit=ZERO)
             JournalEntryLine.objects.create(entry=entry, account=asset.accumulated_depreciation_account, debit=ZERO, credit=amount)
             schedule = DepreciationSchedule.objects.create(asset=asset, period_date=period_date, amount=amount, journal_entry=entry)
 
-        _log_audit(request, 'post', 'DepreciationSchedule', schedule.pk, entry.reference, f'ترحيل إهلاك {asset.code} بتاريخ {period_date}', f'المبلغ: {amount}')
-        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
+        _log_audit(request, 'post', 'DepreciationSchedule', schedule.pk, entry.reference, f'ØªØ±Ø­ÙŠÙ„ Ø¥Ù‡Ù„Ø§Ùƒ {asset.code} Ø¨ØªØ§Ø±ÙŠØ® {period_date}', f'Ø§Ù„Ù…Ø¨Ù„Øº: {amount}')
+        messages.success(request, 'ØªÙ… ØªØ±Ø­ÙŠÙ„ Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ Ø¨Ù†Ø¬Ø§Ø­.')
     return redirect('fixed_assets_list')
 
 
@@ -611,5 +611,4 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 @login_required
-def fixed_assets_list(request):
     return render(request, 'accounting/dashboard.html')
