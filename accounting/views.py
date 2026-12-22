@@ -22,37 +22,37 @@ TWO_PLACES = Decimal('0.01')
 User = get_user_model()
 
 ACCOUNT_TYPE_LABELS = {
-    'asset': 'Ø£ØµÙˆÙ„',
-    'liability': 'Ø®ØµÙˆÙ…',
-    'equity': 'Ø­Ù‚ÙˆÙ‚ Ù…Ù„ÙƒÙŠØ©',
-    'revenue': 'Ø¥ÙŠØ±Ø§Ø¯Ø§Øª',
-    'expense': 'Ù…ØµØ±ÙˆÙØ§Øª',
+    'asset': 'أصول',
+    'liability': 'خصوم',
+    'equity': 'حقوق ملكية',
+    'revenue': 'إيرادات',
+    'expense': 'مصروفات',
 }
 
 EXPENSE_CATEGORY_LABELS = {
-    'operating': 'Ù…ØµØ±ÙˆÙØ§Øª ØªØ´ØºÙŠÙ„ÙŠØ©',
-    'cogs': 'ØªÙƒÙ„ÙØ© Ø¥ÙŠØ±Ø§Ø¯Ø§Øª / Ù…Ø¨ÙŠØ¹Ø§Øª',
+    'operating': 'مصروفات تشغيلية',
+    'cogs': 'تكلفة إيرادات / مبيعات',
 }
 
 ACCOUNT_TYPE_ALIASES = {
     'asset': 'asset',
     'assets': 'asset',
-    'Ø£ØµÙˆÙ„': 'asset',
-    'Ø£ØµÙ„': 'asset',
+    'أصول': 'asset',
+    'أصل': 'asset',
     'liability': 'liability',
     'liabilities': 'liability',
-    'Ø®ØµÙˆÙ…': 'liability',
-    'Ø§Ù„ØªØ²Ø§Ù…Ø§Øª': 'liability',
+    'خصوم': 'liability',
+    'التزامات': 'liability',
     'equity': 'equity',
-    'Ø­Ù‚ÙˆÙ‚ Ù…Ù„ÙƒÙŠØ©': 'equity',
+    'حقوق ملكية': 'equity',
     'revenue': 'revenue',
     'revenues': 'revenue',
-    'Ø¥ÙŠØ±Ø§Ø¯Ø§Øª': 'revenue',
-    'Ø¥ÙŠØ±Ø§Ø¯': 'revenue',
+    'إيرادات': 'revenue',
+    'إيراد': 'revenue',
     'expense': 'expense',
     'expenses': 'expense',
-    'Ù…ØµØ±ÙˆÙØ§Øª': 'expense',
-    'Ù…ØµØ±ÙˆÙ': 'expense',
+    'مصروفات': 'expense',
+    'مصروف': 'expense',
 }
 
 
@@ -155,9 +155,9 @@ def _format_report_rows(items):
     ]
 
 
-def _locked_period_message(target_date, action_label='ØªÙ†ÙÙŠØ° Ø§Ù„Ø¹Ù…Ù„ÙŠØ©'):
+def _locked_period_message(target_date, action_label='تنفيذ العملية'):
     if FiscalPeriod.is_date_locked(target_date):
-        return f'ØªØ¹Ø°Ø± {action_label}: Ø§Ù„ØªØ§Ø±ÙŠØ® ({target_date}) ÙŠÙ‚Ø¹ Ø¶Ù…Ù† ÙØªØ±Ø© Ù…Ø­Ø§Ø³Ø¨ÙŠØ© Ù…Ù‚ÙÙ„Ø©.'
+        return f'تعذر {action_label}: التاريخ ({target_date}) يقع ضمن فترة محاسبية مقفلة.'
     return None
 
 
@@ -313,9 +313,9 @@ def add_user(request):
         is_staff = bool(request.POST.get('is_staff'))
 
         if not username or not password:
-            messages.error(request, 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ÙˆÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±.')
+            messages.error(request, 'يرجى إدخال اسم المستخدم وكلمة المرور.')
         elif User.objects.filter(username=username).exists():
-            messages.error(request, 'Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
+            messages.error(request, 'اسم المستخدم موجود مسبقاً.')
         else:
             user = User.objects.create_user(
                 username=username,
@@ -325,286 +325,4 @@ def add_user(request):
                 last_name=last_name,
                 is_staff=is_staff,
             )
-            _log_audit(request, 'create', 'User', user.pk, user.username, f'Ø¥Ø¶Ø§ÙØ© Ù…Ø³ØªØ®Ø¯Ù…: {user.username}')
-            messages.success(request, 'ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø¨Ù†Ø¬Ø§Ø­.')
-            return redirect('users_list')
-    return render(request, 'accounting/add_user.html')
-
-
-@login_required
-@user_passes_test(_is_admin_user)
-def delete_user(request, user_id):
-    target_user = get_object_or_404(User, pk=user_id)
-    if request.method == 'POST':
-        if target_user.pk == request.user.pk:
-            messages.error(request, 'Ù„Ø§ ÙŠÙ…ÙƒÙ†Ùƒ Ø­Ø°Ù Ø­Ø³Ø§Ø¨Ùƒ Ø§Ù„Ø­Ø§Ù„ÙŠ Ø£Ø«Ù†Ø§Ø¡ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„.')
-            return redirect('users_list')
-        if target_user.is_superuser and User.objects.filter(is_superuser=True).count() <= 1:
-            messages.error(request, 'Ù„Ø§ ÙŠÙ…ÙƒÙ† Ø­Ø°Ù Ø¢Ø®Ø± Ù…Ø¯ÙŠØ± Ù†Ø¸Ø§Ù… ÙÙŠ Ø§Ù„Ø¨Ø±Ù†Ø§Ù…Ø¬.')
-            return redirect('users_list')
-        _u_id, _u_name = target_user.pk, target_user.username
-        target_user.delete()
-        _log_audit(request, 'delete', 'User', _u_id, _u_name, f'Ø­Ø°Ù Ù…Ø³ØªØ®Ø¯Ù…: {_u_name}')
-        messages.success(request, 'ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ø¨Ù†Ø¬Ø§Ø­.')
-    return redirect('users_list')
-
-
-@login_required
-def add_journal_entry(request):
-    accounts = Account.objects.all().order_by('code', 'id')
-    context = {
-        'accounts': accounts,
-        'form_date': timezone.now().date().isoformat(),
-        'form_reference': '',
-        'form_description': '',
-        'posted_lines': [],
-    }
-
-    if request.method == 'POST':
-        date_str = request.POST.get('date') or timezone.now().date().isoformat()
-        reference = (request.POST.get('reference') or '').strip()
-        description = (request.POST.get('description') or '').strip()
-        account_ids = request.POST.getlist('account')
-        debits = request.POST.getlist('debit')
-        credits = request.POST.getlist('credit')
-
-        lines_data = []
-        total_debit = ZERO
-        total_credit = ZERO
-        for idx, acc_id in enumerate(account_ids):
-            if not acc_id:
-                continue
-            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
-            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
-            if debit_val == ZERO and credit_val == ZERO:
-                continue
-            acc_obj = get_object_or_404(Account, pk=acc_id)
-            total_debit += debit_val
-            total_credit += credit_val
-            lines_data.append({'account': acc_obj, 'debit': debit_val, 'credit': credit_val})
-
-        total_debit = total_debit.quantize(TWO_PLACES)
-        total_credit = total_credit.quantize(TWO_PLACES)
-        lock_msg = _locked_period_message(date_str, 'Ø­ÙØ¸ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ')
-
-        if lock_msg:
-            messages.error(request, lock_msg)
-        elif len(lines_data) < 2:
-            messages.error(request, 'ÙŠØ¬Ø¨ Ø¥Ø¯Ø®Ø§Ù„ Ø³Ø·Ø±ÙŠÙ† Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ ÙÙŠ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ.')
-        elif total_debit != total_credit or total_debit == ZERO:
-            messages.error(request, f'Ø§Ù„Ù‚ÙŠØ¯ ØºÙŠØ± Ù…ØªÙˆØ§Ø²Ù†: Ø§Ù„Ù…Ø¯ÙŠÙ† ({total_debit}) Ù„Ø§ ÙŠØ³Ø§ÙˆÙŠ Ø§Ù„Ø¯Ø§Ø¦Ù† ({total_credit}).')
-        else:
-            with transaction.atomic():
-                entry = JournalEntry.objects.create(date=date_str, reference=reference, description=description)
-                for row in lines_data:
-                    JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'create', 'JournalEntry', entry.pk, entry.reference or '', f'Ø¥Ø¶Ø§ÙØ© Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {date_str}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {description} | Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ: {total_debit}')
-            messages.success(request, 'ØªÙ… Ø­ÙØ¸ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
-            return redirect('dashboard')
-
-    return render(request, 'accounting/add_journal_entry.html', context)
-
-
-@login_required
-def edit_journal_entry(request, entry_id):
-    entry = get_object_or_404(JournalEntry, pk=entry_id)
-    accounts = Account.objects.all().order_by('code', 'id')
-    existing_lines = list(entry.lines.select_related('account').all())
-    form_date = entry.date.isoformat() if hasattr(entry.date, 'isoformat') else str(entry.date)
-    form_reference = entry.reference or ''
-    form_description = entry.description or ''
-
-    if request.method == 'POST':
-        form_date = request.POST.get('date') or form_date
-        form_reference = (request.POST.get('reference') or '').strip()
-        form_description = (request.POST.get('description') or '').strip()
-        account_ids = request.POST.getlist('account')
-        debits = request.POST.getlist('debit')
-        credits = request.POST.getlist('credit')
-
-        lines_data = []
-        total_debit = ZERO
-        total_credit = ZERO
-        for idx, acc_id in enumerate(account_ids):
-            if not acc_id:
-                continue
-            debit_val = _to_decimal(debits[idx] if idx < len(debits) else ZERO)
-            credit_val = _to_decimal(credits[idx] if idx < len(credits) else ZERO)
-            if debit_val == ZERO and credit_val == ZERO:
-                continue
-            acc_obj = get_object_or_404(Account, pk=acc_id)
-            total_debit += debit_val
-            total_credit += credit_val
-            lines_data.append({'account': acc_obj, 'debit': debit_val, 'credit': credit_val})
-
-        total_debit = total_debit.quantize(TWO_PLACES)
-        total_credit = total_credit.quantize(TWO_PLACES)
-        lock_msg = _locked_period_message(entry.date, 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ') or _locked_period_message(form_date, 'Ù†Ù‚Ù„ Ø§Ù„Ù‚ÙŠØ¯ Ø¥Ù„Ù‰ ÙØªØ±Ø© Ù…Ù‚ÙÙ„Ø©')
-
-        if lock_msg:
-            messages.error(request, lock_msg)
-        elif len(lines_data) < 2:
-            messages.error(request, 'ÙŠØ¬Ø¨ Ø£Ù† ÙŠØ­ØªÙˆÙŠ Ø§Ù„Ù‚ÙŠØ¯ Ø¹Ù„Ù‰ Ø³Ø·Ø±ÙŠÙ† Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„.')
-        elif total_debit != total_credit or total_debit == ZERO:
-            messages.error(request, 'ØªØ¹Ø°Ø± Ø§Ù„Ø­ÙØ¸: Ø§Ù„Ù‚ÙŠØ¯ ØºÙŠØ± Ù…ØªÙˆØ§Ø²Ù†.')
-        else:
-            with transaction.atomic():
-                entry.date = form_date
-                entry.reference = form_reference
-                entry.description = form_description
-                entry.save()
-                entry.lines.all().delete()
-                for row in lines_data:
-                    JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'update', 'JournalEntry', entry.pk, entry.reference or '', f'ØªØ¹Ø¯ÙŠÙ„ Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {form_date}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {form_description} | Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ: {total_debit}')
-            messages.success(request, 'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
-            return redirect('dashboard')
-
-    return render(request, 'accounting/edit_journal_entry.html', {
-        'entry': entry,
-        'accounts': accounts,
-        'lines': existing_lines,
-        'form_date': form_date,
-        'form_reference': form_reference,
-        'form_description': form_description,
-    })
-
-
-@login_required
-def delete_journal_entry(request, entry_id):
-    entry = get_object_or_404(JournalEntry, pk=entry_id)
-    if request.method == 'POST':
-        lock_msg = _locked_period_message(entry.date, 'Ø­Ø°Ù Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ')
-        if lock_msg:
-            messages.error(request, lock_msg)
-            return redirect('dashboard')
-        _del_id, _del_ref, _del_date, _del_desc = entry.pk, entry.reference or '', entry.date, entry.description
-        entry.delete()
-        _log_audit(request, 'delete', 'JournalEntry', _del_id, _del_ref, f'Ø­Ø°Ù Ù‚ÙŠØ¯ ÙŠÙˆÙ…ÙŠ Ø¨ØªØ§Ø±ÙŠØ® {_del_date}', f'Ø§Ù„Ø¨ÙŠØ§Ù†: {_del_desc}')
-        messages.success(request, 'ØªÙ… Ø­Ø°Ù Ø§Ù„Ù‚ÙŠØ¯ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø¨Ù†Ø¬Ø§Ø­.')
-    return redirect('dashboard')
-
-
-@login_required
-def fixed_assets_list(request):
-    assets = FixedAsset.objects.prefetch_related('schedules').order_by('code', 'id')
-    return render(request, 'accounting/fixed_assets_list.html', {'assets': assets})
-
-
-@login_required
-def add_fixed_asset(request):
-    accounts = Account.objects.all().order_by('code', 'id')
-    if request.method == 'POST':
-        name = (request.POST.get('name') or '').strip()
-        code = (request.POST.get('code') or '').strip()
-        asset_account = get_object_or_404(Account, pk=request.POST.get('asset_account'))
-        acc_dep_account = get_object_or_404(Account, pk=request.POST.get('accumulated_depreciation_account'))
-        exp_account = get_object_or_404(Account, pk=request.POST.get('expense_account'))
-        purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
-        cost = _to_decimal(request.POST.get('cost'))
-        salvage_value = _to_decimal(request.POST.get('salvage_value'))
-        useful_life_years = int(request.POST.get('useful_life_years') or 0)
-
-        if not name or not code or cost <= ZERO or useful_life_years <= 0:
-            messages.error(request, 'ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£ØµÙ„ ÙˆØ§Ù„ØªÙƒÙ„ÙØ© ÙˆØ§Ù„Ø¹Ù…Ø± Ø§Ù„Ø¥Ù†ØªØ§Ø¬ÙŠ Ø¨Ø´ÙƒÙ„ ØµØ­ÙŠØ­.')
-        elif FixedAsset.objects.filter(code=code).exists():
-            messages.error(request, 'Ø±Ù…Ø² Ø§Ù„Ø£ØµÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
-        else:
-            asset = FixedAsset.objects.create(
-                name=name,
-                code=code,
-                asset_account=asset_account,
-                accumulated_depreciation_account=acc_dep_account,
-                expense_account=exp_account,
-                purchase_date=purchase_date,
-                cost=cost,
-                salvage_value=salvage_value,
-                useful_life_years=useful_life_years,
-            )
-            _log_audit(request, 'create', 'FixedAsset', asset.pk, asset.code, f'Ø¥Ø¶Ø§ÙØ© Ø£ØµÙ„ Ø«Ø§Ø¨Øª: {asset.name}')
-            messages.success(request, 'ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø£ØµÙ„ Ø§Ù„Ø«Ø§Ø¨Øª Ø¨Ù†Ø¬Ø§Ø­.')
-            return redirect('fixed_assets_list')
-
-    return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
-
-
-@login_required
-def post_depreciation(request, asset_id):
-    asset = get_object_or_404(FixedAsset, pk=asset_id)
-    if request.method == 'POST':
-        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
-        lock_msg = _locked_period_message(period_date, 'ØªØ±Ø­ÙŠÙ„ Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ')
-        if lock_msg:
-            messages.error(request, lock_msg)
-            return redirect('fixed_assets_list')
-
-        amount = asset.monthly_depreciation
-        if amount <= ZERO:
-            messages.error(request, 'Ù‚ÙŠÙ…Ø© Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ ØºÙŠØ± ØµØ§Ù„Ø­Ø© Ù„Ù„ØªØ±Ø­ÙŠÙ„.')
-            return redirect('fixed_assets_list')
-
-        if DepreciationSchedule.objects.filter(asset=asset, period_date=period_date).exists():
-            messages.error(request, 'ØªÙ… ØªØ±Ø­ÙŠÙ„ Ø¥Ù‡Ù„Ø§Ùƒ Ù‡Ø°Ø§ Ø§Ù„Ø£ØµÙ„ Ù„Ù‡Ø°Ù‡ Ø§Ù„ÙØªØ±Ø© Ù…Ø³Ø¨Ù‚Ø§Ù‹.')
-            return redirect('fixed_assets_list')
-
-        with transaction.atomic():
-            entry = JournalEntry.objects.create(
-                date=period_date,
-                reference=f'DEP-{asset.code}',
-                description=f'Ø¥Ù‡Ù„Ø§Ùƒ Ø´Ù‡Ø±ÙŠ Ù„Ù„Ø£ØµÙ„ {asset.code} - {asset.name}',
-            )
-            JournalEntryLine.objects.create(entry=entry, account=asset.expense_account, debit=amount, credit=ZERO)
-            JournalEntryLine.objects.create(entry=entry, account=asset.accumulated_depreciation_account, debit=ZERO, credit=amount)
-            schedule = DepreciationSchedule.objects.create(asset=asset, period_date=period_date, amount=amount, journal_entry=entry)
-
-        _log_audit(request, 'post', 'DepreciationSchedule', schedule.pk, entry.reference, f'ØªØ±Ø­ÙŠÙ„ Ø¥Ù‡Ù„Ø§Ùƒ {asset.code} Ø¨ØªØ§Ø±ÙŠØ® {period_date}', f'Ø§Ù„Ù…Ø¨Ù„Øº: {amount}')
-        messages.success(request, 'ØªÙ… ØªØ±Ø­ÙŠÙ„ Ù‚Ø³Ø· Ø§Ù„Ø¥Ù‡Ù„Ø§Ùƒ Ø¨Ù†Ø¬Ø§Ø­.')
-    return redirect('fixed_assets_list')
-
-
-@login_required
-@user_passes_test(_is_admin_user)
-def audit_logs_list(request):
-    action = (request.GET.get('action') or '').strip()
-    model_name = (request.GET.get('model_name') or '').strip()
-    q = (request.GET.get('q') or '').strip()
-    date_from = (request.GET.get('date_from') or '').strip()
-    date_to = (request.GET.get('date_to') or '').strip()
-
-    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
-    if action:
-        logs = logs.filter(action=action)
-    if model_name:
-        logs = logs.filter(model_name=model_name)
-    if date_from:
-        logs = logs.filter(created_at__date__gte=date_from)
-    if date_to:
-        logs = logs.filter(created_at__date__lte=date_to)
-    if q:
-        logs = logs.filter(
-            Q(reference__icontains=q)
-            | Q(summary__icontains=q)
-            | Q(details__icontains=q)
-            | Q(object_id__icontains=q)
-            | Q(user__username__icontains=q)
-        )
-
-    model_names = AuditLog.objects.values_list('model_name', flat=True).distinct().order_by('model_name')
-
-    return render(request, 'accounting/audit_logs_list.html', {
-        'logs': logs[:300],
-        'action': action,
-        'model_name': model_name,
-        'model_names': model_names,
-        'action_choices': AuditLog.ACTION_CHOICES,
-        'q': q,
-        'date_from': date_from,
-        'date_to': date_to,
-    })
-
-
-@login_required
-def logout_view(request):
-    logout(request)
-    return redirect('login')
-    return render(request, 'accounting/dashboard.html')
+            _log_audit(request, 'create', 'User',

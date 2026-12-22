@@ -11,43 +11,49 @@
                 لوحة التحكم
             </a>
         </li>
-
         <li class="nav-item">
             <a class="nav-link text-white {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}"
                href="{% url 'add_journal_entry' %}">
-                إضافة قيد يومي
+                إضافة قيد يومية
             </a>
         </li>
-
+        <li class="nav-item">
+            <a class="nav-link text-white {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}"
+               href="{% url 'financial_summary' %}">
+                ملخص الأرصدة
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-white {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}"
+               href="{% url 'income_statement' %}">
+                قائمة الدخل
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-white {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}"
+               href="{% url 'balance_sheet' %}">
+                الميزانية العمومية
+            </a>
+        </li>
         <li class="nav-item">
             <a class="nav-link text-white {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}"
                href="{% url 'fixed_assets_list' %}">
                 الأصول الثابتة
             </a>
         </li>
-
         <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'add_fixed_asset' %}active{% endif %}"
-               href="{% url 'add_fixed_asset' %}">
-                إضافة أصل ثابت
+            <a class="nav-link text-white {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}"
+               href="{% url 'users_list' %}">
+                المستخدمون
             </a>
         </li>
-
-        {% if user.is_staff or user.is_superuser %}
-            <hr class="border-secondary my-2">
-            <div class="small text-secondary px-2 mb-1">الإدارة والتدقيق</div>
-
-            <li class="nav-item">
-                <a class="nav-link text-white {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
-                   href="{% url 'audit_logs_list' %}">
-                    سجل التدقيق
-                </a>
-            </li>
-        {% endif %}
-
-        <hr class="border-secondary my-2">
-
         <li class="nav-item">
+            <a class="nav-link text-white {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
+               href="{% url 'audit_logs_list' %}">
+                سجل التدقيق
+            </a>
+        </li>
+        <li class="nav-item mt-3 pt-2 border-top border-secondary">
             <a class="nav-link text-danger" href="{% url 'logout' %}">
                 تسجيل الخروج
             </a>

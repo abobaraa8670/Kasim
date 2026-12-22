@@ -4,3 +4,5 @@ db.sqlite3
 staticfiles/
 .backup_*
 accounting/templates/accounting_bak/
+
+backups/

@@ -18,6 +18,10 @@
             color: #0f172a;
             margin: 0;
         }
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
         .main-content {
             flex: 1;
             min-width: 0;
@@ -91,27 +95,27 @@
         </div>
 
         <div class="quick-grid">
-            <a href="/accounting/financial-summary/" class="quick-card">
+            <a href="{% url 'financial_summary' %}" class="quick-card">
                 <div class="quick-title">ملخص الأرصدة</div>
                 <div class="quick-desc">استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل.</div>
             </a>
-            <a href="/accounting/add-journal-entry/" class="quick-card">
+            <a href="{% url 'add_journal_entry' %}" class="quick-card">
                 <div class="quick-title">إضافة قيد يومية</div>
                 <div class="quick-desc">تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن.</div>
             </a>
-            <a href="/accounting/general-ledger/" class="quick-card">
-                <div class="quick-title">دفتر الأستاذ العام</div>
-                <div class="quick-desc">مراجعة حركة كل حساب بالتفصيل والرصيد التراكمي وطباعته.</div>
+            <a href="{% url 'fixed_assets_list' %}" class="quick-card">
+                <div class="quick-title">الأصول الثابتة</div>
+                <div class="quick-desc">إدارة الأصول الثابتة وجداول الإهلاك والترحيل المحاسبي.</div>
             </a>
-            <a href="/accounting/trial-balance/" class="quick-card">
-                <div class="quick-title">ميزان المراجعة</div>
-                <div class="quick-desc">فحص أرصدة الحسابات المدينة والدائنة والتأكد من توازن النظام.</div>
+            <a href="{% url 'audit_logs_list' %}" class="quick-card">
+                <div class="quick-title">سجل التدقيق</div>
+                <div class="quick-desc">مراجعة العمليات والقيود والتعديلات المنفذة على النظام.</div>
             </a>
-            <a href="/accounting/income-statement/" class="quick-card">
+            <a href="{% url 'income_statement' %}" class="quick-card">
                 <div class="quick-title">قائمة الدخل</div>
                 <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
             </a>
-            <a href="/accounting/balance-sheet/" class="quick-card">
+            <a href="{% url 'balance_sheet' %}" class="quick-card">
                 <div class="quick-title">الميزانية العمومية</div>
                 <div class="quick-desc">عرض المركز المالي للأصول والخصوم وحقوق الملكية.</div>
             </a>
