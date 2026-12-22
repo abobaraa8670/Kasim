@@ -1,216 +1,96 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - Kasim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>تسجيل الدخول - KASIM</title>
     <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
         body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: 'Cairo', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f6f9;
             display: flex;
-            align-items: center;
             justify-content: center;
-            padding: 20px;
-            color: #1e293b;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
         }
         .login-card {
+            background: #fff;
             width: 100%;
-            max-width: 440px;
-            background-color: #f8fafc;
-            border-radius: 16px;
-            padding: 32px 28px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            max-width: 380px;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            margin: 0 0 20px;
+            font-size: 20px;
             text-align: center;
-        }
-        .logo-box {
-            margin-bottom: 18px;
-        }
-        .logo-box img {
-            width: 100%;
-            max-width: 240px;
-            height: auto;
-            border-radius: 12px;
-            display: block;
-            margin: 0 auto;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
-        }
-        .welcome-text {
-            margin: 0 0 24px;
-            font-size: 16px;
-            font-weight: 600;
-            color: #475569;
-            line-height: 1.6;
+            color: #1f2937;
         }
         .form-group {
-            text-align: right;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
         }
-        .form-group label {
+        label {
             display: block;
-            margin-bottom: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            color: #334155;
-        }
-        .input-wrapper {
-            position: relative;
-        }
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 12px 14px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 15px;
-            color: #0f172a;
-            background-color: #ffffff;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            outline: none;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .password-wrapper input {
-            padding-left: 48px;
-        }
-        .toggle-password {
-            position: absolute;
-            top: 50%;
-            left: 10px;
-            transform: translateY(-50%);
-            border: 0;
-            background: transparent;
-            color: #475569;
-            font-family: 'Cairo', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 4px 6px;
-        }
-        .toggle-password:hover {
-            color: #0f172a;
-        }
-        .form-group input:focus,
-        .form-group select:focus {
-            border-color: #0284c7;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-        }
-        .submit-btn {
-            width: 100%;
-            padding: 13px 18px;
-            margin-top: 8px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
-        }
-        .submit-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.36);
-        }
-        .error-box {
-            background-color: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 18px;
+            margin-bottom: 6px;
             font-size: 14px;
-            font-weight: 600;
-            text-align: right;
+            color: #374151;
         }
-        ul.errorlist {
-            list-style: none;
-            padding: 0;
-            margin: 6px 0 0;
-            color: #dc2626;
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: 0;
+            border-radius: 6px;
+            background: #0f766e;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #115e59;
+        }
+        .errors {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 14px;
             font-size: 13px;
-            font-weight: 600;
         }
     </style>
 </head>
 <body>
     <div class="login-card">
-        <div class="logo-box">
-            <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
-        </div>
+        <h1>تسجيل الدخول إلى نظام KASIM</h1>
 
-        <p class="welcome-text">مرحباً بك في نظام Kasim المحاسبي، يرجى تسجيل الدخول للمتابعة.</p>
-
-        {% if form.non_field_errors %}
-            <div class="error-box">
-                {% for error in form.non_field_errors %}
-                    <div>{{ error }}</div>
-                {% endfor %}
+        {% if form.errors %}
+            <div class="errors">
+                اسم المستخدم أو كلمة المرور غير صحيحة.
             </div>
         {% endif %}
 
-        <form method="post" action="" autocomplete="on">
+        <form method="post">
             {% csrf_token %}
-            {% if redirect_field_value %}
-                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
-            {% elif request.GET.next %}
-                <input type="hidden" name="next" value="{{ request.GET.next }}">
-            {% endif %}
-
-            {% for field in form %}
-                <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
-                    {% if field.name == "password" %}
-                        <div class="input-wrapper password-wrapper">
-                            {{ field }}
-                            <button type="button" class="toggle-password" id="togglePassword">إظهار</button>
-                        </div>
-                    {% else %}
-                        <div class="input-wrapper">
-                            {{ field }}
-                        </div>
-                    {% endif %}
-                    {% if field.errors %}
-                        {{ field.errors }}
-                    {% endif %}
-                </div>
-            {% endfor %}
-
-            <button type="submit" class="submit-btn">تسجيل الدخول</button>
+            <div class="form-group">
+                <label for="id_username">اسم المستخدم</label>
+                <input type="text" name="username" id="id_username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="id_password">كلمة المرور</label>
+                <input type="password" name="password" id="id_password" required>
+            </div>
+            <button type="submit">دخول</button>
         </form>
     </div>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const usernameInput = document.querySelector('input[name="username"]');
-            const passwordInput = document.querySelector('input[name="password"]');
-            const toggleBtn = document.getElementById("togglePassword");
-
-            if (usernameInput) {
-                usernameInput.setAttribute("autocomplete", "username");
-                usernameInput.removeAttribute("autocorrect");
-                usernameInput.removeAttribute("autocapitalize");
-                usernameInput.removeAttribute("spellcheck");
-            }
-            if (passwordInput) {
-                passwordInput.setAttribute("autocomplete", "current-password");
-            }
-            if (toggleBtn && passwordInput) {
-                toggleBtn.addEventListener("click", function () {
-                    const isHidden = passwordInput.type === "password";
-                    passwordInput.type = isHidden ? "text" : "password";
-                    toggleBtn.textContent = isHidden ? "إخفاء" : "إظهار";
-                });
-            }
-        });
-    </script>
 </body>
 </html>
