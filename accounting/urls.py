@@ -15,3 +15,4 @@ urlpatterns = [
     path('journal/<int:entry_id>/delete/', views.delete_journal_entry, name='delete_journal_entry'),
     path('audit-logs/', views.audit_logs_list, name='audit_logs_list'),
 ]
+path('fixed-assets/', views.fixed_assets_list, name='fixed_assets_list'),

@@ -607,3 +607,9 @@ def audit_logs_list(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+@login_required
+def fixed_assets_list(request):
+    return render(request, 'accounting/dashboard.html')
