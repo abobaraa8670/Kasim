@@ -6,7 +6,10 @@
 <div class="container py-4" dir="rtl">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">سجل التدقيق المحاسبي</h2>
-        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">العودة للوحة التحكم</a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'audit_logs_list' %}" class="btn btn-outline-secondary btn-sm">إعادة تعيين</a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-dark btn-sm">العودة للوحة التحكم</a>
+        </div>
     </div>
 
     <form method="get" class="row g-2 mb-4">
@@ -14,7 +17,7 @@
             <select name="action" class="form-select">
                 <option value="">كل الإجراءات</option>
                 {% for val, label in action_choices %}
-                    <option value="{{ val }}" {% if action == val %}selected{% endif %}>{{ label }}</option>
+                    <option value="{{ val }}" {% if action|default:'' == val %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -22,20 +25,20 @@
             <select name="model_name" class="form-select">
                 <option value="">كل النماذج</option>
                 {% for m in model_names %}
-                    <option value="{{ m }}" {% if model_name == m %}selected{% endif %}>{{ m }}</option>
+                    <option value="{{ m }}" {% if model_name|default:'' == m %}selected{% endif %}>{{ m }}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="col-md-2">
-            <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+            <input type="date" name="date_from" value="{{ date_from|default:'' }}" class="form-control">
         </div>
         <div class="col-md-2">
-            <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+            <input type="date" name="date_to" value="{{ date_to|default:'' }}" class="form-control">
         </div>
-        <div class="col-md-3">
-            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="بحث بالمرجع أو المستخدم أو الملخص">
+        <div class="col-md-2">
+            <input type="text" name="q" value="{{ q|default:'' }}" class="form-control" placeholder="بحث بالمرجع أو المستخدم أو الملخص">
         </div>
-        <div class="col-md-1 d-grid">
+        <div class="col-md-2 d-grid">
             <button type="submit" class="btn btn-primary">تصفية</button>
         </div>
     </form>
@@ -44,7 +47,7 @@
         <table class="table table-bordered table-striped table-hover align-middle">
             <thead class="table-dark">
                 <tr>
-                    <th>الوقت</th>
+                    <th class="text-nowrap">الوقت</th>
                     <th>المستخدم</th>
                     <th>الإجراء</th>
                     <th>النموذج</th>
@@ -57,18 +60,35 @@
             <tbody>
                 {% for log in logs %}
                 <tr>
-                    <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                    <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i" }}</td>
                     <td>{{ log.user.username|default:"النظام" }}</td>
-                    <td>{{ log.get_action_display }}</td>
+                    <td class="text-nowrap">{{ log.get_action_display }}</td>
                     <td>{{ log.model_name }}</td>
-                    <td>{{ log.object_id }}</td>
-                    <td>{{ log.reference|default:"-" }}</td>
-                    <td>{{ log.summary }}</td>
-                    <td>{{ log.details|default:"-" }}</td>
+                    <td>{{ log.object_id|default:"-" }}</td>
+                    <td class="text-nowrap">{{ log.reference|default:"-" }}</td>
+                    <td class="text-break">{{ log.summary }}</td>
+                    <td class="text-break" style="min-width: 220px;">
+                        {% if log.details %}
+                            <div>{{ log.details }}</div>
+                        {% endif %}
+                        {% if log.before_data or log.after_data %}
+                            <details class="mt-1">
+                                <summary class="small text-primary" style="cursor: pointer;">لقطة التغيير</summary>
+                                {% if log.before_data %}
+                                    <div class="small text-muted mt-1">قبل: <code>{{ log.before_data }}</code></div>
+                                {% endif %}
+                                {% if log.after_data %}
+                                    <div class="small text-success mt-1">بعد: <code>{{ log.after_data }}</code></div>
+                                {% endif %}
+                            </details>
+                        {% elif not log.details %}
+                            -
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8" class="text-center text-muted">لا توجد سجلات مطابقة.</td>
+                    <td colspan="8" class="text-center text-muted py-4">لا توجد سجلات مطابقة.</td>
                 </tr>
                 {% endfor %}
             </tbody>
