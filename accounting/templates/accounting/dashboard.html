@@ -9,23 +9,25 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             font-family: 'Cairo', sans-serif;
         }
         body {
-            background-color: #f0f2f5;
+            background-color: #f1f5f9;
             color: #0f172a;
             margin: 0;
         }
-        .layout-wrapper {
+        .kasim-layout {
             display: flex;
+            flex-direction: row;
             min-height: 100vh;
+            width: 100%;
         }
-        .main-content {
+        .kasim-content {
             flex: 1;
             min-width: 0;
-            padding: 30px;
+            padding: 28px;
         }
         .page-header-title {
             color: #1e293b;
@@ -77,63 +79,62 @@
             color: #64748b;
             font-size: 0.92rem;
         }
+        @media print {
+            .kasim-sidebar, .no-print { display: none !important; }
+            .kasim-content { padding: 0; }
+            body { background: #fff; }
+        }
     </style>
-
-<style>
-  body { margin: 0; background: #f1f5f9; }
-  .kasim-layout { display: flex; flex-direction: row; min-height: 100vh; width: 100%; }
-  .kasim-content { flex: 1; min-width: 0; padding: 24px; }
-  @media print { .kasim-sidebar, .no-print { display: none !important; } .kasim-content { padding: 0; } }
-</style>
-
 </head>
 <body>
-<div class="layout-wrapper">
-    <div class="kasim-layout">{% include 'accounting/sidebar.html' %}<div class="kasim-content">
-
-    <main class="main-content">
-        <div class="report-header-box">
-            <div class="d-flex align-items-center gap-3">
-                <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM" class="report-logo">
-                <div>
-                    <h3 class="page-header-title mb-1">مرحباً بك في نظام KASIM المحاسبي</h3>
-                    <div class="text-muted">اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير</div>
+    <div class="kasim-layout">
+        {% include 'accounting/sidebar.html' %}
+        <main class="kasim-content">
+            <div class="report-header-box">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM" class="report-logo">
+                    <div>
+                        <h3 class="page-header-title mb-1">مرحباً بك في نظام KASIM المحاسبي</h3>
+                        <div class="text-muted">اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير</div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="quick-grid">
-            <a href="{% url 'financial_summary' %}" class="quick-card">
-                <div class="quick-title">ملخص الأرصدة</div>
-                <div class="quick-desc">استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل.</div>
-            </a>
-            <a href="{% url 'add_journal_entry' %}" class="quick-card">
-                <div class="quick-title">إضافة قيد يومية</div>
-                <div class="quick-desc">تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن.</div>
-            </a>
-            <a href="{% url 'fixed_assets_list' %}" class="quick-card">
-                <div class="quick-title">الأصول الثابتة</div>
-                <div class="quick-desc">إدارة الأصول الثابتة وجداول الإهلاك والترحيل المحاسبي.</div>
-            </a>
-            <a href="{% url 'audit_logs_list' %}" class="quick-card">
-                <div class="quick-title">سجل التدقيق</div>
-                <div class="quick-desc">مراجعة العمليات والقيود والتعديلات المنفذة على النظام.</div>
-            </a>
-            <a href="{% url 'income_statement' %}" class="quick-card">
-                <div class="quick-title">قائمة الدخل</div>
-                <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
-            </a>
-            <a href="{% url 'balance_sheet' %}" class="quick-card">
-                <div class="quick-title">الميزانية العمومية</div>
-                <div class="quick-desc">عرض المركز المالي للأصول والخصوم وحقوق الملكية.</div>
-            </a>
-        </div>
-    </main>
-</div>
-</div></div>
+            <div class="quick-grid">
+                <a href="{% url 'financial_summary' %}" class="quick-card">
+                    <div class="quick-title">ملخص الأرصدة</div>
+                    <div class="quick-desc">استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل.</div>
+                </a>
+                <a href="{% url 'trial_balance' %}" class="quick-card">
+                    <div class="quick-title">ميزان المراجعة</div>
+                    <div class="quick-desc">التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات.</div>
+                </a>
+                <a href="{% url 'general_ledger' %}" class="quick-card">
+                    <div class="quick-title">دفتر الأستاذ</div>
+                    <div class="quick-desc">متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب.</div>
+                </a>
+                <a href="{% url 'add_journal_entry' %}" class="quick-card">
+                    <div class="quick-title">إضافة قيد يومية</div>
+                    <div class="quick-desc">تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن.</div>
+                </a>
+                <a href="{% url 'fixed_assets_list' %}" class="quick-card">
+                    <div class="quick-title">الأصول الثابتة</div>
+                    <div class="quick-desc">إدارة الأصول الثابتة وجداول الإهلاك والترحيل المحاسبي.</div>
+                </a>
+                <a href="{% url 'audit_logs_list' %}" class="quick-card">
+                    <div class="quick-title">سجل التدقيق</div>
+                    <div class="quick-desc">مراجعة العمليات والقيود والتعديلات المنفذة على النظام.</div>
+                </a>
+                <a href="{% url 'income_statement' %}" class="quick-card">
+                    <div class="quick-title">قائمة الدخل</div>
+                    <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
+                </a>
+                <a href="{% url 'balance_sheet' %}" class="quick-card">
+                    <div class="quick-title">الميزانية العمومية</div>
+                    <div class="quick-desc">عرض المركز المالي للأصول والخصوم وحقوق الملكية.</div>
+                </a>
+            </div>
+        </main>
+    </div>
 </body>
 </html>
-<div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
-  <a href="{% url 'trial_balance' %}" style="padding:12px 18px; background:#0f172a; color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">ميزان المراجعة</a>
-  <a href="{% url 'general_ledger' %}" style="padding:12px 18px; background:#0284c7; color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">دفتر الأستاذ</a>
-</div>
