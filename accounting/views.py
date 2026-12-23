@@ -470,3 +470,48 @@ def post_depreciation(request, asset_id):
         _log_audit(request.user, 'depreciation_post', f'ترحيل إهلاك {asset.name} ({amount})')
         messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
     return redirect('fixed_assets_list')
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def users_list(request):
+    users = User.objects.order_by('username')
+    return render(request, 'accounting/users_list.html', {'users': users})
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def add_user(request):
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        is_staff = bool(request.POST.get('is_staff'))
+
+        if not username or not password:
+            messages.error(request, 'اسم المستخدم وكلمة المرور مطلوبان.')
+            return render(request, 'accounting/add_user.html')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'اسم المستخدم مستخدم مسبقاً.')
+            return render(request, 'accounting/add_user.html')
+
+        user = User.objects.create_user(username=username, password=password, is_staff=is_staff)
+        _log_audit(request.user, 'user_add', f'إضافة مستخدم: {user.username}')
+        messages.success(request, 'تم إنشاء المستخدم بنجاح.')
+        return redirect('users_list')
+
+    return render(request, 'accounting/add_user.html')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user == request.user:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
+            return redirect('users_list')
+        username = target_user.username
+        target_user.delete()
+        _log_audit(request.user, 'user_delete', f'حذف مستخدم: {username}')
+        messages.success(request, 'تم حذف المستخدم.')
+    return redirect('users_list')
