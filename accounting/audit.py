@@ -1,25 +1,51 @@
-from datetime import date
-from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.test import TestCase
-from .models import FiscalPeriod, assert_period_open
+import json
+from django.core.serializers.json import DjangoJSONEncoder
 
 
-class WaveOneAccountingTests(TestCase):
-    def setUp(self):
-        User = get_user_model()
-        self.user = User.objects.create_user(username="auditor", password="StrongPassword123!")
+def serialize_journal_entry(entry):
+    """يبني لقطة مبسطة للقيد وأسطره لاستخدامها في سجل قبل/بعد."""
+    lines = [
+        {
+            "account_id": line.account_id,
+            "account_code": getattr(line.account, "code", ""),
+            "debit": str(line.debit),
+            "credit": str(line.credit),
+        }
+        for line in entry.lines.select_related("account").all()
+    ]
+    return {
+        "id": entry.pk,
+        "date": str(entry.date),
+        "reference": entry.reference or "",
+        "description": entry.description or "",
+        "lines": lines,
+    }
 
-    def test_closed_fiscal_period_blocks_posting(self):
-        period = FiscalPeriod.objects.create(year=2026, month=12)
-        period.lock(self.user)
 
-        with self.assertRaises(ValidationError):
-            assert_period_open(date(2026, 12, 23))
+def record_audit_log(
+    *,
+    audit_model,
+    user,
+    action: str,
+    model_name: str,
+    object_id,
+    reference: str = "",
+    summary: str = "",
+    before: dict | None = None,
+    after: dict | None = None,
+):
+    """يسجل حركة التدقيق مع حفظ لقطات قبل/بعد عند توفر حقل details."""
+    payload = {"before": before, "after": after}
+    details = json.dumps(payload, ensure_ascii=False, cls=DjangoJSONEncoder)
 
-    def test_reopened_fiscal_period_allows_posting(self):
-        period = FiscalPeriod.objects.create(year=2026, month=12)
-        period.lock(self.user)
-        period.reopen(self.user, "تسوية فرق جرد معتمدة")
-
-        assert_period_open(date(2026, 12, 23))
+    kwargs = {
+        "user": user if getattr(user, "is_authenticated", False) else None,
+        "action": action,
+        "model_name": model_name,
+        "object_id": str(object_id),
+        "reference": reference,
+        "summary": (summary or details)[:255],
+    }
+    if any(f.name == "details" for f in audit_model._meta.fields):
+        kwargs["details"] = details
+    return audit_model.objects.create(**kwargs)

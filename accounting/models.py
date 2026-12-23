@@ -1,5 +1,7 @@
+from datetime import date as _date
 from decimal import Decimal
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -41,7 +43,7 @@ class FiscalPeriod(models.Model):
             return False
         if isinstance(target_date, str):
             try:
-                target_date = timezone.datetime.fromisoformat(target_date).date()
+                target_date = _date.fromisoformat(target_date)
             except ValueError:
                 return False
         return cls.objects.filter(
@@ -243,22 +245,20 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.get_action_display()} - {self.model_name} ({self.object_id})"
-    from django.conf import settings
-from django.core.exceptions import ValidationError
-from django.db import models
-from django.utils import timezone
 
 
 def assert_period_open(entry_date):
     """يرفع ValidationError إذا كانت الفترة الخاصة بتاريخ القيد مقفلة."""
     if not entry_date:
         return
-    locked = FiscalPeriod.objects.filter(
-        year=entry_date.year,
-        month=entry_date.month,
+    if isinstance(entry_date, str):
+        entry_date = _date.fromisoformat(entry_date)
+    locked_period = FiscalPeriod.objects.filter(
         is_closed=True,
-    ).exists()
-    if locked:
+        start_date__lte=entry_date,
+        end_date__gte=entry_date,
+    ).first()
+    if locked_period:
         raise ValidationError(
-            f"الفترة المحاسبية {entry_date.year}-{entry_date.month:02d} مقفلة ولا يُسمح بتعديل أو إضافة قيود فيها."
+            f"الفترة المحاسبية ({locked_period.name}) مقفلة ولا يُسمح بتعديل أو إضافة قيود فيها."
         )

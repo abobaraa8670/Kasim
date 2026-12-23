@@ -1,78 +1,47 @@
-﻿<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <title>ميزان المراجعة - KASIM</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-        .main { flex: 1; padding: 24px 32px; overflow-x: auto; }
-        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .badge { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
-        .ok { background: #dcfce7; color: #166534; }
-        .err { background: #fee2e2; color: #991b1b; }
-        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 14px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
-        th { background: #0f172a; color: #fff; font-weight: 600; }
-        tfoot td { background: #f8fafc; font-weight: 700; }
-        @media print { .no-print { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
-    </style>
-</head>
-<body>
-    {% include 'accounting/sidebar.html' %}
-    <main class="main">
-        <div class="card">
-            <div class="header">
-                <div>
-                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2></div>
-                    <span class="badge {% if is_balanced %}ok{% else %}err{% endif %}">
-                        {% if is_balanced %}متوازن{% else %}غير متوازن{% endif %}
-                    </span>
-                </div>
-                <div class="no-print">
-                    <button class="btn" onclick="window.print()">طباعة</button>
-                </div>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>رمز الحساب</th>
-                        <th>اسم الحساب</th>
-                        <th>النوع</th>
-                        <th>مجموع مدين</th>
-                        <th>مجموع دائن</th>
-                        <th>رصيد مدين</th>
-                        <th>رصيد دائن</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in rows %}
-                    <tr>
-                        <td>{{ row.code }}</td>
-                        <td>{{ row.name }}</td>
-                        <td>{{ row.account_type_label }}</td>
-                        <td>{{ row.debit }}</td>
-                        <td>{{ row.credit }}</td>
-                        <td>{{ row.balance_debit }}</td>
-                        <td>{{ row.balance_credit }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="7" style="text-align:center;">لا توجد حركات مسجلة.</td></tr>
-                    {% endfor %}
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="3">الإجمالي</td>
-                        <td>{{ total_debit }}</td>
-                        <td>{{ total_credit }}</td>
-                        <td>{{ total_balance_debit }}</td>
-                        <td>{{ total_balance_credit }}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </main>
-</body>
-</html>
+﻿@login_required
+def trial_balance(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    rows = []
+    total_debit = ZERO
+    total_credit = ZERO
+    total_balance_debit = ZERO
+    total_balance_credit = ZERO
+
+    for acc in accounts:
+        agg = JournalEntryLine.objects.filter(account=acc).aggregate(
+            debit_sum=Sum('debit'),
+            credit_sum=Sum('credit'),
+        )
+        debit = _to_decimal(agg.get('debit_sum'))
+        credit = _to_decimal(agg.get('credit_sum'))
+        if debit == ZERO and credit == ZERO:
+            continue
+
+        norm_type = _normalize_account_type(acc.account_type)
+        net = debit - credit
+        bal_debit = net.quantize(TWO_PLACES) if net > ZERO else ZERO
+        bal_credit = abs(net).quantize(TWO_PLACES) if net < ZERO else ZERO
+
+        total_debit += debit
+        total_credit += credit
+        total_balance_debit += bal_debit
+        total_balance_credit += bal_credit
+
+        rows.append({
+            'code': acc.code,
+            'name': acc.name,
+            'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
+            'debit': debit,
+            'credit': credit,
+            'balance_debit': bal_debit,
+            'balance_credit': bal_credit,
+        })
+
+    return render(request, 'accounting/trial_balance.html', {
+        'rows': rows,
+        'total_debit': total_debit.quantize(TWO_PLACES),
+        'total_credit': total_credit.quantize(TWO_PLACES),
+        'total_balance_debit': total_balance_debit.quantize(TWO_PLACES),
+        'total_balance_credit': total_balance_credit.quantize(TWO_PLACES),
+        'is_balanced': total_debit.quantize(TWO_PLACES) == total_credit.quantize(TWO_PLACES),
+    })

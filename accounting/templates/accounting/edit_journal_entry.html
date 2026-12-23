@@ -94,3 +94,25 @@ function addLineRow() {
 </script>
 </body>
 </html>
+# قبل التعديل:
+before_snapshot = serialize_journal_entry(entry)
+try:
+    assert_period_open(entry.date)
+    assert_period_open(form_date)
+except ValidationError as exc:
+    messages.error(request, exc.message)
+    return render(request, "accounting/journal_entry_form.html", context)
+
+# بعد تحديث القيد والأسطر:
+entry.refresh_from_db()
+_log_audit(
+    request,
+    "update",
+    "JournalEntry",
+    entry.pk,
+    entry.reference or "",
+    f"تعديل قيد يومي بتاريخ {form_date}",
+    f"البيان: {form_description} | الإجمالي: {total_debit}",
+    before=before_snapshot,
+    after=serialize_journal_entry(entry),
+)

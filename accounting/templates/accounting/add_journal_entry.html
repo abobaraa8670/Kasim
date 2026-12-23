@@ -540,3 +540,23 @@
 })();
 </script>
 {% endblock %}
+# قبل إنشاء القيد:
+try:
+    assert_period_open(date_str)
+except ValidationError as exc:
+    messages.error(request, exc.message)
+    return render(request, "accounting/journal_entry_form.html", context)
+
+# بعد إنشاء القيد والأسطر:
+entry.refresh_from_db()
+_log_audit(
+    request,
+    "create",
+    "JournalEntry",
+    entry.pk,
+    entry.reference or "",
+    f"إضافة قيد يومي بتاريخ {date_str}",
+    f"البيان: {description} | الإجمالي: {total_debit}",
+    before=None,
+    after=serialize_journal_entry(entry),
+)
