@@ -10,7 +10,7 @@ from django.utils import timezone
 from .models import (
     Account,
     AuditLog,
-    DepreciationEntry,
+    DepreciationSchedule,
     FixedAsset,
     FiscalPeriod,
     JournalEntry,
