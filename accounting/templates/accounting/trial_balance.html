@@ -1,126 +1,78 @@
-﻿{% extends 'accounting/base.html' %}
-
-{% block title %}ميزان المراجعة - Kasim{% endblock %}
-
-{% block page_heading %}ميزان المراجعة{% endblock %}
-
-{% block content %}
-<style>
-    .status-row {
-        margin-bottom: 16px;
-    }
-    .badge {
-        display: inline-block;
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-    .badge-ok {
-        background: #dcfce7;
-        color: #166534;
-        border: 1px solid #86efac;
-    }
-    .badge-err {
-        background: #fee2e2;
-        color: #991b1b;
-        border: 1px solid #fca5a5;
-    }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-    }
-    thead th {
-        background: #0f172a;
-        color: #ffffff;
-        padding: 12px;
-        text-align: right;
-        border: 1px solid #1e293b;
-    }
-    tbody td, tfoot td {
-        padding: 11px 12px;
-        border: 1px solid #e5e7eb;
-        vertical-align: middle;
-    }
-    tbody tr:nth-child(even) {
-        background: #f9fafb;
-    }
-    tfoot td {
-        background: #eef2f7;
-        font-weight: 700;
-    }
-    .num {
-        direction: ltr;
-        unicode-bidi: isolate;
-        text-align: left;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-    .empty-msg {
-        text-align: center;
-        color: #6b7280;
-        padding: 20px;
-    }
-    @media print {
-        thead {
-            display: table-header-group;
-        }
-        tr, td, th {
-            page-break-inside: avoid;
-        }
-        .badge {
-            border-color: #0f172a;
-        }
-    }
-</style>
-
-<div class="status-row">
-    {% if is_balanced %}
-        <span class="badge badge-ok">متوازن — إجمالي المدين يساوي إجمالي الدائن</span>
-    {% else %}
-        <span class="badge badge-err">غير متوازن — يوجد فرق بين المدين والدائن</span>
-    {% endif %}
-</div>
-
-<table>
-    <thead>
-        <tr>
-            <th>رمز الحساب</th>
-            <th>اسم الحساب</th>
-            <th>إجمالي المدين</th>
-            <th>إجمالي الدائن</th>
-            <th>الرصيد</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for row in rows %}
-            <tr>
-                <td class="num">{{ row.code|default:row.account.code }}</td>
-                <td>{{ row.name|default:row.account.name }}</td>
-                <td class="num">{{ row.debit }}</td>
-                <td class="num">{{ row.credit }}</td>
-                <td class="num">{{ row.balance }}</td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="5" class="empty-msg">لا توجد أرصدة أو حسابات لعرضها.</td>
-            </tr>
-        {% endfor %}
-    </tbody>
-    <tfoot>
-        <tr>
-            <td colspan="2">الإجمالي الكلي</td>
-            <td class="num">{{ total_debit }}</td>
-            <td class="num">{{ total_credit }}</td>
-            <td>
-                {% if is_balanced %}
-                    <span class="badge badge-ok">متوازن</span>
-                {% else %}
-                    <span class="badge badge-err">غير متوازن</span>
-                {% endif %}
-            </td>
-        </tr>
-    </tfoot>
-</table>
-{% endblock %}
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ميزان المراجعة - KASIM</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
+        .main { flex: 1; padding: 24px 32px; overflow-x: auto; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .badge { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+        .ok { background: #dcfce7; color: #166534; }
+        .err { background: #fee2e2; color: #991b1b; }
+        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+        th { background: #0f172a; color: #fff; font-weight: 600; }
+        tfoot td { background: #f8fafc; font-weight: 700; }
+        @media print { .no-print { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
+    </style>
+</head>
+<body>
+    <div class="no-print">{% include 'accounting/sidebar.html' %}</div>
+    <main class="main">
+        <div class="card">
+            <div class="header">
+                <div>
+                    <h2 style="margin:0;">ميزان المراجعة</h2>
+                    <span class="badge {% if is_balanced %}ok{% else %}err{% endif %}">
+                        {% if is_balanced %}متوازن{% else %}غير متوازن{% endif %}
+                    </span>
+                </div>
+                <div class="no-print">
+                    <button class="btn" onclick="window.print()">طباعة</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>رمز الحساب</th>
+                        <th>اسم الحساب</th>
+                        <th>النوع</th>
+                        <th>مجموع مدين</th>
+                        <th>مجموع دائن</th>
+                        <th>رصيد مدين</th>
+                        <th>رصيد دائن</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.code }}</td>
+                        <td>{{ row.name }}</td>
+                        <td>{{ row.account_type_label }}</td>
+                        <td>{{ row.debit }}</td>
+                        <td>{{ row.credit }}</td>
+                        <td>{{ row.balance_debit }}</td>
+                        <td>{{ row.balance_credit }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" style="text-align:center;">لا توجد حركات مسجلة.</td></tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">الإجمالي</td>
+                        <td>{{ total_debit }}</td>
+                        <td>{{ total_credit }}</td>
+                        <td>{{ total_balance_debit }}</td>
+                        <td>{{ total_balance_credit }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

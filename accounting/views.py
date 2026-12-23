@@ -580,6 +580,117 @@ def audit_logs_list(request):
         'date_to': date_to,
     })
 
+
+@login_required
+def trial_balance(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    rows = []
+    total_debit = ZERO
+    total_credit = ZERO
+    total_balance_debit = ZERO
+    total_balance_credit = ZERO
+
+    for acc in accounts:
+        agg = JournalEntryLine.objects.filter(account=acc).aggregate(
+            debit_sum=Sum('debit'),
+            credit_sum=Sum('credit'),
+        )
+        debit = _to_decimal(agg.get('debit_sum'))
+        credit = _to_decimal(agg.get('credit_sum'))
+        if debit == ZERO and credit == ZERO:
+            continue
+
+        norm_type = _normalize_account_type(acc.account_type)
+        net = debit - credit
+        bal_debit = net.quantize(TWO_PLACES) if net > ZERO else ZERO
+        bal_credit = abs(net).quantize(TWO_PLACES) if net < ZERO else ZERO
+
+        total_debit += debit
+        total_credit += credit
+        total_balance_debit += bal_debit
+        total_balance_credit += bal_credit
+
+        rows.append({
+            'code': acc.code,
+            'name': acc.name,
+            'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
+            'debit': debit,
+            'credit': credit,
+            'balance_debit': bal_debit,
+            'balance_credit': bal_credit,
+        })
+
+    return render(request, 'accounting/trial_balance.html', {
+        'rows': rows,
+        'total_debit': total_debit.quantize(TWO_PLACES),
+        'total_credit': total_credit.quantize(TWO_PLACES),
+        'total_balance_debit': total_balance_debit.quantize(TWO_PLACES),
+        'total_balance_credit': total_balance_credit.quantize(TWO_PLACES),
+        'is_balanced': total_debit.quantize(TWO_PLACES) == total_credit.quantize(TWO_PLACES),
+    })
+
+
+@login_required
+def general_ledger(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    account_id = (request.GET.get('account') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    selected_account = None
+    ledger_rows = []
+    running_balance = ZERO
+    total_debit = ZERO
+    total_credit = ZERO
+
+    if account_id:
+        selected_account = accounts.filter(pk=account_id).first()
+    elif accounts.exists():
+        selected_account = accounts.first()
+
+    if selected_account:
+        lines = JournalEntryLine.objects.select_related('entry').filter(
+            account=selected_account
+        ).order_by('entry__date', 'entry__id', 'id')
+
+        if date_from:
+            lines = lines.filter(entry__date__gte=date_from)
+        if date_to:
+            lines = lines.filter(entry__date__lte=date_to)
+
+        norm_type = _normalize_account_type(selected_account.account_type)
+        is_debit_normal = norm_type in ('asset', 'expense')
+
+        for line in lines:
+            debit = _to_decimal(line.debit)
+            credit = _to_decimal(line.credit)
+            total_debit += debit
+            total_credit += credit
+            if is_debit_normal:
+                running_balance = (running_balance + debit - credit).quantize(TWO_PLACES)
+            else:
+                running_balance = (running_balance + credit - debit).quantize(TWO_PLACES)
+
+            ledger_rows.append({
+                'date': line.entry.date,
+                'reference': line.entry.reference or f'JV-{line.entry.id}',
+                'description': line.entry.description,
+                'debit': debit,
+                'credit': credit,
+                'balance': running_balance,
+            })
+
+    return render(request, 'accounting/general_ledger.html', {
+        'accounts': accounts,
+        'selected_account': selected_account,
+        'ledger_rows': ledger_rows,
+        'total_debit': total_debit.quantize(TWO_PLACES),
+        'total_credit': total_credit.quantize(TWO_PLACES),
+        'ending_balance': running_balance,
+        'date_from': date_from,
+        'date_to': date_to,
+    })
+
 @login_required
 def logout_view(request):
     logout(request)
