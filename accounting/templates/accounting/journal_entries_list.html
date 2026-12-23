@@ -37,7 +37,7 @@
         <div class="main-content">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                 <div>
-                    <h3 class="fw-bold mb-1">قيود اليومية</h3>
+                    <div class="d-flex align-items-center gap-3 flex-wrap mb-3">{% include 'accounting/page_header_logo.html' %}<h3 class="fw-bold mb-1"></div>قيود اليومية</h3>
                     <p class="text-muted mb-0">استعراض القيود المحاسبية وتعديلها أو حذفها</p>
                 </div>
                 <a href="{% url 'add_journal_entry' %}" class="btn btn-success">+ إضافة قيد جديد</a>
