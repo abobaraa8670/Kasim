@@ -175,6 +175,12 @@ def _log_audit(request, action, model_name, object_id='', reference='', summary=
 
 
 @login_required
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
+
+@login_required
 def dashboard(request):
     return render(request, 'accounting/dashboard.html')
 
@@ -208,6 +214,98 @@ def financial_summary(request):
         'total_expense': total_expense,
         'net_income': net_income,
         'total_liabilities_and_equity': (total_liabilities + total_equity).quantize(TWO_PLACES),
+    })
+
+
+@login_required
+def trial_balance(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    rows = []
+    total_debit = ZERO
+    total_credit = ZERO
+    total_balance_debit = ZERO
+    total_balance_credit = ZERO
+
+    for acc in accounts:
+        agg = JournalEntryLine.objects.filter(account=acc).aggregate(
+            debit_sum=Sum('debit'),
+            credit_sum=Sum('credit'),
+        )
+        debit = _to_decimal(agg.get('debit_sum'))
+        credit = _to_decimal(agg.get('credit_sum'))
+        if debit == ZERO and credit == ZERO:
+            continue
+
+        norm_type = _normalize_account_type(acc.account_type)
+        net = debit - credit
+        bal_debit = net.quantize(TWO_PLACES) if net > ZERO else ZERO
+        bal_credit = abs(net).quantize(TWO_PLACES) if net < ZERO else ZERO
+
+        total_debit += debit
+        total_credit += credit
+        total_balance_debit += bal_debit
+        total_balance_credit += bal_credit
+
+        rows.append({
+            'code': acc.code,
+            'name': acc.name,
+            'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
+            'debit': debit,
+            'credit': credit,
+            'balance_debit': bal_debit,
+            'balance_credit': bal_credit,
+        })
+
+    return render(request, 'accounting/trial_balance.html', {
+        'rows': rows,
+        'total_debit': total_debit.quantize(TWO_PLACES),
+        'total_credit': total_credit.quantize(TWO_PLACES),
+        'total_balance_debit': total_balance_debit.quantize(TWO_PLACES),
+        'total_balance_credit': total_balance_credit.quantize(TWO_PLACES),
+        'is_balanced': total_debit.quantize(TWO_PLACES) == total_credit.quantize(TWO_PLACES),
+    })
+
+
+@login_required
+def general_ledger(request):
+    accounts = Account.objects.all().order_by('code', 'id')
+    selected_account_id = (request.GET.get('account') or '').strip()
+    date_from = (request.GET.get('date_from') or '').strip()
+    date_to = (request.GET.get('date_to') or '').strip()
+
+    lines_qs = JournalEntryLine.objects.select_related('entry', 'account').order_by(
+        'entry__date', 'entry__id', 'id'
+    )
+    selected_account = None
+    if selected_account_id:
+        selected_account = get_object_or_404(Account, pk=selected_account_id)
+        lines_qs = lines_qs.filter(account=selected_account)
+    if date_from:
+        lines_qs = lines_qs.filter(entry__date__gte=date_from)
+    if date_to:
+        lines_qs = lines_qs.filter(entry__date__lte=date_to)
+
+    running_balance = ZERO
+    entries = []
+    for line in lines_qs:
+        debit = _to_decimal(line.debit)
+        credit = _to_decimal(line.credit)
+        running_balance = (running_balance + debit - credit).quantize(TWO_PLACES)
+        entries.append({
+            'line': line,
+            'debit': debit,
+            'credit': credit,
+            'balance': running_balance,
+        })
+
+    return render(request, 'accounting/general_ledger.html', {
+        'accounts': accounts,
+        'selected_account': selected_account,
+        'selected_account_id': selected_account_id,
+        'date_from': date_from,
+        'date_to': date_to,
+        'entries': entries,
+        'closing_balance': running_balance,
     })
 
 
@@ -350,6 +448,12 @@ def delete_user(request, user_id):
 
 
 @login_required
+def journal_entries_list(request):
+    entries = JournalEntry.objects.prefetch_related('lines__account').order_by('-date', '-id')
+    return render(request, 'accounting/journal_entries_list.html', {'entries': entries})
+
+
+@login_required
 def add_journal_entry(request):
     accounts = Account.objects.all().order_by('code', 'id')
     context = {
@@ -398,7 +502,15 @@ def add_journal_entry(request):
                 entry = JournalEntry.objects.create(date=date_str, reference=reference, description=description)
                 for row in lines_data:
                     JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'create', 'JournalEntry', entry.pk, entry.reference or '', f'إضافة قيد يومي بتاريخ {date_str}', f'البيان: {description} | الإجمالي: {total_debit}')
+            _log_audit(
+                request,
+                'create',
+                'JournalEntry',
+                entry.pk,
+                entry.reference or '',
+                f'إضافة قيد يومي بتاريخ {date_str}',
+                f'البيان: {description} | الإجمالي: {total_debit}',
+            )
             messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
             return redirect('dashboard')
 
@@ -439,7 +551,10 @@ def edit_journal_entry(request, entry_id):
 
         total_debit = total_debit.quantize(TWO_PLACES)
         total_credit = total_credit.quantize(TWO_PLACES)
-        lock_msg = _locked_period_message(entry.date, 'تعديل القيد اليومي') or _locked_period_message(form_date, 'نقل القيد إلى فترة مقفلة')
+        lock_msg = (
+            _locked_period_message(entry.date, 'تعديل القيد اليومي')
+            or _locked_period_message(form_date, 'نقل القيد إلى فترة مقفلة')
+        )
 
         if lock_msg:
             messages.error(request, lock_msg)
@@ -456,7 +571,15 @@ def edit_journal_entry(request, entry_id):
                 entry.lines.all().delete()
                 for row in lines_data:
                     JournalEntryLine.objects.create(entry=entry, **row)
-            _log_audit(request, 'update', 'JournalEntry', entry.pk, entry.reference or '', f'تعديل قيد يومي بتاريخ {form_date}', f'البيان: {form_description} | الإجمالي: {total_debit}')
+            _log_audit(
+                request,
+                'update',
+                'JournalEntry',
+                entry.pk,
+                entry.reference or '',
+                f'تعديل قيد يومي بتاريخ {form_date}',
+                f'البيان: {form_description} | الإجمالي: {total_debit}',
+            )
             messages.success(request, 'تم تحديث القيد اليومي بنجاح.')
             return redirect('dashboard')
 
@@ -504,6 +627,30 @@ def add_fixed_asset(request):
         cost = _to_decimal(request.POST.get('cost'))
         salvage_value = _to_decimal(request.POST.get('salvage_value'))
         useful_life_years = int(request.POST.get('useful_life_years') or 0)
+
+        if not name or not code:
+            messages.error(request, 'يرجى إدخال اسم الأصل ورمزه.')
+        elif FixedAsset.objects.filter(code=code).exists():
+            messages.error(request, 'رمز الأصل موجود مسبقاً.')
+        elif cost <= ZERO or useful_life_years <= 0:
+            messages.error(request, 'يرجى إدخال تكلفة وعمر إنتاجي صحيحين.')
+        else:
+            asset = FixedAsset.objects.create(
+                name=name,
+                code=code,
+                asset_account=asset_account,
+                accumulated_depreciation_account=acc_dep_account,
+                expense_account=exp_account,
+                purchase_date=purchase_date,
+                cost=cost,
+                salvage_value=salvage_value,
+                useful_life_years=useful_life_years,
+            )
+            _log_audit(request, 'create', 'FixedAsset', asset.pk, asset.code, f'إضافة أصل ثابت: {asset.code}')
+            messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+            return redirect('fixed_assets_list')
+
+    return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
 
 
 @login_required
@@ -563,152 +710,22 @@ def audit_logs_list(request):
             Q(reference__icontains=q)
             | Q(summary__icontains=q)
             | Q(details__icontains=q)
-            | Q(object_id__icontains=q)
             | Q(user__username__icontains=q)
         )
 
-    model_names = AuditLog.objects.values_list('model_name', flat=True).distinct().order_by('model_name')
+    model_names = (
+        AuditLog.objects.values_list('model_name', flat=True)
+        .distinct()
+        .order_by('model_name')
+    )
 
     return render(request, 'accounting/audit_logs_list.html', {
-        'logs': logs[:300],
+        'logs': logs,
         'action': action,
         'model_name': model_name,
-        'model_names': model_names,
-        'action_choices': AuditLog.ACTION_CHOICES,
         'q': q,
         'date_from': date_from,
         'date_to': date_to,
+        'action_choices': AuditLog.ACTION_CHOICES,
+        'model_names': model_names,
     })
-
-
-@login_required
-def trial_balance(request):
-    accounts = Account.objects.all().order_by('code', 'id')
-    rows = []
-    total_debit = ZERO
-    total_credit = ZERO
-    total_balance_debit = ZERO
-    total_balance_credit = ZERO
-
-    for acc in accounts:
-        agg = JournalEntryLine.objects.filter(account=acc).aggregate(
-            debit_sum=Sum('debit'),
-            credit_sum=Sum('credit'),
-        )
-        debit = _to_decimal(agg.get('debit_sum'))
-        credit = _to_decimal(agg.get('credit_sum'))
-        if debit == ZERO and credit == ZERO:
-            continue
-
-        norm_type = _normalize_account_type(acc.account_type)
-        net = debit - credit
-        bal_debit = net.quantize(TWO_PLACES) if net > ZERO else ZERO
-        bal_credit = abs(net).quantize(TWO_PLACES) if net < ZERO else ZERO
-
-        total_debit += debit
-        total_credit += credit
-        total_balance_debit += bal_debit
-        total_balance_credit += bal_credit
-
-        rows.append({
-            'code': acc.code,
-            'name': acc.name,
-            'account_type_label': ACCOUNT_TYPE_LABELS.get(norm_type, acc.account_type),
-            'debit': debit,
-            'credit': credit,
-            'balance_debit': bal_debit,
-            'balance_credit': bal_credit,
-        })
-
-    return render(request, 'accounting/trial_balance.html', {
-        'rows': rows,
-        'total_debit': total_debit.quantize(TWO_PLACES),
-        'total_credit': total_credit.quantize(TWO_PLACES),
-        'total_balance_debit': total_balance_debit.quantize(TWO_PLACES),
-        'total_balance_credit': total_balance_credit.quantize(TWO_PLACES),
-        'is_balanced': total_debit.quantize(TWO_PLACES) == total_credit.quantize(TWO_PLACES),
-    })
-
-
-@login_required
-def general_ledger(request):
-    accounts = Account.objects.all().order_by('code', 'id')
-    account_id = (request.GET.get('account') or '').strip()
-    date_from = (request.GET.get('date_from') or '').strip()
-    date_to = (request.GET.get('date_to') or '').strip()
-
-    selected_account = None
-    ledger_rows = []
-    running_balance = ZERO
-    total_debit = ZERO
-    total_credit = ZERO
-
-    if account_id:
-        selected_account = accounts.filter(pk=account_id).first()
-    elif accounts.exists():
-        selected_account = accounts.first()
-
-    if selected_account:
-        lines = JournalEntryLine.objects.select_related('entry').filter(
-            account=selected_account
-        ).order_by('entry__date', 'entry__id', 'id')
-
-        if date_from:
-            lines = lines.filter(entry__date__gte=date_from)
-        if date_to:
-            lines = lines.filter(entry__date__lte=date_to)
-
-        norm_type = _normalize_account_type(selected_account.account_type)
-        is_debit_normal = norm_type in ('asset', 'expense')
-
-        for line in lines:
-            debit = _to_decimal(line.debit)
-            credit = _to_decimal(line.credit)
-            total_debit += debit
-            total_credit += credit
-            if is_debit_normal:
-                running_balance = (running_balance + debit - credit).quantize(TWO_PLACES)
-            else:
-                running_balance = (running_balance + credit - debit).quantize(TWO_PLACES)
-
-            ledger_rows.append({
-                'date': line.entry.date,
-                'reference': line.entry.reference or f'JV-{line.entry.id}',
-                'description': line.entry.description,
-                'debit': debit,
-                'credit': credit,
-                'balance': running_balance,
-            })
-
-    return render(request, 'accounting/general_ledger.html', {
-        'accounts': accounts,
-        'selected_account': selected_account,
-        'ledger_rows': ledger_rows,
-        'total_debit': total_debit.quantize(TWO_PLACES),
-        'total_credit': total_credit.quantize(TWO_PLACES),
-        'ending_balance': running_balance,
-        'date_from': date_from,
-        'date_to': date_to,
-    })
-
-@login_required
-def logout_view(request):
-    logout(request)
-    return redirect('login')
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
-from .models import JournalEntry
-
-
-@login_required
-def journal_entries_list(request):
-    entries = JournalEntry.objects.order_by("-date", "-id")
-    return render(
-        request,
-        "accounting/journal_entries_list.html",
-        {
-            "entries": entries,
-            "page_title": "عرض القيود اليومية - Kasim",
-            "page_heading": "عرض القيود اليومية",
-        },
-    )
