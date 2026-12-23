@@ -25,7 +25,7 @@
     <main class="main">
         <div class="card">
             <div class="header">
-                <h2 style="margin:0;">دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}</h2>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}</h2></div>
                 <button class="btn no-print" onclick="window.print()">طباعة</button>
             </div>
             <form method="get" class="filters no-print">

@@ -26,7 +26,7 @@
         <div class="card">
             <div class="header">
                 <div>
-                    <h2 style="margin:0;">ميزان المراجعة</h2>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2></div>
                     <span class="badge {% if is_balanced %}ok{% else %}err{% endif %}">
                         {% if is_balanced %}متوازن{% else %}غير متوازن{% endif %}
                     </span>

@@ -131,7 +131,7 @@
     <main class="main-content">
         <div class="card">
             <div class="top">
-                <h1>إدارة المستخدمين</h1>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h1>إدارة المستخدمين</h1></div>
                 <a class="btn-add" href="{% url 'add_user' %}">+ إضافة مستخدم</a>
             </div>
             {% if messages %}
