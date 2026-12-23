@@ -249,41 +249,6 @@ from django.db import models
 from django.utils import timezone
 
 
-class FiscalPeriod(models.Model):
-    year = models.PositiveIntegerField()
-    month = models.PositiveSmallIntegerField()  # 1..12
-    is_closed = models.BooleanField(default=False)
-    closed_at = models.DateTimeField(null=True, blank=True)
-    closed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="closed_fiscal_periods",
-    )
-    reopen_reason = models.CharField(max_length=255, blank=True)
-
-    class Meta:
-        unique_together = ("year", "month")
-        ordering = ["-year", "-month"]
-
-    def __str__(self):
-        state = "مقفلة" if self.is_closed else "مفتوحة"
-        return f"{self.year}-{self.month:02d} ({state})"
-
-    def lock(self, user):
-        self.is_closed = True
-        self.closed_at = timezone.now()
-        self.closed_by = user
-        self.save(update_fields=["is_closed", "closed_at", "closed_by"])
-
-    def reopen(self, user, reason: str):
-        self.is_closed = False
-        self.reopen_reason = reason.strip()
-        self.closed_by = user
-        self.save(update_fields=["is_closed", "reopen_reason", "closed_by"])
-
-
 def assert_period_open(entry_date):
     """يرفع ValidationError إذا كانت الفترة الخاصة بتاريخ القيد مقفلة."""
     if not entry_date:
