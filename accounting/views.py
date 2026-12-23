@@ -515,3 +515,33 @@ def delete_user(request, user_id):
         _log_audit(request.user, 'user_delete', f'حذف مستخدم: {username}')
         messages.success(request, 'تم حذف المستخدم.')
     return redirect('users_list')
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def audit_logs_list(request):
+    logs = AuditLog.objects.select_related('user').order_by('-timestamp')
+    action = request.GET.get('action', '').strip()
+    user_id = request.GET.get('user', '').strip()
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+
+    if action:
+        logs = logs.filter(action__icontains=action)
+    if user_id.isdigit():
+        logs = logs.filter(user_id=int(user_id))
+    if date_from:
+        logs = logs.filter(timestamp__date__gte=date_from)
+    if date_to:
+        logs = logs.filter(timestamp__date__lte=date_to)
+
+    return render(
+        request,
+        'accounting/audit_logs.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from,
+            'date_to': date_to,
+        },
+    )
