@@ -1,22 +1,24 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>ميزان المراجعة - KASIM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الميزانية العمومية - KASIM</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-        .main { flex: 1; padding: 24px 32px; overflow-x: auto; }
-        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .main { flex: 1; min-width: 0; padding: 24px 32px; overflow-x: auto; }
+        .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
         .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-        .balanced { background: #dcfce7; color: #166534; }
-        .unbalanced { background: #fee2e2; color: #991b1b; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
-        th { background: #0f172a; color: #fff; font-weight: 600; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .section-box { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
+        .section-title { background: #0f172a; color: #fff; padding: 12px 16px; font-weight: 700; margin: 0; font-size: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+        th { background: #f8fafc; color: #0f172a; font-weight: 700; }
         tfoot td { background: #f8fafc; font-weight: 700; }
+        .summary-bar { margin-top: 18px; padding: 14px 18px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-weight: 700; }
         @media print { .no-print { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
     </style>
 </head>
@@ -27,56 +29,115 @@
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                     {% include 'accounting/page_header_logo.html' %}
-                    <h2 style="margin:0;">ميزان المراجعة</h2>
+                    <h2 style="margin:0;">الميزانية العمومية</h2>
                 </div>
                 <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
             </div>
 
-            {% if is_balanced %}
-                <div class="badge balanced">الميزان متوازن</div>
-            {% else %}
-                <div class="badge unbalanced">تنبيه: الميزان غير متوازن</div>
-            {% endif %}
+            <div class="grid-2">
+                <div class="section-box">
+                    <h3 class="section-title">الأصول</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم الحساب</th>
+                                <th>اسم الحساب</th>
+                                <th>الرصيد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in assets %}
+                            <tr>
+                                <td>{{ item.code }}</td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.balance }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" style="text-align:center;color:#64748b;padding:18px;">لا توجد حسابات أصول مسجلة.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">إجمالي الأصول</td>
+                                <td>{{ total_assets|default:"0.00" }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>رقم الحساب</th>
-                        <th>اسم الحساب</th>
-                        <th>النوع</th>
-                        <th>إجمالي مدين</th>
-                        <th>إجمالي دائن</th>
-                        <th>رصيد مدين</th>
-                        <th>رصيد دائن</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in rows %}
-                    <tr>
-                        <td>{{ row.code }}</td>
-                        <td>{{ row.name }}</td>
-                        <td>{{ row.account_type_label }}</td>
-                        <td>{{ row.debit }}</td>
-                        <td>{{ row.credit }}</td>
-                        <td>{{ row.balance_debit }}</td>
-                        <td>{{ row.balance_credit }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" style="text-align:center;color:#64748b;padding:20px;">لا توجد حسابات بحركات مرحلة.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="3">الإجمالي</td>
-                        <td>{{ total_debit }}</td>
-                        <td>{{ total_credit }}</td>
-                        <td>{{ total_balance_debit }}</td>
-                        <td>{{ total_balance_credit }}</td>
-                    </tr>
-                </tfoot>
-            </table>
+                <div style="display:flex;flex-direction:column;gap:20px;">
+                    <div class="section-box">
+                        <h3 class="section-title">الخصوم</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الحساب</th>
+                                    <th>اسم الحساب</th>
+                                    <th>الرصيد</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in liabilities %}
+                                <tr>
+                                    <td>{{ item.code }}</td>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.balance }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align:center;color:#64748b;padding:18px;">لا توجد حسابات خصوم مسجلة.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2">إجمالي الخصوم</td>
+                                    <td>{{ total_liabilities|default:"0.00" }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="section-box">
+                        <h3 class="section-title">حقوق الملكية</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الحساب</th>
+                                    <th>اسم الحساب</th>
+                                    <th>الرصيد</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in equity %}
+                                <tr>
+                                    <td>{{ item.code }}</td>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.balance }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" style="text-align:center;color:#64748b;padding:18px;">لا توجد حسابات حقوق ملكية مسجلة.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2">إجمالي حقوق الملكية</td>
+                                    <td>{{ total_equity|default:"0.00" }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-bar">
+                <span>إجمالي الأصول: {{ total_assets|default:"0.00" }}</span>
+                <span>إجمالي الخصوم وحقوق الملكية: {{ total_liabilities_and_equity|default:total_equity|default:"0.00" }}</span>
+            </div>
         </div>
     </main>
 </body>
