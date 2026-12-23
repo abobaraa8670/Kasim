@@ -695,3 +695,20 @@ def general_ledger(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from .models import JournalEntry
+
+
+@login_required
+def journal_entries_list(request):
+    entries = JournalEntry.objects.order_by("-date", "-id")
+    return render(
+        request,
+        "accounting/journal_entries_list.html",
+        {
+            "entries": entries,
+            "page_title": "عرض القيود اليومية - Kasim",
+            "page_heading": "عرض القيود اليومية",
+        },
+    )

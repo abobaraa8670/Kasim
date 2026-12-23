@@ -10,6 +10,7 @@ urlpatterns = [
         name='login',
     ),
     path('logout/', views.logout_view, name='logout'),
+    path('journal/', views.journal_entries_list, name='journal_entries_list'),
     path('journal/add/', views.add_journal_entry, name='add_journal_entry'),
     path('journal/<int:entry_id>/edit/', views.edit_journal_entry, name='edit_journal_entry'),
     path('journal/<int:entry_id>/delete/', views.delete_journal_entry, name='delete_journal_entry'),

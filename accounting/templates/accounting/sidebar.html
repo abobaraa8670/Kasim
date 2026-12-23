@@ -102,6 +102,8 @@
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}"
                href="{% url 'add_journal_entry' %}">إضافة قيد يومية</a>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'journal_entries_list' %}active{% endif %}"
+               href="{% url 'journal_entries_list' %}">عرض القيود اليومية</a>
         </li>
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}"
