@@ -4,20 +4,26 @@
     <meta charset="UTF-8">
     <title>دفتر الأستاذ - KASIM</title>
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
         .main { flex: 1; padding: 24px 32px; overflow-x: auto; }
         .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
         .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
         .filters label { display: block; font-size: 13px; margin-bottom: 4px; color: #475569; }
-        .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
-        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 160px; }
+        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-outline { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
         th { background: #0f172a; color: #fff; font-weight: 600; }
+        .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
         tfoot td { background: #f8fafc; font-weight: 700; }
-        @media print { .no-print { display: none !important; } body { background: #fff; } .card { box-shadow: none; } }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; }
+            .card { box-shadow: none; padding: 0; }
+        }
     </style>
 </head>
 <body>
@@ -25,13 +31,20 @@
     <main class="main">
         <div class="card">
             <div class="header">
-                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}</h2></div>
-                <button class="btn no-print" onclick="window.print()">طباعة</button>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    {% include 'accounting/page_header_logo.html' %}
+                    <h2 style="margin:0;">
+                        دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
+                    </h2>
+                </div>
+                <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
             </div>
+
             <form method="get" class="filters no-print">
                 <div>
-                    <label>الحساب</label>
-                    <select name="account">
+                    <label for="account">الحساب</label>
+                    <select id="account" name="account">
+                        <option value="">كل الحسابات</option>
                         {% for acc in accounts %}
                         <option value="{{ acc.id }}" {% if selected_account and acc.id == selected_account.id %}selected{% endif %}>
                             {{ acc.code }} - {{ acc.name }}
@@ -40,15 +53,17 @@
                     </select>
                 </div>
                 <div>
-                    <label>من تاريخ</label>
-                    <input type="date" name="date_from" value="{{ date_from }}">
+                    <label for="date_from">من تاريخ</label>
+                    <input id="date_from" type="date" name="date_from" value="{{ date_from|default:'' }}">
                 </div>
                 <div>
-                    <label>إلى تاريخ</label>
-                    <input type="date" name="date_to" value="{{ date_to }}">
+                    <label for="date_to">إلى تاريخ</label>
+                    <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
                 </div>
                 <button type="submit" class="btn">عرض</button>
+                <a href="{% url 'general_ledger' %}" class="btn btn-outline">إعادة تعيين</a>
             </form>
+
             <table>
                 <thead>
                     <tr>
@@ -63,23 +78,25 @@
                 <tbody>
                     {% for row in ledger_rows %}
                     <tr>
-                        <td>{{ row.date }}</td>
-                        <td>{{ row.reference }}</td>
-                        <td>{{ row.description }}</td>
-                        <td>{{ row.debit }}</td>
-                        <td>{{ row.credit }}</td>
-                        <td>{{ row.balance }}</td>
+                        <td class="num">{{ row.date|date:"Y-m-d"|default:row.date }}</td>
+                        <td>{{ row.reference|default:"-" }}</td>
+                        <td>{{ row.description|default:"-" }}</td>
+                        <td class="num">{{ row.debit|default:"0.00" }}</td>
+                        <td class="num">{{ row.credit|default:"0.00" }}</td>
+                        <td class="num">{{ row.balance|default:"0.00" }}</td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="6" style="text-align:center;">لا توجد حركات لهذا الحساب.</td></tr>
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">لا توجد حركات لهذا الحساب.</td>
+                    </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot>
                     <tr>
                         <td colspan="3">الإجمالي / الرصيد الختامي</td>
-                        <td>{{ total_debit }}</td>
-                        <td>{{ total_credit }}</td>
-                        <td>{{ ending_balance }}</td>
+                        <td class="num">{{ total_debit|default:"0.00" }}</td>
+                        <td class="num">{{ total_credit|default:"0.00" }}</td>
+                        <td class="num">{{ ending_balance|default:"0.00" }}</td>
                     </tr>
                 </tfoot>
             </table>
