@@ -146,10 +146,18 @@
             }
         }
     </style>
+
+<style>
+  body { margin: 0; background: #f1f5f9; }
+  .kasim-layout { display: flex; flex-direction: row; min-height: 100vh; width: 100%; }
+  .kasim-content { flex: 1; min-width: 0; padding: 24px; }
+  @media print { .kasim-sidebar, .no-print { display: none !important; } .kasim-content { padding: 0; } }
+</style>
+
 </head>
 <body>
     <div class="layout-wrapper">
-        {% include 'accounting/sidebar.html' %}
+        <div class="kasim-layout">{% include 'accounting/sidebar.html' %}<div class="kasim-content">
         <main class="main-content">
             <div class="card">
                 <div class="top">
@@ -272,5 +280,6 @@
         <span>نظام KASIM المحاسبي</span>
         <span>تمت الطباعة في: {% now "Y-m-d H:i" %}</span>
     </div>
+</div></div>
 </body>
 </html>

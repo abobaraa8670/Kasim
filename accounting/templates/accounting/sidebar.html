@@ -1,62 +1,126 @@
-﻿<aside class="sidebar bg-dark text-white p-3" dir="rtl" style="min-height: 100vh; width: 250px;">
-    <div class="d-flex align-items-center mb-4 pb-2 border-bottom border-secondary">
-        <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="rounded me-2" style="width: 36px; height: 36px; object-fit: cover;">
-        <span class="fw-bold fs-5">KASIM</span>
+﻿{% load static %}
+<aside class="kasim-sidebar" dir="rtl">
+    <style>
+        .kasim-sidebar {
+            width: 250px;
+            min-width: 250px;
+            min-height: 100vh;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-shrink: 0;
+            box-shadow: -2px 0 12px rgba(15, 23, 42, 0.12);
+        }
+        .kasim-sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .kasim-sidebar-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .kasim-sidebar-brand span {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+        .kasim-sidebar-nav {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .kasim-sidebar-link {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .kasim-sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        .kasim-sidebar-link.active {
+            background: #0284c7;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .kasim-sidebar-divider {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .kasim-sidebar-logout {
+            color: #fca5a5;
+        }
+        .kasim-sidebar-logout:hover {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fecaca;
+        }
+    </style>
+
+    <div class="kasim-sidebar-brand">
+        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
+        <span>KASIM</span>
     </div>
 
-    <ul class="nav nav-pills flex-column gap-1">
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
-               href="{% url 'dashboard' %}">
-                لوحة التحكم
-            </a>
+    <ul class="kasim-sidebar-nav">
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               href="{% url 'dashboard' %}">لوحة التحكم</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}"
-               href="{% url 'add_journal_entry' %}">
-                إضافة قيد يومية
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}"
+               href="{% url 'add_journal_entry' %}">إضافة قيد يومية</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}"
-               href="{% url 'financial_summary' %}">
-                ملخص الأرصدة
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}"
+               href="{% url 'financial_summary' %}">ملخص الأرصدة</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}"
-               href="{% url 'income_statement' %}">
-                قائمة الدخل
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'trial_balance' %}active{% endif %}"
+               href="{% url 'trial_balance' %}">ميزان المراجعة</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}"
-               href="{% url 'balance_sheet' %}">
-                الميزانية العمومية
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'general_ledger' %}active{% endif %}"
+               href="{% url 'general_ledger' %}">دفتر الأستاذ</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}"
-               href="{% url 'fixed_assets_list' %}">
-                الأصول الثابتة
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}"
+               href="{% url 'income_statement' %}">قائمة الدخل</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}"
-               href="{% url 'users_list' %}">
-                المستخدمون
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}"
+               href="{% url 'balance_sheet' %}">الميزانية العمومية</a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
-               href="{% url 'audit_logs_list' %}">
-                سجل التدقيق
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}"
+               href="{% url 'fixed_assets_list' %}">الأصول الثابتة</a>
         </li>
-        <li class="nav-item mt-3 pt-2 border-top border-secondary">
-            <a class="nav-link text-danger" href="{% url 'logout' %}">
-                تسجيل الخروج
-            </a>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}"
+               href="{% url 'users_list' %}">المستخدمون</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
+               href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
+        </li>
+        <li class="kasim-sidebar-divider">
+            <a class="kasim-sidebar-link kasim-sidebar-logout" href="{% url 'logout' %}">تسجيل الخروج</a>
         </li>
     </ul>
 </aside>
