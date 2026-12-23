@@ -38,18 +38,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-        }
-        .brand-title img {
-            width: 48px;
-            height: 48px;
-            max-width: 48px;
-            max-height: 48px;
-            flex: 0 0 48px;
-            object-fit: contain;
-            background-color: #ffffff;
-            padding: 3px;
-            border-radius: 8px;
-            display: block;
+            flex-wrap: wrap;
         }
         h1 {
             margin: 0;
@@ -103,7 +92,7 @@
             <div class="card">
                 <div class="top">
                     <div class="brand-title">
-                        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
+                        {% include 'accounting/page_header_logo.html' %}
                         <div>
                             <h1>{% block page_heading %}التقرير المحاسبي{% endblock %}</h1>
                         </div>
