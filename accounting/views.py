@@ -437,3 +437,36 @@ def add_fixed_asset(request):
         name = (request.POST.get('name') or '').strip()
         cost = _to_decimal(request.POST.get('cost'))
         useful_life_months
+@login_required
+@transaction.atomic
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(FixedAsset, pk=asset_id)
+    if request.method == 'POST':
+        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
+        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('fixed_assets_list')
+
+        amount = _to_decimal(getattr(asset, 'monthly_depreciation', Decimal('0.00')))
+        if amount <= Decimal('0.00'):
+            messages.error(request, 'قيمة الإهلاك الشهري غير صالحة للترحيل.')
+            return redirect('fixed_assets_list')
+
+        already_posted = DepreciationSchedule.objects.filter(
+            asset=asset,
+            period_date=period_date,
+        ).exists()
+        if already_posted:
+            messages.warning(request, 'تم ترحيل إهلاك هذا الأصل لنفس الفترة مسبقاً.')
+            return redirect('fixed_assets_list')
+
+        DepreciationSchedule.objects.create(
+            asset=asset,
+            period_date=period_date,
+            amount=amount,
+            posted_by=request.user,
+        )
+        _log_audit(request.user, 'depreciation_post', f'ترحيل إهلاك {asset.name} ({amount})')
+        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
+    return redirect('fixed_assets_list')
