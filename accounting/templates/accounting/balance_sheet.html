@@ -1,8 +1,10 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="{% static 'accounting/images/kasim_logo.jpg' %}">
     <title>الميزانية العمومية - KASIM</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -11,6 +13,9 @@
         .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
         .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
         .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+        .balanced { background: #dcfce7; color: #166534; }
+        .unbalanced { background: #fee2e2; color: #991b1b; }
         .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
         .section-box { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
         .section-title { background: #0f172a; color: #fff; padding: 12px 16px; font-weight: 700; margin: 0; font-size: 1rem; }
@@ -33,6 +38,12 @@
                 </div>
                 <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
             </div>
+
+            {% if is_balanced %}
+                <div class="badge balanced">الميزانية متوازنة</div>
+            {% else %}
+                <div class="badge unbalanced">تنبيه: فرق الميزانية {{ balance_diff|default:"0.00" }}</div>
+            {% endif %}
 
             <div class="grid-2">
                 <div class="section-box">
@@ -125,8 +136,12 @@
                             </tbody>
                             <tfoot>
                                 <tr>
+                                    <td colspan="2">صافي الربح / الخسارة المرحل</td>
+                                    <td>{{ net_income|default:"0.00" }}</td>
+                                </tr>
+                                <tr>
                                     <td colspan="2">إجمالي حقوق الملكية</td>
-                                    <td>{{ total_equity|default:"0.00" }}</td>
+                                    <td>{{ total_equity_final|default:total_equity|default:"0.00" }}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -136,7 +151,7 @@
 
             <div class="summary-bar">
                 <span>إجمالي الأصول: {{ total_assets|default:"0.00" }}</span>
-                <span>إجمالي الخصوم وحقوق الملكية: {{ total_liabilities_and_equity|default:total_equity|default:"0.00" }}</span>
+                <span>إجمالي الخصوم وحقوق الملكية: {{ total_liabilities_and_equity|default:"0.00" }}</span>
             </div>
         </div>
     </main>
