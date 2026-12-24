@@ -1,116 +1,61 @@
-{% extends 'accounting/base.html' %}
+﻿{% extends "accounting/base.html" %}
 
-{% block title %}سجل التدقيق المحاسبي{% endblock %}
+{% block title %}سجل التدقيق - Kasim{% endblock %}
 
 {% block content %}
-<div class="container py-4" dir="rtl">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">سجل التدقيق المحاسبي</h2>
-        <div class="d-flex gap-2">
-            <a href="{% url 'audit_logs_list' %}" class="btn btn-outline-secondary btn-sm">إعادة تعيين</a>
-            <a href="{% url 'dashboard' %}" class="btn btn-outline-dark btn-sm">العودة للوحة التحكم</a>
-        </div>
-    </div>
+<div class="card" style="background:#fff;padding:20px;border-radius:10px;">
+  <h2 style="margin-top:0;">سجل التدقيق</h2>
 
-    <form method="get" class="row g-2 mb-4">
-        <div class="col-md-2">
-            <select name="action" class="form-select">
-                <option value="">كل الإجراءات</option>
-                {% for val, label in action_choices %}
-                    <option value="{{ val }}" {% if action|default:'' == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-2">
-            <select name="model_name" class="form-select">
-                <option value="">كل النماذج</option>
-                {% for m in model_names %}
-                    <option value="{{ m }}" {% if model_name|default:'' == m %}selected{% endif %}>{{ m }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-2">
-            <input type="date" name="date_from" value="{{ date_from|default:'' }}" class="form-control">
-        </div>
-        <div class="col-md-2">
-            <input type="date" name="date_to" value="{{ date_to|default:'' }}" class="form-control">
-        </div>
-        <div class="col-md-2">
-            <input type="text" name="q" value="{{ q|default:'' }}" class="form-control" placeholder="بحث بالمرجع أو المستخدم أو الملخص">
-        </div>
-        <div class="col-md-2 d-grid">
-            <button type="submit" class="btn btn-primary">تصفية</button>
-        </div>
-    </form>
+  <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+    <input type="text" name="action" value="{{ action }}" placeholder="نوع العملية" style="padding:8px 10px;" />
+    <input type="text" name="user" value="{{ user_id }}" placeholder="رقم المستخدم (ID)" style="padding:8px 10px;" />
+    <input type="date" name="date_from" value="{{ date_from }}" style="padding:8px 10px;" />
+    <input type="date" name="date_to" value="{{ date_to }}" style="padding:8px 10px;" />
+    <button type="submit" style="padding:8px 14px;cursor:pointer;">تصفية</button>
+    <a href="{% url 'audit_logs_list' %}" style="padding:8px 12px;">إعادة ضبط</a>
+  </form>
 
-    <div class="table-responsive">
-        
-<div id="audit-time-picker" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:10px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
-  <label for="auditTimeDropdown" style="font-weight:700;">سجلات الفترة المحددة:</label>
-  <select id="auditTimeDropdown" style="min-width:280px;flex:1 1 280px;padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;">
-    <option value="">اختر سجلاً من الفترة المحددة...</option>
-  </select>
-  <select id="auditColDropdown" style="padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;">
-    <option value="all">كل الأعمدة</option>
-    <option value="0">الوقت</option>
-    <option value="1">المستخدم</option>
-    <option value="2">الإجراء</option>
-    <option value="3">النموذج</option>
-    <option value="4">المعرّف</option>
-    <option value="5">المرجع</option>
-    <option value="6">الملخص</option>
-    <option value="7">التفاصيل</option>
-  </select>
-</div>
-<table class="table table-bordered table-striped table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th class="text-nowrap">الوقت</th>
-                    <th>المستخدم</th>
-                    <th>الإجراء</th>
-                    <th>النموذج</th>
-                    <th>المعرّف</th>
-                    <th>المرجع</th>
-                    <th>الملخص</th>
-                    <th>التفاصيل</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for log in logs %}
-                <tr>
-                    <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i" }}</td>
-                    <td>{{ log.user.username|default:"النظام" }}</td>
-                    <td class="text-nowrap">{{ log.get_action_display }}</td>
-                    <td>{{ log.model_name }}</td>
-                    <td>{{ log.object_id|default:"-" }}</td>
-                    <td class="text-nowrap">{{ log.reference|default:"-" }}</td>
-                    <td class="text-break">{{ log.summary }}</td>
-                    <td class="text-break" style="min-width: 220px;">
-                        {% if log.details %}
-                            <div>{{ log.details }}</div>
-                        {% endif %}
-                        {% if log.before_data or log.after_data %}
-                            <details class="mt-1">
-                                <summary class="small text-primary" style="cursor: pointer;">لقطة التغيير</summary>
-                                {% if log.before_data %}
-                                    <div class="small text-muted mt-1">قبل: <code>{{ log.before_data }}</code></div>
-                                {% endif %}
-                                {% if log.after_data %}
-                                    <div class="small text-success mt-1">بعد: <code>{{ log.after_data }}</code></div>
-                                {% endif %}
-                            </details>
-                        {% elif not log.details %}
-                            -
-                        {% endif %}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">لا توجد سجلات مطابقة.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;text-align:right;">
+      <thead>
+        <tr style="border-bottom:2px solid #e5e7eb;">
+          <th style="padding:10px;">#</th>
+          <th style="padding:10px;">المستخدم</th>
+          <th style="padding:10px;">الإجراء</th>
+          <th style="padding:10px;">النموذج</th>
+          <th style="padding:10px;">التفاصيل</th>
+          <th style="padding:10px;">التاريخ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:10px;">{{ log.id }}</td>
+          <td style="padding:10px;">
+            {% if log.user %}
+              {{ log.user.get_username }}
+            {% else %}
+              النظام
+            {% endif %}
+          </td>
+          <td style="padding:10px;">{{ log.action|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.model_name|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.summary|default:log.details|default:"-" }}</td>
+          <td style="padding:10px;">
+            {% if log.created_at %}
+              {{ log.created_at|date:"Y-m-d H:i" }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="padding:16px;text-align:center;">لا توجد سجلات تدقيق مطابقة.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
