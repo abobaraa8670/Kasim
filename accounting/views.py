@@ -503,10 +503,41 @@ def balance_sheet(request):
 
 @login_required
 def fixed_assets_list(request):
-    assets = FixedAsset.objects.order_by('-id')
-    return render(request, 'accounting/fixed_assets_list.html', {'assets': assets})
+    assets = list(FixedAsset.objects.prefetch_related('schedules').order_by('-id'))
+    rows = []
+    total_cost = Decimal('0.00')
+    total_depreciated = Decimal('0.00')
+    total_net_book_value = Decimal('0.00')
 
+    for asset in assets:
+        schedules = list(asset.schedules.order_by('-period_date', '-id')) if hasattr(asset, 'schedules') else []
+        dep_sum = sum((_to_decimal(getattr(s, 'amount', Decimal('0.00'))) for s in schedules), Decimal('0.00'))
+        cost_val = _to_decimal(getattr(asset, 'cost', Decimal('0.00')))
+        nbv = cost_val - dep_sum
 
+        rows.append(
+            {
+                'asset': asset,
+                'schedules': schedules,
+                'accumulated_depreciation': dep_sum,
+                'net_book_value': nbv,
+            }
+        )
+        total_cost += cost_val
+        total_depreciated += dep_sum
+        total_net_book_value += nbv
+
+    return render(
+        request,
+        'accounting/fixed_assets_list.html',
+        {
+            'assets': assets,
+            'rows': rows,
+            'total_cost': total_cost,
+            'total_depreciated': total_depreciated,
+            'total_net_book_value': total_net_book_value,
+        },
+    )
 @login_required
 def add_fixed_asset(request):
     accounts = Account.objects.order_by('code')
