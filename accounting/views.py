@@ -43,17 +43,30 @@ def _locked_period_message(entry_date, action_label='العملية'):
     return None
 
 
-def _log_audit(user, action, details=''):
-    AuditLog.objects.create(
-        user=user if getattr(user, 'is_authenticated', False) else None,
-        action=action,
-        details=details,
-    )
+def _log_audit(user, action, summary='', model_name='Accounting', object_id='', reference=''):
+    field_names = {f.name for f in AuditLog._meta.fields}
+    kwargs = {}
+    if 'user' in field_names:
+        kwargs['user'] = user if getattr(user, 'is_authenticated', False) else None
+    if 'action' in field_names:
+        kwargs['action'] = action
+    if 'model_name' in field_names:
+        kwargs['model_name'] = model_name
+    if 'object_id' in field_names:
+        kwargs['object_id'] = str(object_id)
+    if 'reference' in field_names:
+        kwargs['reference'] = str(reference)
+    if 'summary' in field_names:
+        kwargs['summary'] = summary
+    if 'details' in field_names:
+        kwargs['details'] = summary
+    if kwargs:
+        AuditLog.objects.create(**kwargs)
 
 
 @login_required
 def logout_view(request):
-    _log_audit(request.user, 'logout', 'تسجيل خروج من النظام')
+    _log_audit(request.user, 'post', 'تسجيل خروج من النظام', model_name='User')
     logout(request)
     return redirect('login')
 
@@ -129,7 +142,6 @@ def add_journal_entry(request):
         entry = JournalEntry.objects.create(
             date=entry_date,
             description=description,
-            created_by=request.user,
         )
         for account, dr_val, cr_val in lines_data:
             JournalEntryLine.objects.create(
@@ -139,7 +151,13 @@ def add_journal_entry(request):
                 credit=cr_val,
             )
 
-        _log_audit(request.user, 'journal_add', f'إضافة قيد رقم #{entry.id}')
+        _log_audit(
+            request.user,
+            'create',
+            f'إضافة قيد رقم #{entry.id}',
+            model_name='JournalEntry',
+            object_id=entry.id,
+        )
         messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
         return redirect('journal_entries_list')
 
@@ -204,7 +222,13 @@ def edit_journal_entry(request, entry_id):
                 credit=cr_val,
             )
 
-        _log_audit(request.user, 'journal_edit', f'تعديل قيد رقم #{entry.id}')
+        _log_audit(
+            request.user,
+            'update',
+            f'تعديل قيد رقم #{entry.id}',
+            model_name='JournalEntry',
+            object_id=entry.id,
+        )
         messages.success(request, 'تم تحديث القيد اليومي.')
         return redirect('journal_entries_list')
 
@@ -227,7 +251,13 @@ def delete_journal_entry(request, entry_id):
 
         entry_id_copy = entry.id
         entry.delete()
-        _log_audit(request.user, 'journal_delete', f'حذف قيد رقم #{entry_id_copy}')
+        _log_audit(
+            request.user,
+            'delete',
+            f'حذف قيد رقم #{entry_id_copy}',
+            model_name='JournalEntry',
+            object_id=entry_id_copy,
+        )
         messages.success(request, 'تم حذف القيد اليومي.')
     return redirect('journal_entries_list')
 
@@ -553,8 +583,8 @@ def add_fixed_asset(request):
         code = (request.POST.get('code') or '').strip()
         cost = _to_decimal(request.POST.get('cost'))
         salvage_value = _to_decimal(request.POST.get('salvage_value'))
-        useful_life_months_raw = (request.POST.get('useful_life_months') or '').strip()
-        useful_life_months = int(useful_life_months_raw) if useful_life_months_raw.isdigit() else 0
+        useful_life_years_raw = (request.POST.get('useful_life_years') or '').strip()
+        useful_life_years = int(useful_life_years_raw) if useful_life_years_raw.isdigit() else 1
         purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
 
         if not name or cost <= Decimal('0.00'):
@@ -567,20 +597,28 @@ def add_fixed_asset(request):
             kwargs['code'] = code
         if 'salvage_value' in field_names:
             kwargs['salvage_value'] = salvage_value
-        if 'useful_life_months' in field_names and useful_life_months > 0:
-            kwargs['useful_life_months'] = useful_life_months
+        if 'useful_life_years' in field_names and useful_life_years > 0:
+            kwargs['useful_life_years'] = useful_life_years
         if 'purchase_date' in field_names:
             kwargs['purchase_date'] = purchase_date
 
-        asset_account_id = request.POST.get('asset_account')
-        dep_account_id = request.POST.get('accumulated_depreciation_account')
-        if 'asset_account' in field_names and asset_account_id and asset_account_id.isdigit():
-            kwargs['asset_account_id'] = int(asset_account_id)
-        if 'accumulated_depreciation_account' in field_names and dep_account_id and dep_account_id.isdigit():
-            kwargs['accumulated_depreciation_account_id'] = int(dep_account_id)
+        for fk_field, post_key in (
+            ('asset_account', 'asset_account'),
+            ('accumulated_depreciation_account', 'accumulated_depreciation_account'),
+            ('expense_account', 'expense_account'),
+        ):
+            val = request.POST.get(post_key)
+            if fk_field in field_names and val and val.isdigit():
+                kwargs[f'{fk_field}_id'] = int(val)
 
         asset = FixedAsset.objects.create(**kwargs)
-        _log_audit(request.user, 'fixed_asset_add', f'إضافة أصل ثابت: {asset.name}')
+        _log_audit(
+            request.user,
+            'create',
+            f'إضافة أصل ثابت: {asset.name}',
+            model_name='FixedAsset',
+            object_id=asset.id,
+        )
         messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
         return redirect('fixed_assets_list')
 
@@ -615,9 +653,14 @@ def post_depreciation(request, asset_id):
             asset=asset,
             period_date=period_date,
             amount=amount,
-            posted_by=request.user,
         )
-        _log_audit(request.user, 'depreciation_post', f'ترحيل إهلاك {asset.name} ({amount})')
+        _log_audit(
+            request.user,
+            'post',
+            f'ترحيل إهلاك {asset.name} ({amount})',
+            model_name='DepreciationSchedule',
+            object_id=asset.id,
+        )
         messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
     return redirect('fixed_assets_list')
 
@@ -646,7 +689,13 @@ def add_user(request):
             return render(request, 'accounting/add_user.html')
 
         user = User.objects.create_user(username=username, password=password, is_staff=is_staff)
-        _log_audit(request.user, 'user_add', f'إضافة مستخدم: {user.username}')
+        _log_audit(
+            request.user,
+            'create',
+            f'إضافة مستخدم: {user.username}',
+            model_name='User',
+            object_id=user.id,
+        )
         messages.success(request, 'تم إنشاء المستخدم بنجاح.')
         return redirect('users_list')
 
@@ -657,3 +706,54 @@ def add_user(request):
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
 def delete_user(request, user_id):
     target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user == request.user:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
+            return redirect('users_list')
+        username = target_user.username
+        target_id = target_user.id
+        target_user.delete()
+        _log_audit(
+            request.user,
+            'delete',
+            f'حذف مستخدم: {username}',
+            model_name='User',
+            object_id=target_id,
+        )
+        messages.success(request, 'تم حذف المستخدم.')
+    return redirect('users_list')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def audit_logs_list(request):
+    audit_fields = {f.name for f in AuditLog._meta.fields}
+    order_fields = ['-created_at', '-id'] if 'created_at' in audit_fields else ['-id']
+    logs = AuditLog.objects.select_related('user').order_by(*order_fields)
+
+    action = request.GET.get('action', '').strip()
+    user_id = request.GET.get('user', '').strip()
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+
+    if action:
+        logs = logs.filter(action__icontains=action)
+    if user_id.isdigit():
+        logs = logs.filter(user_id=int(user_id))
+    if 'created_at' in audit_fields:
+        if date_from:
+            logs = logs.filter(created_at__date__gte=date_from)
+        if date_to:
+            logs = logs.filter(created_at__date__lte=date_to)
+
+    return render(
+        request,
+        'accounting/audit_logs_list.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from,
+            'date_to': date_to,
+        },
+    )
