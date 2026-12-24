@@ -252,12 +252,20 @@ def _account_balances(date_from=None, date_to=None):
         cr = _to_decimal(agg['credit_sum'])
         balance = dr - cr
 
+        type_display = acc.get_account_type_display() if hasattr(acc, 'get_account_type_display') else getattr(acc, 'account_type', '')
         rows.append(
             {
                 'account': acc,
+                'code': acc.code,
+                'name': acc.name,
+                'account_name': acc.name,
+                'account_type': getattr(acc, 'account_type', ''),
+                'account_type_label': type_display,
                 'debit': dr,
                 'credit': cr,
                 'balance': balance,
+                'balance_debit': balance if balance > Decimal('0.00') else Decimal('0.00'),
+                'balance_credit': abs(balance) if balance < Decimal('0.00') else Decimal('0.00'),
             }
         )
         total_debit += dr
@@ -350,37 +358,47 @@ def income_statement(request):
     rows, _, _ = _account_balances(date_from or None, date_to or None)
 
     revenues = []
-    expenses = []
+    cogs_rows = []
+    operating_expense_rows = []
     total_revenue = Decimal('0.00')
-    total_expense = Decimal('0.00')
+    total_cogs = Decimal('0.00')
+    total_operating_expense = Decimal('0.00')
 
     for row in rows:
-        acc_type = (getattr(row['account'], 'account_type', '') or '').lower()
+        acc_type = (row['account_type'] or '').lower()
         if acc_type in ('revenue', 'income'):
             amount = row['credit'] - row['debit']
-            revenues.append({'account': row['account'], 'amount': amount})
+            revenues.append({'code': row['code'], 'account_name': row['name'], 'balance': amount})
             total_revenue += amount
-        elif acc_type in ('expense', 'cost_of_sales', 'cogs'):
+        elif acc_type in ('cogs', 'cost_of_sales', 'cost_of_revenue'):
             amount = row['debit'] - row['credit']
-            expenses.append({'account': row['account'], 'amount': amount})
-            total_expense += amount
+            cogs_rows.append({'code': row['code'], 'account_name': row['name'], 'balance': amount})
+            total_cogs += amount
+        elif acc_type in ('expense', 'operating_expense'):
+            amount = row['debit'] - row['credit']
+            operating_expense_rows.append({'code': row['code'], 'account_name': row['name'], 'balance': amount})
+            total_operating_expense += amount
 
+    gross_profit = total_revenue - total_cogs
+    total_expense = total_cogs + total_operating_expense
     net_income = total_revenue - total_expense
     return render(
         request,
         'accounting/income_statement.html',
         {
             'revenues': revenues,
-            'expenses': expenses,
+            'cogs_rows': cogs_rows,
+            'operating_expense_rows': operating_expense_rows,
             'total_revenue': total_revenue,
+            'total_cogs': total_cogs,
+            'gross_profit': gross_profit,
+            'total_operating_expense': total_operating_expense,
             'total_expense': total_expense,
             'net_income': net_income,
             'date_from': date_from,
             'date_to': date_to,
         },
     )
-
-
 @login_required
 def balance_sheet(request):
     as_of = request.GET.get('as_of', '').strip()
@@ -394,21 +412,22 @@ def balance_sheet(request):
     total_equity = Decimal('0.00')
 
     for row in rows:
-        acc_type = (getattr(row['account'], 'account_type', '') or '').lower()
+        acc_type = (row['account_type'] or '').lower()
         if acc_type in ('asset', 'current_asset', 'fixed_asset'):
             amount = row['debit'] - row['credit']
-            assets.append({'account': row['account'], 'amount': amount})
+            assets.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_assets += amount
         elif acc_type in ('liability', 'current_liability', 'long_term_liability'):
             amount = row['credit'] - row['debit']
-            liabilities.append({'account': row['account'], 'amount': amount})
+            liabilities.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_liabilities += amount
         elif acc_type in ('equity', 'capital'):
             amount = row['credit'] - row['debit']
-            equity.append({'account': row['account'], 'amount': amount})
+            equity.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_equity += amount
 
-    balance_diff = total_assets - (total_liabilities + total_equity)
+    total_liabilities_and_equity = total_liabilities + total_equity
+    balance_diff = total_assets - total_liabilities_and_equity
     return render(
         request,
         'accounting/balance_sheet.html',
@@ -419,12 +438,12 @@ def balance_sheet(request):
             'total_assets': total_assets,
             'total_liabilities': total_liabilities,
             'total_equity': total_equity,
+            'total_equity_final': total_equity,
+            'total_liabilities_and_equity': total_liabilities_and_equity,
             'balance_diff': balance_diff,
             'as_of': as_of,
         },
     )
-
-
 @login_required
 def fixed_assets_list(request):
     assets = FixedAsset.objects.order_by('-id')
@@ -519,7 +538,7 @@ def delete_user(request, user_id):
 @login_required
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
 def audit_logs_list(request):
-    logs = AuditLog.objects.select_related('user').order_by('-timestamp')
+    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
     action = request.GET.get('action', '').strip()
     user_id = request.GET.get('user', '').strip()
     date_from = request.GET.get('date_from', '').strip()
@@ -530,13 +549,13 @@ def audit_logs_list(request):
     if user_id.isdigit():
         logs = logs.filter(user_id=int(user_id))
     if date_from:
-        logs = logs.filter(timestamp__date__gte=date_from)
+        logs = logs.filter(created_at__date__gte=date_from)
     if date_to:
-        logs = logs.filter(timestamp__date__lte=date_to)
+        logs = logs.filter(created_at__date__lte=date_to)
 
     return render(
         request,
-        'accounting/audit_logs.html',
+        'accounting/audit_logs_list.html',
         {
             'logs': logs[:200],
             'action': action,
