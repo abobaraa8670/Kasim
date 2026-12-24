@@ -252,7 +252,11 @@ def _account_balances(date_from=None, date_to=None):
         cr = _to_decimal(agg['credit_sum'])
         balance = dr - cr
 
-        type_display = acc.get_account_type_display() if hasattr(acc, 'get_account_type_display') else getattr(acc, 'account_type', '')
+        type_display = (
+            acc.get_account_type_display()
+            if hasattr(acc, 'get_account_type_display')
+            else getattr(acc, 'account_type', '')
+        )
         rows.append(
             {
                 'account': acc,
@@ -277,6 +281,37 @@ def _account_balances(date_from=None, date_to=None):
 @login_required
 def financial_summary(request):
     rows, total_debit, total_credit = _account_balances()
+
+    total_assets = Decimal('0.00')
+    total_liabilities = Decimal('0.00')
+    total_equity = Decimal('0.00')
+    total_revenue = Decimal('0.00')
+    total_expense = Decimal('0.00')
+
+    for row in rows:
+        acc = row.get('account')
+        acc_type = str(
+            row.get('account_type')
+            or getattr(acc, 'account_type', '')
+            or ''
+        ).strip().lower()
+
+        debit = _to_decimal(row.get('debit', Decimal('0.00')))
+        credit = _to_decimal(row.get('credit', Decimal('0.00')))
+
+        if acc_type in ('asset', 'current_asset', 'fixed_asset', 'non_current_asset'):
+            total_assets += debit - credit
+        elif acc_type in ('liability', 'current_liability', 'long_term_liability', 'non_current_liability'):
+            total_liabilities += credit - debit
+        elif acc_type in ('equity', 'capital'):
+            total_equity += credit - debit
+        elif acc_type in ('revenue', 'income'):
+            total_revenue += credit - debit
+        elif acc_type in ('expense', 'operating_expense', 'cogs', 'cost_of_sales', 'cost_of_revenue'):
+            total_expense += debit - credit
+
+    net_income = total_revenue - total_expense
+
     return render(
         request,
         'accounting/financial_summary.html',
@@ -284,6 +319,12 @@ def financial_summary(request):
             'rows': rows,
             'total_debit': total_debit,
             'total_credit': total_credit,
+            'total_assets': total_assets,
+            'total_liabilities': total_liabilities,
+            'total_equity': total_equity,
+            'total_revenue': total_revenue,
+            'total_expense': total_expense,
+            'net_income': net_income,
         },
     )
 
@@ -399,6 +440,8 @@ def income_statement(request):
             'date_to': date_to,
         },
     )
+
+
 @login_required
 def balance_sheet(request):
     as_of = request.GET.get('as_of', '').strip()
@@ -444,6 +487,8 @@ def balance_sheet(request):
             'as_of': as_of,
         },
     )
+
+
 @login_required
 def fixed_assets_list(request):
     assets = FixedAsset.objects.order_by('-id')
@@ -452,115 +497,16 @@ def fixed_assets_list(request):
 
 @login_required
 def add_fixed_asset(request):
+    accounts = Account.objects.order_by('code')
     if request.method == 'POST':
         name = (request.POST.get('name') or '').strip()
+        code = (request.POST.get('code') or '').strip()
         cost = _to_decimal(request.POST.get('cost'))
-        useful_life_months
-@login_required
-@transaction.atomic
-def post_depreciation(request, asset_id):
-    asset = get_object_or_404(FixedAsset, pk=asset_id)
-    if request.method == 'POST':
-        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
-        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
-        if lock_msg:
-            messages.error(request, lock_msg)
-            return redirect('fixed_assets_list')
+        salvage_value = _to_decimal(request.POST.get('salvage_value'))
+        useful_life_months_raw = (request.POST.get('useful_life_months') or '').strip()
+        useful_life_months = int(useful_life_months_raw) if useful_life_months_raw.isdigit() else 0
+        purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
 
-        amount = _to_decimal(getattr(asset, 'monthly_depreciation', Decimal('0.00')))
-        if amount <= Decimal('0.00'):
-            messages.error(request, 'قيمة الإهلاك الشهري غير صالحة للترحيل.')
-            return redirect('fixed_assets_list')
-
-        already_posted = DepreciationSchedule.objects.filter(
-            asset=asset,
-            period_date=period_date,
-        ).exists()
-        if already_posted:
-            messages.warning(request, 'تم ترحيل إهلاك هذا الأصل لنفس الفترة مسبقاً.')
-            return redirect('fixed_assets_list')
-
-        DepreciationSchedule.objects.create(
-            asset=asset,
-            period_date=period_date,
-            amount=amount,
-            posted_by=request.user,
-        )
-        _log_audit(request.user, 'depreciation_post', f'ترحيل إهلاك {asset.name} ({amount})')
-        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
-    return redirect('fixed_assets_list')
-
-@login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-def users_list(request):
-    users = User.objects.order_by('username')
-    return render(request, 'accounting/users_list.html', {'users': users})
-
-
-@login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-def add_user(request):
-    if request.method == 'POST':
-        username = (request.POST.get('username') or '').strip()
-        password = request.POST.get('password') or ''
-        is_staff = bool(request.POST.get('is_staff'))
-
-        if not username or not password:
-            messages.error(request, 'اسم المستخدم وكلمة المرور مطلوبان.')
-            return render(request, 'accounting/add_user.html')
-
-        if User.objects.filter(username=username).exists():
-            messages.error(request, 'اسم المستخدم مستخدم مسبقاً.')
-            return render(request, 'accounting/add_user.html')
-
-        user = User.objects.create_user(username=username, password=password, is_staff=is_staff)
-        _log_audit(request.user, 'user_add', f'إضافة مستخدم: {user.username}')
-        messages.success(request, 'تم إنشاء المستخدم بنجاح.')
-        return redirect('users_list')
-
-    return render(request, 'accounting/add_user.html')
-
-
-@login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-def delete_user(request, user_id):
-    target_user = get_object_or_404(User, pk=user_id)
-    if request.method == 'POST':
-        if target_user == request.user:
-            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
-            return redirect('users_list')
-        username = target_user.username
-        target_user.delete()
-        _log_audit(request.user, 'user_delete', f'حذف مستخدم: {username}')
-        messages.success(request, 'تم حذف المستخدم.')
-    return redirect('users_list')
-
-@login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-def audit_logs_list(request):
-    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
-    action = request.GET.get('action', '').strip()
-    user_id = request.GET.get('user', '').strip()
-    date_from = request.GET.get('date_from', '').strip()
-    date_to = request.GET.get('date_to', '').strip()
-
-    if action:
-        logs = logs.filter(action__icontains=action)
-    if user_id.isdigit():
-        logs = logs.filter(user_id=int(user_id))
-    if date_from:
-        logs = logs.filter(created_at__date__gte=date_from)
-    if date_to:
-        logs = logs.filter(created_at__date__lte=date_to)
-
-    return render(
-        request,
-        'accounting/audit_logs_list.html',
-        {
-            'logs': logs[:200],
-            'action': action,
-            'user_id': user_id,
-            'date_from': date_from,
-            'date_to': date_to,
-        },
-    )
+        if not name or cost <= Decimal('0.00'):
+            messages.error(request, 'يرجى إدخال اسم الأصل وتكلفة صحيحة أكبر من صفر.')
+            return render(
