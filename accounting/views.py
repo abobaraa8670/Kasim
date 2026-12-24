@@ -453,14 +453,16 @@ def balance_sheet(request):
     total_assets = Decimal('0.00')
     total_liabilities = Decimal('0.00')
     total_equity = Decimal('0.00')
+    total_revenue = Decimal('0.00')
+    total_expense = Decimal('0.00')
 
     for row in rows:
         acc_type = (row['account_type'] or '').lower()
-        if acc_type in ('asset', 'current_asset', 'fixed_asset'):
+        if acc_type in ('asset', 'current_asset', 'fixed_asset', 'non_current_asset'):
             amount = row['debit'] - row['credit']
             assets.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_assets += amount
-        elif acc_type in ('liability', 'current_liability', 'long_term_liability'):
+        elif acc_type in ('liability', 'current_liability', 'long_term_liability', 'non_current_liability'):
             amount = row['credit'] - row['debit']
             liabilities.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_liabilities += amount
@@ -468,9 +470,16 @@ def balance_sheet(request):
             amount = row['credit'] - row['debit']
             equity.append({'code': row['code'], 'name': row['name'], 'balance': amount})
             total_equity += amount
+        elif acc_type in ('revenue', 'income'):
+            total_revenue += row['credit'] - row['debit']
+        elif acc_type in ('expense', 'operating_expense', 'cogs', 'cost_of_sales', 'cost_of_revenue'):
+            total_expense += row['debit'] - row['credit']
 
-    total_liabilities_and_equity = total_liabilities + total_equity
+    net_income = total_revenue - total_expense
+    total_equity_final = total_equity + net_income
+    total_liabilities_and_equity = total_liabilities + total_equity_final
     balance_diff = total_assets - total_liabilities_and_equity
+
     return render(
         request,
         'accounting/balance_sheet.html',
@@ -481,7 +490,8 @@ def balance_sheet(request):
             'total_assets': total_assets,
             'total_liabilities': total_liabilities,
             'total_equity': total_equity,
-            'total_equity_final': total_equity,
+            'net_income': net_income,
+            'total_equity_final': total_equity_final,
             'total_liabilities_and_equity': total_liabilities_and_equity,
             'balance_diff': balance_diff,
             'as_of': as_of,
