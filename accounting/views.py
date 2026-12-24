@@ -509,4 +509,141 @@ def add_fixed_asset(request):
 
         if not name or cost <= Decimal('0.00'):
             messages.error(request, 'يرجى إدخال اسم الأصل وتكلفة صحيحة أكبر من صفر.')
-            return render(
+            return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
+
+        field_names = {f.name for f in FixedAsset._meta.fields}
+        kwargs = {'name': name, 'cost': cost}
+        if 'code' in field_names and code:
+            kwargs['code'] = code
+        if 'salvage_value' in field_names:
+            kwargs['salvage_value'] = salvage_value
+        if 'useful_life_months' in field_names and useful_life_months > 0:
+            kwargs['useful_life_months'] = useful_life_months
+        if 'purchase_date' in field_names:
+            kwargs['purchase_date'] = purchase_date
+
+        asset_account_id = request.POST.get('asset_account')
+        dep_account_id = request.POST.get('accumulated_depreciation_account')
+        if 'asset_account' in field_names and asset_account_id and asset_account_id.isdigit():
+            kwargs['asset_account_id'] = int(asset_account_id)
+        if 'accumulated_depreciation_account' in field_names and dep_account_id and dep_account_id.isdigit():
+            kwargs['accumulated_depreciation_account_id'] = int(dep_account_id)
+
+        asset = FixedAsset.objects.create(**kwargs)
+        _log_audit(request.user, 'fixed_asset_add', f'إضافة أصل ثابت: {asset.name}')
+        messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+        return redirect('fixed_assets_list')
+
+    return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
+
+
+@login_required
+@transaction.atomic
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(FixedAsset, pk=asset_id)
+    if request.method == 'POST':
+        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
+        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('fixed_assets_list')
+
+        amount = _to_decimal(getattr(asset, 'monthly_depreciation', Decimal('0.00')))
+        if amount <= Decimal('0.00'):
+            messages.error(request, 'قيمة الإهلاك الشهري غير صالحة للترحيل.')
+            return redirect('fixed_assets_list')
+
+        already_posted = DepreciationSchedule.objects.filter(
+            asset=asset,
+            period_date=period_date,
+        ).exists()
+        if already_posted:
+            messages.warning(request, 'تم ترحيل إهلاك هذا الأصل لنفس الفترة مسبقاً.')
+            return redirect('fixed_assets_list')
+
+        DepreciationSchedule.objects.create(
+            asset=asset,
+            period_date=period_date,
+            amount=amount,
+            posted_by=request.user,
+        )
+        _log_audit(request.user, 'depreciation_post', f'ترحيل إهلاك {asset.name} ({amount})')
+        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
+    return redirect('fixed_assets_list')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def users_list(request):
+    users = User.objects.order_by('username')
+    return render(request, 'accounting/users_list.html', {'users': users})
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def add_user(request):
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        is_staff = bool(request.POST.get('is_staff'))
+
+        if not username or not password:
+            messages.error(request, 'اسم المستخدم وكلمة المرور مطلوبان.')
+            return render(request, 'accounting/add_user.html')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'اسم المستخدم مستخدم مسبقاً.')
+            return render(request, 'accounting/add_user.html')
+
+        user = User.objects.create_user(username=username, password=password, is_staff=is_staff)
+        _log_audit(request.user, 'user_add', f'إضافة مستخدم: {user.username}')
+        messages.success(request, 'تم إنشاء المستخدم بنجاح.')
+        return redirect('users_list')
+
+    return render(request, 'accounting/add_user.html')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user == request.user:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
+            return redirect('users_list')
+        username = target_user.username
+        target_user.delete()
+        _log_audit(request.user, 'user_delete', f'حذف مستخدم: {username}')
+        messages.success(request, 'تم حذف المستخدم.')
+    return redirect('users_list')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def audit_logs_list(request):
+    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
+    action = request.GET.get('action', '').strip()
+    user_id = request.GET.get('user', '').strip()
+    date_from = request.GET.get('date_from', '').strip()
+    date_to = request.GET.get('date_to', '').strip()
+
+    if action:
+        logs = logs.filter(action__icontains=action)
+    if user_id.isdigit():
+        logs = logs.filter(user_id=int(user_id))
+    if date_from:
+        logs = logs.filter(created_at__date__gte=date_from)
+    if date_to:
+        logs = logs.filter(created_at__date__lte=date_to)
+
+    return render(
+        request,
+        'accounting/audit_logs_list.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from,
+            'date_to': date_to,
+        },
+    )
