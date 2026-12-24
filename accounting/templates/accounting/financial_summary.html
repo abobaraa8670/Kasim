@@ -6,6 +6,22 @@
 {% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
+    .summary-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 12px;
+    }
+    .print-btn {
+        background: #0f2942;
+        color: #ffffff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .print-btn:hover { background: #1a3b5c; }
     .summary-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -27,6 +43,9 @@
         font-size: 19px;
         font-weight: 800;
         color: #0f172a;
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: left;
     }
     .chart-box {
         background: #ffffff;
@@ -35,35 +54,66 @@
         padding: 14px;
         height: 360px;
     }
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+        .kasim-sidebar,
+        .sidebar,
+        nav,
+        aside,
+        .no-print,
+        .print-btn,
+        button {
+            display: none !important;
+        }
+        .summary-grid {
+            grid-template-columns: repeat(3, 1fr) !important;
+        }
+        .summary-box,
+        .chart-box {
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .chart-box {
+            height: 290px !important;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
+<div class="summary-toolbar no-print">
+    <button type="button" class="print-btn" onclick="window.print()">طباعة</button>
+</div>
 
 <div class="summary-grid">
     <div class="summary-box">
         <div class="summary-label">إجمالي الأصول</div>
-        <div class="summary-value" style="color:#0369a1;">{{ total_assets|default:"0.00" }}</div>
+        <div class="summary-value" style="color:#0369a1;">{{ total_assets|default:"0.00"|floatformat:2 }}</div>
     </div>
     <div class="summary-box">
         <div class="summary-label">إجمالي الخصوم</div>
-        <div class="summary-value" style="color:#b45309;">{{ total_liabilities|default:"0.00" }}</div>
+        <div class="summary-value" style="color:#b45309;">{{ total_liabilities|default:"0.00"|floatformat:2 }}</div>
     </div>
     <div class="summary-box">
         <div class="summary-label">حقوق الملكية</div>
-        <div class="summary-value" style="color:#4338ca;">{{ total_equity|default:"0.00" }}</div>
+        <div class="summary-value" style="color:#4338ca;">{{ total_equity|default:"0.00"|floatformat:2 }}</div>
     </div>
     <div class="summary-box">
         <div class="summary-label">إجمالي الإيرادات</div>
-        <div class="summary-value" style="color:#15803d;">{{ total_revenue|default:"0.00" }}</div>
+        <div class="summary-value" style="color:#15803d;">{{ total_revenue|default:"0.00"|floatformat:2 }}</div>
     </div>
     <div class="summary-box">
         <div class="summary-label">إجمالي المصروفات</div>
-        <div class="summary-value" style="color:#b91c1c;">{{ total_expense|default:"0.00" }}</div>
+        <div class="summary-value" style="color:#b91c1c;">{{ total_expense|default:"0.00"|floatformat:2 }}</div>
     </div>
     <div class="summary-box">
         <div class="summary-label">صافي الدخل</div>
-        <div class="summary-value">{{ net_income|default:"0.00" }}</div>
+        <div class="summary-value">{{ net_income|default:"0.00"|floatformat:2 }}</div>
     </div>
 </div>
 
@@ -78,7 +128,15 @@
     const canvas = document.getElementById('financialSummaryChart');
     if (!canvas || typeof Chart === 'undefined') return;
 
-    const toNum = (txt) => parseFloat(String(txt || '0').replace(/\s+/g, '').replace(',', '.')) || 0;
+    const toNum = (txt) => {
+        const cleaned = String(txt || '0')
+            .replace(/\s+/g, '')
+            .replace(/,/g, '')
+            .replace(/[^\d.-]/g, '');
+        const val = parseFloat(cleaned);
+        return Number.isFinite(val) ? val : 0;
+    };
+
     const cards = Array.from(document.querySelectorAll('.summary-value'));
     const totals = [
         toNum(cards[0]?.textContent),

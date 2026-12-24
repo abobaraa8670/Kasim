@@ -311,6 +311,7 @@ def financial_summary(request):
             total_expense += debit - credit
 
     net_income = total_revenue - total_expense
+    total_equity_final = total_equity + net_income
 
     return render(
         request,
@@ -322,6 +323,7 @@ def financial_summary(request):
             'total_assets': total_assets,
             'total_liabilities': total_liabilities,
             'total_equity': total_equity,
+            'total_equity_final': total_equity_final,
             'total_revenue': total_revenue,
             'total_expense': total_expense,
             'net_income': net_income,
