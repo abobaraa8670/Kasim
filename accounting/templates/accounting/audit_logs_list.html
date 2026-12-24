@@ -1,98 +1,387 @@
 {% extends 'accounting/base.html' %}
 
-{% block title %}سجل التدقيق المحاسبي{% endblock %}
+{% block title %}سجل التدقيق المحاسبي - Kasim{% endblock %}
+{% block page_heading %}سجل التدقيق المحاسبي{% endblock %}
+
+{% block extra_head %}
+<style>
+    .audit-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+    .audit-back-link,
+    .audit-reset-link {
+        color: #0f2942;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        height: 38px;
+    }
+    .audit-print-btn,
+    .audit-submit-btn {
+        background: #0f2942;
+        color: #ffffff;
+        border: none;
+        padding: 0 16px;
+        height: 38px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .audit-filters {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 14px;
+    }
+    .audit-filters select,
+    .audit-filters input[type="date"],
+    .audit-filters input[type="text"] {
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13px;
+        background: #ffffff;
+        color: #0f172a;
+    }
+    .audit-picker-box {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 14px;
+    }
+    .audit-picker-box select {
+        min-width: 320px;
+        flex: 1 1 320px;
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid #94a3b8;
+        border-radius: 8px;
+        background: #ffffff;
+        font-size: 13px;
+    }
+    .audit-selected-detail {
+        display: none;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-right: 4px solid #0f2942;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 13px;
+    }
+    .audit-selected-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 8px 14px;
+        margin-top: 8px;
+    }
+    .col-menu {
+        position: relative;
+    }
+    .col-menu-panel {
+        display: none;
+        position: absolute;
+        top: 44px;
+        left: 0;
+        z-index: 30;
+        min-width: 210px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    .col-menu-panel.open {
+        display: block;
+    }
+    .col-menu-panel label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 4px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .audit-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        overflow-x: auto;
+    }
+    table.audit-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 780px;
+    }
+    table.audit-table th,
+    table.audit-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 13px;
+        text-align: right;
+        vertical-align: middle;
+    }
+    table.audit-table th {
+        background: #0f2942;
+        color: #ffffff;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    tr.audit-row.is-selected {
+        background: #eff6ff !important;
+    }
+    .ltr-cell {
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .action-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 700;
+        direction: ltr;
+    }
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-4" dir="rtl">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">سجل التدقيق المحاسبي</h2>
-        <div class="d-flex gap-2">
-            <a href="{% url 'audit_logs_list' %}" class="btn btn-outline-secondary btn-sm">إعادة تعيين</a>
-            <a href="{% url 'dashboard' %}" class="btn btn-outline-dark btn-sm">العودة للوحة التحكم</a>
-        </div>
-    </div>
+<div class="audit-toolbar no-print">
+    <a href="{% url 'accounting:dashboard' %}" class="audit-back-link">العودة للوحة التحكم</a>
 
-    <form method="get" class="row g-2 mb-4">
-        <div class="col-md-2">
-            <select name="action" class="form-select">
-                <option value="">كل الإجراءات</option>
-                {% for val, label in action_choices %}
-                    <option value="{{ val }}" {% if action|default:'' == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="col-menu">
+            <button type="button" class="audit-reset-link" id="toggleColsBtn">اختيار الأعمدة</button>
+            <div class="col-menu-panel" id="colsPanel">
+                <label><input type="checkbox" data-col="0" checked> الوقت</label>
+                <label><input type="checkbox" data-col="1" checked> المستخدم</label>
+                <label><input type="checkbox" data-col="2" checked> الإجراء</label>
+                <label><input type="checkbox" data-col="3" checked> النموذج</label>
+                <label><input type="checkbox" data-col="4" checked> المعرّف</label>
+                <label><input type="checkbox" data-col="5" checked> المرجع</label>
+                <label><input type="checkbox" data-col="6" checked> الملخص</label>
+                <label><input type="checkbox" data-col="7" checked> التفاصيل</label>
+            </div>
         </div>
-        <div class="col-md-2">
-            <select name="model_name" class="form-select">
-                <option value="">كل النماذج</option>
-                {% for m in model_names %}
-                    <option value="{{ m }}" {% if model_name|default:'' == m %}selected{% endif %}>{{ m }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-2">
-            <input type="date" name="date_from" value="{{ date_from|default:'' }}" class="form-control">
-        </div>
-        <div class="col-md-2">
-            <input type="date" name="date_to" value="{{ date_to|default:'' }}" class="form-control">
-        </div>
-        <div class="col-md-2">
-            <input type="text" name="q" value="{{ q|default:'' }}" class="form-control" placeholder="بحث بالمرجع أو المستخدم أو الملخص">
-        </div>
-        <div class="col-md-2 d-grid">
-            <button type="submit" class="btn btn-primary">تصفية</button>
-        </div>
-    </form>
-
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th class="text-nowrap">الوقت</th>
-                    <th>المستخدم</th>
-                    <th>الإجراء</th>
-                    <th>النموذج</th>
-                    <th>المعرّف</th>
-                    <th>المرجع</th>
-                    <th>الملخص</th>
-                    <th>التفاصيل</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for log in logs %}
-                <tr>
-                    <td class="text-nowrap">{{ log.created_at|date:"Y-m-d H:i" }}</td>
-                    <td>{{ log.user.username|default:"النظام" }}</td>
-                    <td class="text-nowrap">{{ log.get_action_display }}</td>
-                    <td>{{ log.model_name }}</td>
-                    <td>{{ log.object_id|default:"-" }}</td>
-                    <td class="text-nowrap">{{ log.reference|default:"-" }}</td>
-                    <td class="text-break">{{ log.summary }}</td>
-                    <td class="text-break" style="min-width: 220px;">
-                        {% if log.details %}
-                            <div>{{ log.details }}</div>
-                        {% endif %}
-                        {% if log.before_data or log.after_data %}
-                            <details class="mt-1">
-                                <summary class="small text-primary" style="cursor: pointer;">لقطة التغيير</summary>
-                                {% if log.before_data %}
-                                    <div class="small text-muted mt-1">قبل: <code>{{ log.before_data }}</code></div>
-                                {% endif %}
-                                {% if log.after_data %}
-                                    <div class="small text-success mt-1">بعد: <code>{{ log.after_data }}</code></div>
-                                {% endif %}
-                            </details>
-                        {% elif not log.details %}
-                            -
-                        {% endif %}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="8" class="text-center text-muted py-4">لا توجد سجلات مطابقة.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <button type="button" class="audit-print-btn" onclick="window.print()">طباعة</button>
     </div>
 </div>
+
+<form method="get" class="audit-filters no-print" id="auditFilterForm">
+    <select id="quickRange" aria-label="اختيار زمني سريع">
+        <option value="">فترة زمنية سريعة...</option>
+        <option value="today">اليوم</option>
+        <option value="7d">آخر 7 أيام</option>
+        <option value="30d">آخر 30 يوماً</option>
+    </select>
+
+    <select name="action" aria-label="الإجراء">
+        <option value="">كل الإجراءات</option>
+        {% for act in actions %}
+            <option value="{{ act }}" {% if request.GET.action == act %}selected{% endif %}>{{ act }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="model" aria-label="النموذج">
+        <option value="">كل النماذج</option>
+        {% for mdl in models %}
+            <option value="{{ mdl }}" {% if request.GET.model == mdl %}selected{% endif %}>{{ mdl }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="date" name="date_from" id="dateFrom" value="{{ request.GET.date_from }}" aria-label="من تاريخ">
+    <input type="date" name="date_to" id="dateTo" value="{{ request.GET.date_to }}" aria-label="إلى تاريخ">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="بحث بالمرجع أو المستخدم">
+
+    <button type="submit" class="audit-submit-btn">تصفية</button>
+    <a href="{% url 'accounting:audit_logs' %}" class="audit-reset-link">إعادة ضبط</a>
+</form>
+
+<div class="audit-picker-box no-print">
+    <strong>سجلات الفترة المحددة:</strong>
+    <select id="auditLogDropdown" aria-label="قائمة سجلات الفترة الزمنية">
+        <option value="">اختر سجلاً من الفترة المحددة...</option>
+    </select>
+</div>
+
+<div class="audit-selected-detail no-print" id="selectedLogCard">
+    <strong>تفاصيل السجل المحدد</strong>
+    <div class="audit-selected-grid" id="selectedLogGrid"></div>
+</div>
+
+<div class="audit-card">
+    <table class="audit-table" id="auditTable">
+        <thead>
+            <tr>
+                <th>الوقت</th>
+                <th>المستخدم</th>
+                <th>الإجراء</th>
+                <th>النموذج</th>
+                <th>المعرّف</th>
+                <th>المرجع</th>
+                <th>الملخص</th>
+                <th>التفاصيل</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr class="audit-row" data-date="{{ log.timestamp|date:'Y-m-d' }}" data-index="{{ forloop.counter0 }}">
+                <td class="ltr-cell">{{ log.timestamp|date:"Y-m-d H:i" }}</td>
+                <td class="ltr-cell">{{ log.user|default:"-" }}</td>
+                <td><span class="action-badge">{{ log.action|default:"-" }}</span></td>
+                <td>{{ log.model_name|default:"-" }}</td>
+                <td class="ltr-cell">{{ log.object_id|default:"-" }}</td>
+                <td class="ltr-cell">{{ log.reference|default:"-" }}</td>
+                <td>{{ log.summary|default:"-" }}</td>
+                <td>{{ log.details|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr class="audit-empty-row">
+                <td colspan="8" style="text-align:center;padding:24px;color:#64748b;">لا توجد سجلات تدقيق مطابقة للتصفية الحالية.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+(function () {
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const quickRange = document.getElementById('quickRange');
+    const dropdown = document.getElementById('auditLogDropdown');
+    const detailCard = document.getElementById('selectedLogCard');
+    const detailGrid = document.getElementById('selectedLogGrid');
+    const rows = Array.from(document.querySelectorAll('#auditTable tbody tr.audit-row'));
+    const headers = Array.from(document.querySelectorAll('#auditTable thead th')).map(th => th.textContent.trim());
+
+    function fmtDate(d) {
+        return d.toISOString().slice(0, 10);
+    }
+
+    quickRange.addEventListener('change', function () {
+        const now = new Date();
+        const toStr = fmtDate(now);
+        if (this.value === 'today') {
+            dateFrom.value = toStr;
+            dateTo.value = toStr;
+        } else if (this.value === '7d') {
+            const d = new Date(now);
+            d.setDate(d.getDate() - 7);
+            dateFrom.value = fmtDate(d);
+            dateTo.value = toStr;
+        } else if (this.value === '30d') {
+            const d = new Date(now);
+            d.setDate(d.getDate() - 30);
+            dateFrom.value = fmtDate(d);
+            dateTo.value = toStr;
+        }
+        rebuildDropdownByTimeRange();
+    });
+
+    function rebuildDropdownByTimeRange() {
+        const fromVal = dateFrom.value;
+        const toVal = dateTo.value;
+        const previousVal = dropdown.value;
+
+        dropdown.innerHTML = '<option value="">اختر سجلاً من الفترة المحددة...</option>';
+        let count = 0;
+
+        rows.forEach((row) => {
+            const rowDate = row.dataset.date || '';
+            const inRange = (!fromVal || rowDate >= fromVal) && (!toVal || rowDate <= toVal);
+            row.style.display = inRange ? '' : 'none';
+            if (!inRange) return;
+
+            count += 1;
+            const cells = Array.from(row.children).map(td => td.textContent.trim());
+            const opt = document.createElement('option');
+            opt.value = row.dataset.index;
+            opt.textContent = `${cells[0]} | ${cells[1]} | ${cells[2]} | ${cells[6]}`;
+            dropdown.appendChild(opt);
+        });
+
+        if (count === 0) {
+            dropdown.innerHTML = '<option value="">لا توجد سجلات ضمن الفترة الزمنية المحددة</option>';
+        } else if (previousVal && dropdown.querySelector(`option[value="${previousVal}"]`)) {
+            dropdown.value = previousVal;
+        }
+        detailCard.style.display = 'none';
+    }
+
+    dropdown.addEventListener('change', function () {
+        rows.forEach(r => r.classList.remove('is-selected'));
+        if (!this.value) {
+            detailCard.style.display = 'none';
+            return;
+        }
+        const targetRow = rows.find(r => r.dataset.index === this.value);
+        if (!targetRow) return;
+
+        targetRow.classList.add('is-selected');
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        const cells = Array.from(targetRow.children).map(td => td.textContent.trim());
+        detailGrid.innerHTML = headers.map((h, i) => `<div><strong>${h}:</strong> <span>${cells[i] || '-'}</span></div>`).join('');
+        detailCard.style.display = 'block';
+    });
+
+    const toggleColsBtn = document.getElementById('toggleColsBtn');
+    const colsPanel = document.getElementById('colsPanel');
+    toggleColsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        colsPanel.classList.toggle('open');
+    });
+    document.addEventListener('click', () => colsPanel.classList.remove('open'));
+    colsPanel.addEventListener('click', (e) => e.stopPropagation());
+
+    colsPanel.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+        chk.addEventListener('change', function () {
+            const colIdx = Number(this.dataset.col);
+            const show = this.checked;
+            document.querySelectorAll('#auditTable tr').forEach((tr) => {
+                if (tr.classList.contains('audit-empty-row')) return;
+                const cell = tr.children[colIdx];
+                if (cell) cell.style.display = show ? '' : 'none';
+            });
+        });
+    });
+
+    dateFrom.addEventListener('change', rebuildDropdownByTimeRange);
+    dateTo.addEventListener('change', rebuildDropdownByTimeRange);
+    rebuildDropdownByTimeRange();
+})();
+</script>
 {% endblock %}
