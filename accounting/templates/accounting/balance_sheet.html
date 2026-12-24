@@ -113,6 +113,11 @@
             white-space: nowrap;
             width: 25%;
         }
+        .net-income-row {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #0f2942;
+        }
         tfoot tr {
             background: #f1f5f9;
             font-weight: 700;
@@ -286,7 +291,7 @@
                             <tfoot>
                                 <tr>
                                     <td colspan="2">إجمالي الخصوم</td>
-                                    <td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td>
+                                <td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -314,10 +319,15 @@
                                     <td colspan="3" style="text-align:center;">لا توجد حقوق ملكية.</td>
                                 </tr>
                                 {% endfor %}
+                                <tr class="net-income-row">
+                                    <td class="code">P&amp;L</td>
+                                    <td dir="auto" class="name-col">صافي ربح / خسارة الفترة الحالية (من قائمة الدخل)</td>
+                                    <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
+                                </tr>
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <td colspan="2">إجمالي حقوق الملكية</td>
+                                    <td colspan="2">إجمالي حقوق الملكية (شامل نتيجة الفترة)</td>
                                     <td class="num">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</td>
                                 </tr>
                             </tfoot>
