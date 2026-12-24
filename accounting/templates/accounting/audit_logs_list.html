@@ -1,35 +1,39 @@
-﻿{% extends "accounting/base.html" %}
+﻿@'
+{% extends "accounting/base.html" %}
 
-{% block title %}سجل التدقيق - Kasim{% endblock %}
+{% block title %}سجل التدقيق - KASIM{% endblock %}
 
 {% block content %}
-<div class="card" style="background:#fff;padding:20px;border-radius:10px;">
-  <h2 style="margin-top:0;">سجل التدقيق</h2>
+<div style="background:#ffffff;padding:20px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+  <h2 style="margin:0 0 16px 0;">سجل التدقيق</h2>
 
-  <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-    <input type="text" name="action" value="{{ action }}" placeholder="نوع العملية" style="padding:8px 10px;" />
-    <input type="text" name="user" value="{{ user_id }}" placeholder="رقم المستخدم (ID)" style="padding:8px 10px;" />
-    <input type="date" name="date_from" value="{{ date_from }}" style="padding:8px 10px;" />
-    <input type="date" name="date_to" value="{{ date_to }}" style="padding:8px 10px;" />
-    <button type="submit" style="padding:8px 14px;cursor:pointer;">تصفية</button>
-    <a href="{% url 'audit_logs_list' %}" style="padding:8px 12px;">إعادة ضبط</a>
+  <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center;">
+    <input type="text" name="action" value="{{ action|default:'' }}" placeholder="نوع الإجراء (create, update...)" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <input type="text" name="user" value="{{ user_id|default:'' }}" placeholder="رقم المستخدم" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <input type="date" name="date_from" value="{{ date_from|default:'' }}" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <input type="date" name="date_to" value="{{ date_to|default:'' }}" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <button type="submit" style="padding:8px 14px;border:0;border-radius:6px;background:#1f354d;color:#fff;cursor:pointer;">تصفية</button>
+    <a href="{% url 'audit_logs_list' %}" style="padding:8px 12px;text-decoration:none;color:#1f354d;">إعادة ضبط</a>
   </form>
 
   <div style="overflow-x:auto;">
     <table style="width:100%;border-collapse:collapse;text-align:right;">
       <thead>
-        <tr style="border-bottom:2px solid #e5e7eb;">
+        <tr style="border-bottom:2px solid #e2e8f0;background:#f8fafc;">
           <th style="padding:10px;">#</th>
           <th style="padding:10px;">المستخدم</th>
           <th style="padding:10px;">الإجراء</th>
           <th style="padding:10px;">النموذج</th>
+          <th style="padding:10px;">المعرّف</th>
+          <th style="padding:10px;">المرجع</th>
+          <th style="padding:10px;">الملخص</th>
           <th style="padding:10px;">التفاصيل</th>
           <th style="padding:10px;">التاريخ</th>
         </tr>
       </thead>
       <tbody>
         {% for log in logs %}
-        <tr style="border-bottom:1px solid #f1f5f9;">
+        <tr style="border-bottom:1px solid #e2e8f0;">
           <td style="padding:10px;">{{ log.id }}</td>
           <td style="padding:10px;">
             {% if log.user %}
@@ -38,9 +42,12 @@
               النظام
             {% endif %}
           </td>
-          <td style="padding:10px;">{{ log.action|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.get_action_display|default:log.action|default:"-" }}</td>
           <td style="padding:10px;">{{ log.model_name|default:"-" }}</td>
-          <td style="padding:10px;">{{ log.summary|default:log.details|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.object_id|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.reference|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.summary|default:"-" }}</td>
+          <td style="padding:10px;">{{ log.details|default:"-" }}</td>
           <td style="padding:10px;">
             {% if log.created_at %}
               {{ log.created_at|date:"Y-m-d H:i" }}
@@ -51,7 +58,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="6" style="padding:16px;text-align:center;">لا توجد سجلات تدقيق مطابقة.</td>
+          <td colspan="9" style="padding:18px;text-align:center;color:#64748b;">لا توجد سجلات تدقيق.</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -59,3 +66,4 @@
   </div>
 </div>
 {% endblock %}
+'@ | Set-Content -Path accounting\templates\accounting\audit_logs_list.html -Encoding UTF8
