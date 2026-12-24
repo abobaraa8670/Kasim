@@ -10,5 +10,5 @@ urlpatterns = [
         name='favicon',
     ),
     path('', RedirectView.as_view(url='/accounting/dashboard/', permanent=False), name='root_home'),
-    path('accounting/', include('accounting.urls')),
+    path('accounting/', include(('accounting.urls', 'accounting'), namespace='accounting')),
 ]

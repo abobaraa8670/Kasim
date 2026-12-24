@@ -11,18 +11,20 @@
         .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
         .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
         .filters label { display: block; font-size: 13px; margin-bottom: 4px; color: #475569; }
-        .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 160px; }
-        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 160px; background: #fff; color: #0f172a; }
+        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; font-weight: 600; }
         .btn-outline { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
-        th { background: #0f172a; color: #fff; font-weight: 600; }
-        .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
+        .num { font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; text-align: left; }
         tfoot td { background: #f8fafc; font-weight: 700; }
         @media print {
-            .no-print { display: none !important; }
-            body { background: #fff; }
+            .no-print, aside, nav, .sidebar { display: none !important; }
+            body { display: block; background: #fff; }
+            .main { padding: 0; overflow: visible !important; width: 100% !important; }
             .card { box-shadow: none; padding: 0; }
+            table { width: 100%; border-collapse: collapse; }
         }
     </style>
 </head>
@@ -44,7 +46,7 @@
                 <div>
                     <label for="account">الحساب</label>
                     <select id="account" name="account">
-                        <option value="">كل الحسابات</option>
+                        <option value="">اختر حساباً</option>
                         {% for acc in accounts %}
                         <option value="{{ acc.id }}" {% if selected_account and acc.id == selected_account.id %}selected{% endif %}>
                             {{ acc.code }} - {{ acc.name }}
@@ -61,7 +63,7 @@
                     <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
                 </div>
                 <button type="submit" class="btn">عرض</button>
-                <a href="{% url 'general_ledger' %}" class="btn btn-outline">إعادة تعيين</a>
+                <a href="{% url 'accounting:general_ledger' %}" class="btn btn-outline">إعادة تعيين</a>
             </form>
 
             <table>
@@ -78,16 +80,22 @@
                 <tbody>
                     {% for row in ledger_rows %}
                     <tr>
-                        <td class="num">{{ row.date|date:"Y-m-d"|default:row.date }}</td>
-                        <td>{{ row.reference|default:"-" }}</td>
-                        <td>{{ row.description|default:"-" }}</td>
-                        <td class="num">{{ row.debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.credit|default:"0.00" }}</td>
+                        <td class="num">{{ row.line.entry.date|date:"Y-m-d"|default:row.line.entry.date }}</td>
+                        <td>#{{ row.line.entry.id }}</td>
+                        <td>{{ row.line.entry.description|default:"-" }}</td>
+                        <td class="num">{{ row.line.debit|default:"0.00" }}</td>
+                        <td class="num">{{ row.line.credit|default:"0.00" }}</td>
                         <td class="num">{{ row.balance|default:"0.00" }}</td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">لا توجد حركات لهذا الحساب.</td>
+                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">
+                            {% if selected_account %}
+                                لا توجد حركات لهذا الحساب ضمن الفترة المحددة.
+                            {% else %}
+                                اختر حساباً من القائمة ثم اضغط «عرض».
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
