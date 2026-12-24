@@ -1,267 +1,190 @@
-﻿{% load static %}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قائمة الدخل - Kasim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-        body {
-            margin: 0;
-            background: #eef2f6;
-            color: #0f172a;
-        }
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-            max-width: 1060px;
-        }
-        .top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-        }
-        h2 {
-            margin: 22px 0 10px;
-            font-size: 17px;
-            color: #0f172a;
-            font-weight: 700;
-        }
-        .btn-print {
-            background: #334155;
-            color: #fff;
-            border: 0;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-        th {
-            background: #0f172a;
-            color: #fff;
-            padding: 10px 12px;
-            text-align: right;
-            border: 1px solid #1e293b;
-        }
-        td {
-            padding: 9px 12px;
-            border: 1px solid #e2e8f0;
-        }
-        tr:nth-child(even) {
-            background: #f8fafc;
-        }
-        .code {
-            direction: ltr;
-            unicode-bidi: isolate;
-            text-align: left;
-            font-weight: 700;
-            white-space: nowrap;
-            width: 120px;
-        }
-        .num {
-            direction: ltr;
-            unicode-bidi: isolate;
-            text-align: left;
-            font-weight: 700;
-            width: 170px;
-            white-space: nowrap;
-        }
-        .subtotal-row td {
-            background: #e0f2fe;
-            font-weight: 800;
-            color: #0369a1;
-        }
-        .gross-row td {
-            background: #ecfdf5;
-            font-weight: 800;
-            color: #047857;
-            font-size: 15px;
-        }
-        .net-row td {
-            background: #0f172a;
-            color: #f8fafc;
-            font-weight: 800;
-            font-size: 16px;
-        }
-        .print-footer {
-            display: none;
-        }
-        @media print {
-            .btn-print, .sidebar, .sidebar-panel, aside { display: none !important; }
-            body { background: #fff; }
-            .layout-wrapper { display: block; }
-            .main-content { margin: 0; padding: 0 0 36px 0; width: 100%; }
-            .card { box-shadow: none; max-width: 100%; padding: 0; }
-            .print-footer {
-                display: flex !important;
-                justify-content: space-between;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                padding: 8px 24px;
-                font-size: 11px;
-                color: #64748b;
-                border-top: 1px solid #e2e8f0;
-                background: #fff;
-            }
-        }
-    </style>
+﻿{% extends 'accounting/base.html' %}
 
+{% block title %}قائمة الدخل - Kasim{% endblock %}
+{% block page_heading %}قائمة الدخل{% endblock %}
+
+{% block extra_head %}
 <style>
-  body { margin: 0; background: #f1f5f9; }
-  .kasim-layout { display: flex; flex-direction: row; min-height: 100vh; width: 100%; }
-  .kasim-content { flex: 1; min-width: 0; padding: 24px; }
-  @media print { .kasim-sidebar, .no-print { display: none !important; } .kasim-content { padding: 0; } }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+    .print-btn {
+        background: #0f2942;
+        color: #ffffff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .print-btn:hover { background: #1a3b5c; }
+    .is-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+    .is-title {
+        background: #0f2942;
+        color: #ffffff;
+        padding: 10px 14px;
+        font-weight: 700;
+    }
+    table.is-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table.is-table th,
+    table.is-table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+    table.is-table th {
+        background: #f8fafc;
+        color: #334155;
+        text-align: right;
+    }
+    .num {
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .total-row td {
+        background: #f1f5f9;
+        font-weight: 800;
+    }
+    @media print {
+        .no-print, .print-btn { display: none !important; }
+    }
 </style>
+{% endblock %}
 
-</head>
-<body>
-    <div class="layout-wrapper">
-        <div class="kasim-layout">{% include 'accounting/sidebar.html' %}<div class="kasim-content">
-        <main class="main-content">
-            <div class="card">
-                <div class="top">
-                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h1>قائمة الدخل</h1></div>
-                    <button type="button" class="btn-print" onclick="window.print()">طباعة القائمة</button>
-                </div>
-
-                <h2>الإيرادات</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>رمز الحساب</th>
-                                <th>الحساب</th>
-                                <th>المبلغ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in revenues %}
-                            <tr>
-                                <td class="code">{{ row.code }}</td>
-                                <td>{{ row.account_name }}</td>
-                                <td class="num">{{ row.balance }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="3">لا توجد إيرادات مسجلة.</td>
-                            </tr>
-                            {% endfor %}
-                            <tr class="subtotal-row">
-                                <td colspan="2">إجمالي الإيرادات</td>
-                                <td class="num">{{ total_revenue }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h2>تكلفة الإيرادات / المبيعات</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>رمز الحساب</th>
-                                <th>الحساب</th>
-                                <th>المبلغ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in cogs_rows %}
-                            <tr>
-                                <td class="code">{{ row.code }}</td>
-                                <td>{{ row.account_name }}</td>
-                                <td class="num">{{ row.balance }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="3">لا توجد بنود تكلفة إيرادات.</td>
-                            </tr>
-                            {% endfor %}
-                            <tr class="subtotal-row">
-                                <td colspan="2">إجمالي تكلفة الإيرادات</td>
-                                <td class="num">{{ total_cogs }}</td>
-                            </tr>
-                            <tr class="gross-row">
-                                <td colspan="2">مجمل الربح / الخسارة</td>
-                                <td class="num">{{ gross_profit }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h2>المصروفات التشغيلية</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>رمز الحساب</th>
-                                <th>الحساب</th>
-                                <th>المبلغ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for row in operating_expense_rows %}
-                            <tr>
-                                <td class="code">{{ row.code }}</td>
-                                <td>{{ row.account_name }}</td>
-                                <td class="num">{{ row.balance }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="3">لا توجد مصروفات تشغيلية.</td>
-                            </tr>
-                            {% endfor %}
-                            <tr class="subtotal-row">
-                                <td colspan="2">إجمالي المصروفات التشغيلية</td>
-                                <td class="num">{{ total_operating_expense }}</td>
-                            </tr>
-                            <tr class="subtotal-row">
-                                <td colspan="2">إجمالي المصروفات والتكاليف</td>
-                                <td class="num">{{ total_expense }}</td>
-                            </tr>
-                            <tr class="net-row">
-                                <td colspan="2">صافي الدخل (الربح / الخسارة)</td>
-                                <td class="num">{{ net_income }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
+{% block content %}
+<div class="header">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        {% include 'accounting/page_header_logo.html' %}
+        <h1>قائمة الدخل</h1>
+        {% if net_income > 0 %}
+            <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>
+        {% elif net_income < 0 %}
+            <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>
+        {% else %}
+            <span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>
+        {% endif %}
     </div>
-    <div class="print-footer">
-        <span>نظام KASIM المحاسبي</span>
-        <span>تمت الطباعة في: {% now "Y-m-d H:i" %}</span>
-    </div>
-</div></div>
-</body>
-</html>
+    <button type="button" class="print-btn no-print" onclick="window.print()">طباعة القائمة</button>
+</div>
+
+<form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <label for="date_from">من تاريخ:</label>
+    <input id="date_from" type="date" name="date_from" value="{{ date_from }}">
+    <label for="date_to">إلى تاريخ:</label>
+    <input id="date_to" type="date" name="date_to" value="{{ date_to }}">
+    <button type="submit" class="print-btn">تطبيق</button>
+</form>
+
+<div class="is-card">
+    <div class="is-title">الإيرادات</div>
+    <table class="is-table">
+        <thead>
+            <tr>
+                <th>رمز الحساب</th>
+                <th>الحساب</th>
+                <th>المبلغ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in revenues %}
+            <tr>
+                <td>{{ row.code }}</td>
+                <td>{{ row.account_name }}</td>
+                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;">لا توجد بنود إيرادات.</td></tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2">إجمالي الإيرادات</td>
+                <td class="num">{{ total_revenue|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="is-card">
+    <div class="is-title">تكلفة الإيرادات / المبيعات</div>
+    <table class="is-table">
+        <thead>
+            <tr>
+                <th>رمز الحساب</th>
+                <th>الحساب</th>
+                <th>المبلغ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in cogs_rows %}
+            <tr>
+                <td>{{ row.code }}</td>
+                <td>{{ row.account_name }}</td>
+                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;">لا توجد بنود لتكلفة إيرادات.</td></tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2">إجمالي تكلفة الإيرادات</td>
+                <td class="num">{{ total_cogs|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">مجمل الربح / الخسارة</td>
+                <td class="num">{{ gross_profit|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="is-card">
+    <div class="is-title">المصروفات التشغيلية</div>
+    <table class="is-table">
+        <thead>
+            <tr>
+                <th>رمز الحساب</th>
+                <th>الحساب</th>
+                <th>المبلغ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in operating_expense_rows %}
+            <tr>
+                <td>{{ row.code }}</td>
+                <td>{{ row.account_name }}</td>
+                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="text-align:center;">لا توجد مصروفات تشغيلية.</td></tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="2">إجمالي المصروفات التشغيلية</td>
+                <td class="num">{{ total_operating_expense|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">إجمالي المصروفات والتكاليف</td>
+                <td class="num">{{ total_expense|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">صافي الدخل (الربح / الخسارة)</td>
+                <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

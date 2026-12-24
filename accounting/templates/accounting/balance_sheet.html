@@ -1,346 +1,190 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KASIM - الميزانية العمومية</title>
-    <link rel="icon" type="image/jpeg" href="{% static 'accounting/images/kasim_logo.jpg' %}">
-    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            background: #f4f6f9;
-            color: #1f2937;
-        }
-        .kasim-layout {
-            display: flex;
-            flex-direction: row;
-            min-height: 100vh;
-            width: 100%;
-        }
-        .kasim-content {
-            flex: 1;
-            padding: 24px;
-            min-width: 0;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-            color: #0f2942;
-        }
-        .print-btn {
-            background: #0f2942;
-            color: #ffffff;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-        }
-        .print-btn:hover { background: #1a3b5c; }
-        .alert-diff {
-            background: #fce8e6;
-            color: #c5221f;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            display: inline-block;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-        .section-card {
-            background: #ffffff;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(15, 41, 66, 0.08);
-            margin-bottom: 18px;
-        }
-        .section-title {
-            background: #0f2942;
-            color: #ffffff;
-            padding: 10px 14px;
-            font-size: 15px;
-            font-weight: 700;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-            font-size: 13px;
-        }
-        thead {
-            background: #e9eef5;
-            color: #0f2942;
-        }
-        th, td {
-            padding: 9px 10px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: right;
-            vertical-align: middle;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-        }
-        .code {
-            direction: ltr;
-            unicode-bidi: isolate;
-            text-align: center;
-            font-weight: 600;
-            width: 20%;
-        }
-        .name-col { width: 55%; }
-        .num {
-            direction: ltr;
-            unicode-bidi: isolate;
-            text-align: left;
-            white-space: nowrap;
-            width: 25%;
-        }
-        .net-income-row {
-            background: #f8fafc;
-            font-weight: 700;
-            color: #0f2942;
-        }
-        tfoot tr {
-            background: #f1f5f9;
-            font-weight: 700;
-        }
-        .summary-bar {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            background: #ffffff;
-            padding: 12px 16px;
-            border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(15, 41, 66, 0.08);
-            font-weight: 700;
-            color: #0f2942;
-            margin-top: 8px;
-        }
-        @media (max-width: 900px) {
-            .grid { grid-template-columns: 1fr; }
-        }
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 10mm;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-            }
-            .kasim-sidebar,
-            .sidebar,
-            nav,
-            aside,
-            .no-print,
-            .print-btn,
-            button,
-            .btn,
-            form[method="get"] {
-                display: none !important;
-            }
-            .kasim-layout {
-                display: block !important;
-                width: 100% !important;
-                min-height: auto !important;
-            }
-            .kasim-content {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            .grid {
-                display: grid !important;
-                grid-template-columns: 1fr 1fr !important;
-                gap: 12px !important;
-            }
-            .section-card {
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 0 !important;
-                margin-bottom: 12px !important;
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-            .section-title {
-                background: #0f2942 !important;
-                color: #ffffff !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            table {
-                width: 100% !important;
-                table-layout: fixed !important;
-                font-size: 9.5pt !important;
-            }
-            thead {
-                display: table-header-group;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            th, td {
-                padding: 5px 6px !important;
-                border: 1px solid #cbd5e1 !important;
-            }
-            tr {
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-            .summary-bar {
-                box-shadow: none !important;
-                border: 1px solid #0f2942 !important;
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="kasim-layout">
-        {% include 'accounting/sidebar.html' %}
-        <div class="kasim-content">
-            <div class="header">
-                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    {% include 'accounting/page_header_logo.html' %}
-                    <h1>الميزانية العمومية</h1>
-                </div>
-                <button type="button" class="print-btn no-print" onclick="window.print()">طباعة</button>
-            </div>
+{% extends 'accounting/base.html' %}
 
-            {% if balance_diff and balance_diff != 0 %}
-                <div class="alert-diff">تنبيه: فرق الميزانية {{ balance_diff|floatformat:2 }}</div>
-            {% endif %}
+{% block title %}الميزانية العمومية - Kasim{% endblock %}
+{% block page_heading %}الميزانية العمومية{% endblock %}
 
-            <div class="grid">
-                <div class="section-card">
-                    <div class="section-title">الأصول</div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th class="code">رقم الحساب</th>
-                                <th class="name-col">اسم الحساب</th>
-                                <th class="num">الرصيد</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in assets %}
-                            <tr>
-                                <td class="code">{{ item.code }}</td>
-                                <td dir="auto" class="name-col">{{ item.name }}</td>
-                                <td class="num">{{ item.balance|floatformat:2 }}</td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="3" style="text-align:center;">لا توجد أصول.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2">إجمالي الأصول</td>
-                                <td class="num">{{ total_assets|default:"0.00"|floatformat:2 }}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+{% block extra_head %}
+<style>
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+    .print-btn {
+        background: #0f2942;
+        color: #ffffff;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .print-btn:hover { background: #1a3b5c; }
+    .bs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 18px;
+        align-items: start;
+    }
+    .bs-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .bs-card-title {
+        background: #0f2942;
+        color: #ffffff;
+        padding: 10px 14px;
+        font-weight: 700;
+    }
+    table.bs-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table.bs-table th,
+    table.bs-table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+    table.bs-table th {
+        background: #f8fafc;
+        color: #334155;
+        text-align: right;
+    }
+    .num {
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .total-row td {
+        background: #f1f5f9;
+        font-weight: 800;
+    }
+    @media print {
+        .no-print, .print-btn { display: none !important; }
+    }
+</style>
+{% endblock %}
 
-                <div>
-                    <div class="section-card">
-                        <div class="section-title">الخصوم</div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th class="code">رقم الحساب</th>
-                                    <th class="name-col">اسم الحساب</th>
-                                    <th class="num">الرصيد</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in liabilities %}
-                                <tr>
-                                    <td class="code">{{ item.code }}</td>
-                                    <td dir="auto" class="name-col">{{ item.name }}</td>
-                                    <td class="num">{{ item.balance|floatformat:2 }}</td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="3" style="text-align:center;">لا توجد خصوم.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="2">إجمالي الخصوم</td>
-                                <td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
+{% block content %}
+<div class="header">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        {% include 'accounting/page_header_logo.html' %}
+        <h1>الميزانية العمومية</h1>
+        {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
+            <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>
+        {% else %}
+            <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>
+        {% endif %}
+    </div>
+    <button type="button" class="print-btn no-print" onclick="window.print()">طباعة</button>
+</div>
 
-                    <div class="section-card">
-                        <div class="section-title">حقوق الملكية</div>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th class="code">رقم الحساب</th>
-                                    <th class="name-col">اسم الحساب</th>
-                                    <th class="num">الرصيد</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in equity %}
-                                <tr>
-                                    <td class="code">{{ item.code }}</td>
-                                    <td dir="auto" class="name-col">{{ item.name }}</td>
-                                    <td class="num">{{ item.balance|floatformat:2 }}</td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="3" style="text-align:center;">لا توجد حقوق ملكية.</td>
-                                </tr>
-                                {% endfor %}
-                                <tr class="net-income-row">
-                                    <td class="code">P&amp;L</td>
-                                    <td dir="auto" class="name-col">صافي ربح / خسارة الفترة الحالية (من قائمة الدخل)</td>
-                                    <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="2">إجمالي حقوق الملكية (شامل نتيجة الفترة)</td>
-                                    <td class="num">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            </div>
+<form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <label for="as_of">كما في تاريخ:</label>
+    <input id="as_of" type="date" name="as_of" value="{{ as_of }}">
+    <button type="submit" class="print-btn">تطبيق</button>
+</form>
 
-            <div class="summary-bar">
-                <span>إجمالي الأصول: <span class="num">{{ total_assets|default:"0.00"|floatformat:2 }}</span></span>
-                <span>إجمالي الخصوم وحقوق الملكية: <span class="num">{{ total_liabilities_and_equity|default:"0.00"|floatformat:2 }}</span></span>
-            </div>
+<div class="bs-grid">
+    <div class="bs-card">
+        <div class="bs-card-title">الأصول</div>
+        <table class="bs-table">
+            <thead>
+                <tr>
+                    <th>رقم الحساب</th>
+                    <th>اسم الحساب</th>
+                    <th>الرصيد</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in assets %}
+                <tr>
+                    <td>{{ item.code }}</td>
+                    <td>{{ item.name }}</td>
+                    <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="text-align:center;">لا توجد أصول مسجلة.</td></tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="2">إجمالي الأصول</td>
+                    <td class="num">{{ total_assets|default:"0.00"|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="bs-card">
+            <div class="bs-card-title">الخصوم</div>
+            <table class="bs-table">
+                <thead>
+                    <tr>
+                        <th>رقم الحساب</th>
+                        <th>اسم الحساب</th>
+                        <th>الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in liabilities %}
+                    <tr>
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.name }}</td>
+                        <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align:center;">لا توجد خصوم مسجلة.</td></tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="2">إجمالي الخصوم</td>
+                        <td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bs-card">
+            <div class="bs-card-title">حقوق الملكية</div>
+            <table class="bs-table">
+                <thead>
+                    <tr>
+                        <th>رقم الحساب</th>
+                        <th>اسم الحساب</th>
+                        <th>الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in equity %}
+                    <tr>
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.name }}</td>
+                        <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td>—</td>
+                        <td>صافي الدخل / نتيجة الفترة الحالية</td>
+                        <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="2">إجمالي حقوق الملكية (شامل النتيجة)</td>
+                        <td class="num">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="2">إجمالي الخصوم وحقوق الملكية</td>
+                        <td class="num">{{ total_liabilities_and_equity|default:"0.00"|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}
