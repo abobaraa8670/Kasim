@@ -754,15 +754,8 @@ def audit_logs_list(request):
             logs = logs.filter(created_at__date__gte=date_from)
         if date_to:
             logs = logs.filter(created_at__date__lte=date_to)
-python -m py_compile accounting\views.py
-python manage.py check
 git diff --stat accounting\views.py
-git add accounting\views.py
-git commit -m "Restore complete accounting views including trial_balance"
-git push origin main
 Test-Path accounting\templates\accounting\users_list.html
-python -m py_compile accounting\views.py accounting\urls.py
-python manage.py check
 git status -s
 pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
 python -c "import accounting.views as v; needed = ['dashboard','journal_entries_list','add_journal_entry','edit_journal_entry','delete_journal_entry','financial_summary','trial_balance','general_ledger','income_statement','balance_sheet','fixed_assets_list','add_fixed_asset','post_depreciation','users_list','add_user','delete_user','audit_logs_list','logout_view']; missing = [n for n in needed if not hasattr(v, n)]; print('MISSING:', missing)"
