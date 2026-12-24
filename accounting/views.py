@@ -491,7 +491,8 @@ def income_statement(request):
 @login_required
 def balance_sheet(request):
     as_of = request.GET.get('as_of', '').strip()
-    rows, _, _ = _account_balances(None, as_of or None)
+    as_of_date = parse_date(as_of) if as_of else None
+    rows, _, _ = _account_balances(None, as_of_date)
 
     assets = []
     liabilities = []
@@ -742,8 +743,11 @@ def audit_logs_list(request):
 
     action = request.GET.get('action', '').strip()
     user_id = request.GET.get('user', '').strip()
-    date_from = request.GET.get('date_from', '').strip()
-    date_to = request.GET.get('date_to', '').strip()
+    date_from_raw = request.GET.get('date_from', '').strip()
+    date_to_raw = request.GET.get('date_to', '').strip()
+
+    date_from = parse_date(date_from_raw) if date_from_raw else None
+    date_to = parse_date(date_to_raw) if date_to_raw else None
 
     if action:
         logs = logs.filter(action__icontains=action)
@@ -754,3 +758,15 @@ def audit_logs_list(request):
             logs = logs.filter(created_at__date__gte=date_from)
         if date_to:
             logs = logs.filter(created_at__date__lte=date_to)
+
+    return render(
+        request,
+        'accounting/audit_logs_list.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from_raw,
+            'date_to': date_to_raw,
+        },
+    )
