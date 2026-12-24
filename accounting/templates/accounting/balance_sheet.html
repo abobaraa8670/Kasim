@@ -74,17 +74,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="header">
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        {% include 'accounting/page_header_logo.html' %}
-        <h1>الميزانية العمومية</h1>
-        {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
-            <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>
-        {% else %}
-            <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>
-        {% endif %}
-    </div>
-    <button type="button" class="print-btn no-print" onclick="window.print()">طباعة</button>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+    {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
+        <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">????????? ???????</span>
+    {% else %}
+        <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">??? ????????? {{ balance_diff|floatformat:2 }}</span>
+    {% endif %}
+</div>
+<button type="button" class="print-btn no-print" onclick="window.print()">طباعة</button>
 </div>
 
 <form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
