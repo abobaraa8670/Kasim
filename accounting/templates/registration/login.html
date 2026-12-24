@@ -2,111 +2,184 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - KASIM</title>
-    <style>
-        body {
-            font-family: Tahoma, Arial, sans-serif;
-            background: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .login-card {
-            background: #fff;
-            width: 100%;
-            max-width: 380px;
-            padding: 28px;
-            border-radius: 10px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-        }
-        .brand-logo {
-            display: block;
-            max-width: 150px;
-            max-height: 80px;
-            width: auto;
-            height: auto;
-            margin: 0 auto 14px;
-            object-fit: contain;
-        }
-        h1 {
-            margin: 0 0 20px;
-            font-size: 20px;
-            text-align: center;
-            color: #1f2937;
-        }
-        .form-group {
-            margin-bottom: 14px;
-        }
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 14px;
-            color: #374151;
-        }
-        input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        button {
-            width: 100%;
-            padding: 11px;
-            border: 0;
-            border-radius: 6px;
-            background: #0f766e;
-            color: #fff;
-            font-size: 15px;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #115e59;
-        }
-        .errors {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 14px;
-            font-size: 13px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - KASIM</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #5d6b78;
+      --primary: #0f4c5c;
+      --primary-hover: #0b3945;
+      --border: #d7dee6;
+      --danger-bg: #fdecec;
+      --danger-text: #9f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 10px 30px rgba(15, 76, 92, 0.08);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #f5c2c2;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.98rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .errorlist {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      color: var(--danger-text);
+      font-size: 0.84rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+  </style>
 </head>
 <body>
-    <div class="login-card">
-        <img
-            src="{% static 'accounting/images/kasim_logo.jpg' %}"
-            alt="شعار KASIM"
-            class="brand-logo"
-            onerror="this.style.display='none';"
-        >
-        <h1>تسجيل الدخول إلى نظام KASIM</h1>
-
-        {% if form.errors %}
-            <div class="errors">
-                اسم المستخدم أو كلمة المرور غير صحيحة.
-            </div>
-        {% endif %}
-
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="id_username">اسم المستخدم</label>
-                <input type="text" name="username" id="id_username" required autofocus>
-            </div>
-            <div class="form-group">
-                <label for="id_password">كلمة المرور</label>
-                <input type="password" name="password" id="id_password" required>
-            </div>
-            <button type="submit">دخول</button>
-        </form>
+  <main class="login-card">
+    <div class="brand">
+      <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM">
+      <h1>نظام KASIM المحاسبي</h1>
+      <p>تسجيل الدخول إلى الحساب</p>
     </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" novalidate>
+      {% csrf_token %}
+
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">اسم المستخدم</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <ul class="errorlist">
+            {% for error in form.username.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">كلمة المرور</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <ul class="errorlist">
+            {% for error in form.password.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="submit-btn">دخول</button>
+    </form>
+  </main>
 </body>
 </html>
