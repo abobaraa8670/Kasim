@@ -359,8 +359,10 @@ def general_ledger(request):
     date_to = request.GET.get('date_to', '').strip()
 
     selected_account = None
-    lines = JournalEntryLine.objects.none()
+    ledger_rows = []
     running_balance = Decimal('0.00')
+    total_debit = Decimal('0.00')
+    total_credit = Decimal('0.00')
 
     if account_id.isdigit():
         selected_account = get_object_or_404(Account, pk=int(account_id))
@@ -372,13 +374,13 @@ def general_ledger(request):
         if date_to:
             qs = qs.filter(entry__date__lte=date_to)
 
-        lines = list(qs.order_by('entry__date', 'entry__id', 'id'))
-        ledger_rows = []
-        for line in lines:
-            running_balance += _to_decimal(line.debit) - _to_decimal(line.credit)
+        for line in qs.order_by('entry__date', 'entry__id', 'id'):
+            dr = _to_decimal(line.debit)
+            cr = _to_decimal(line.credit)
+            total_debit += dr
+            total_credit += cr
+            running_balance += dr - cr
             ledger_rows.append({'line': line, 'balance': running_balance})
-    else:
-        ledger_rows = []
 
     return render(
         request,
@@ -387,6 +389,9 @@ def general_ledger(request):
             'accounts': accounts,
             'selected_account': selected_account,
             'ledger_rows': ledger_rows,
+            'total_debit': total_debit,
+            'total_credit': total_credit,
+            'ending_balance': running_balance,
             'closing_balance': running_balance,
             'date_from': date_from,
             'date_to': date_to,
@@ -538,6 +543,8 @@ def fixed_assets_list(request):
             'total_net_book_value': total_net_book_value,
         },
     )
+
+
 @login_required
 def add_fixed_asset(request):
     accounts = Account.objects.order_by('code')
@@ -650,43 +657,3 @@ def add_user(request):
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
 def delete_user(request, user_id):
     target_user = get_object_or_404(User, pk=user_id)
-    if request.method == 'POST':
-        if target_user == request.user:
-            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
-            return redirect('users_list')
-        username = target_user.username
-        target_user.delete()
-        _log_audit(request.user, 'user_delete', f'حذف مستخدم: {username}')
-        messages.success(request, 'تم حذف المستخدم.')
-    return redirect('users_list')
-
-
-@login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-def audit_logs_list(request):
-    logs = AuditLog.objects.select_related('user').order_by('-created_at', '-id')
-    action = request.GET.get('action', '').strip()
-    user_id = request.GET.get('user', '').strip()
-    date_from = request.GET.get('date_from', '').strip()
-    date_to = request.GET.get('date_to', '').strip()
-
-    if action:
-        logs = logs.filter(action__icontains=action)
-    if user_id.isdigit():
-        logs = logs.filter(user_id=int(user_id))
-    if date_from:
-        logs = logs.filter(created_at__date__gte=date_from)
-    if date_to:
-        logs = logs.filter(created_at__date__lte=date_to)
-
-    return render(
-        request,
-        'accounting/audit_logs_list.html',
-        {
-            'logs': logs[:200],
-            'action': action,
-            'user_id': user_id,
-            'date_from': date_from,
-            'date_to': date_to,
-        },
-    )
