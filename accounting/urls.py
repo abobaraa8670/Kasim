@@ -1,4 +1,4 @@
-﻿from django.contrib import admin
+from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
@@ -10,5 +10,4 @@ urlpatterns = [
         name='favicon',
     ),
     path('', RedirectView.as_view(url='/accounting/dashboard/', permanent=False), name='root_home'),
-    path('accounting/', include('accounting.urls')),
 ]
