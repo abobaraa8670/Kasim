@@ -70,13 +70,7 @@
 
 {% block content %}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-    {% if net_income > 0 %}
-        <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">???? ???: {{ net_income|floatformat:2 }}</span>
-    {% elif net_income < 0 %}
-        <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">???? ?????: {{ net_income|floatformat:2 }}</span>
-    {% else %}
-        <span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">??????: 0.00</span>
-    {% endif %}
+    {% if net_income > 0 %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>{% elif net_income < 0 %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>{% else %}<span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>{% endif %}
 </div>
 </div>
 

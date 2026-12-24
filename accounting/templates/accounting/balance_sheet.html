@@ -75,11 +75,7 @@
 
 {% block content %}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-    {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
-        <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">????????? ???????</span>
-    {% else %}
-        <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">??? ????????? {{ balance_diff|floatformat:2 }}</span>
-    {% endif %}
+    {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>{% else %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>{% endif %}
 </div>
 </div>
 
