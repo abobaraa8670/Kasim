@@ -1,116 +1,183 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ page_title|default:"تقرير محاسبي - Kasim" }}{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-        body {
-            margin: 0;
-            background: #eef2f6;
-            color: #0f172a;
-        }
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-            max-width: 1180px;
-        }
-        .top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .brand-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        h1 {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 800;
-        }
-        .btn-print {
-            background: #334155;
-            color: #fff;
-            border: 0;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-        .print-footer {
-            display: none;
-        }
-        @media print {
-            .btn-print, .sidebar, .sidebar-panel, aside { display: none !important; }
-            body { background: #fff; }
-            .layout-wrapper { display: block; }
-            .main-content { margin: 0; padding: 0 0 36px 0; width: 100%; }
-            .card { box-shadow: none; max-width: 100%; padding: 0; }
-            .print-footer {
-                display: flex !important;
-                justify-content: space-between;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                padding: 8px 24px;
-                font-size: 11px;
-                color: #64748b;
-                border-top: 1px solid #e2e8f0;
-                background: #fff;
-            }
-        }
-    </style>
-    {% block extra_head %}{% endblock %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Kasim{% endblock %}</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: #f4f5f7;
+      color: #1f2937;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .kasim-shell {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .kasim-sidebar {
+      flex: 0 0 250px;
+      width: 250px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: #1f354d;
+      color: #ffffff;
+      padding: 16px 12px;
+      z-index: 20;
+    }
+
+    .kasim-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .kasim-brand img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .kasim-brand-name {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 16px;
+    }
+
+    .kasim-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kasim-nav a,
+    .kasim-nav button {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #e5e7eb;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .kasim-nav a:hover,
+    .kasim-nav button:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .kasim-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      margin: 0 !important;
+      padding: 24px 28px;
+      align-self: flex-start;
+    }
+
+    .kasim-messages {
+      margin-bottom: 16px;
+    }
+
+    .kasim-alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #ffffff;
+      border-right: 4px solid #1f354d;
+    }
+
+    @media (max-width: 900px) {
+      .kasim-shell {
+        flex-direction: column;
+      }
+
+      .kasim-sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        max-height: none;
+      }
+    }
+
+    @media print {
+      .kasim-sidebar {
+        display: none !important;
+      }
+
+      .kasim-main {
+        padding: 0 !important;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <div class="layout-wrapper">
-        {% include 'accounting/sidebar.html' %}
-        <main class="main-content">
-            {% block page_shell %}
-            <div class="card">
-                <div class="top">
-                    <div class="brand-title">
-                        {% include 'accounting/page_header_logo.html' %}
-                        <div>
-                            <h1>{% block page_heading %}التقرير المحاسبي{% endblock %}</h1>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-print" onclick="window.print()">طباعة</button>
-                </div>
+  <div class="kasim-shell">
+    <aside class="kasim-sidebar">
+      <div class="kasim-brand">
+        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" />
+        <div class="kasim-brand-name">KASIM</div>
+      </div>
 
-                <div class="table-wrap">
-                    {% block content %}{% endblock %}
-                </div>
-            </div>
-            {% endblock %}
-        </main>
-    </div>
-    <div class="print-footer">
-        <span>نظام KASIM المحاسبي</span>
-        <span>تمت الطباعة في: {% now "Y-m-d H:i" %}</span>
-    </div>
-    {% block extra_js %}{% endblock %}
+      <nav class="kasim-nav">
+        <a href="{% url 'dashboard' %}">لوحة التحكم</a>
+        <a href="{% url 'add_journal_entry' %}">إضافة قيد يومية</a>
+        <a href="{% url 'journal_entries_list' %}">عرض القيود اليومية</a>
+        <a href="{% url 'financial_summary' %}">ملخص الأرصدة</a>
+        <a href="{% url 'trial_balance' %}">ميزان المراجعة</a>
+        <a href="{% url 'general_ledger' %}">دفتر الأستاذ</a>
+        <a href="{% url 'income_statement' %}">قائمة الدخل</a>
+        <a href="{% url 'balance_sheet' %}">الميزانية العمومية</a>
+        <a href="{% url 'fixed_assets_list' %}">الأصول الثابتة</a>
+        <a href="{% url 'users_list' %}">المستخدمون</a>
+        <a href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit">تسجيل الخروج</button>
+        </form>
+      </nav>
+    </aside>
+
+    <main class="kasim-main">
+      {% if messages %}
+        <div class="kasim-messages">
+          {% for message in messages %}
+            <div class="kasim-alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>
