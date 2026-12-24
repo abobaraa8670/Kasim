@@ -1,0 +1,51 @@
+﻿{% extends "accounting/base.html" %}
+{% block content %}
+<div class="container mt-4" dir="rtl">
+  <h3 class="mb-3">سجل التدقيق</h3>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+      <input type="text" name="action" value="{{ action }}" class="form-control" placeholder="نوع الإجراء">
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="user" value="{{ user_id }}" class="form-control" placeholder="رقم المستخدم">
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">تصفية</button>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>المستخدم</th>
+          <th>الإجراء</th>
+          <th>النموذج</th>
+          <th>المرجع</th>
+          <th>الملخص</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at|default:log.timestamp }}</td>
+          <td>{{ log.user|default:"-" }}</td>
+          <td>{{ log.get_action_display|default:log.action }}</td>
+          <td>{{ log.model_name|default:"-" }}</td>
+          <td>{{ log.reference|default:"-" }}</td>
+          <td>{{ log.summary|default:log.details }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">لا توجد سجلات تدقيق.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
