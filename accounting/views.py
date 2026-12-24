@@ -153,4 +153,215 @@ def add_journal_entry(request):
             )
 
         _log_audit(
-            request.user
+            request.user,
+            'create',
+            f'إضافة قيد رقم #{entry.id}',
+            model_name='JournalEntry',
+            object_id=entry.id,
+        )
+        messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
+        return redirect('journal_entries_list')
+
+    return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+
+
+@login_required
+@transaction.atomic
+def edit_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    accounts = Account.objects.order_by('code')
+
+    if request.method == 'POST':
+        entry_date = request.POST.get('date') or entry.date.isoformat()
+        description = (request.POST.get('description') or '').strip()
+
+        lock_msg = _locked_period_message(entry.date, 'تعديل القيد') or _locked_period_message(
+            entry_date, 'تعديل القيد'
+        )
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('journal_entries_list')
+
+        account_ids = request.POST.getlist('account')
+        debits = request.POST.getlist('debit')
+        credits = request.POST.getlist('credit')
+
+        lines_data = []
+        total_debit = Decimal('0.00')
+        total_credit = Decimal('0.00')
+
+        for acc_id, dr, cr in zip(account_ids, debits, credits):
+            if not acc_id:
+                continue
+            dr_val = _to_decimal(dr)
+            cr_val = _to_decimal(cr)
+            if dr_val == Decimal('0.00') and cr_val == Decimal('0.00'):
+                continue
+            account = get_object_or_404(Account, pk=acc_id)
+            lines_data.append((account, dr_val, cr_val))
+            total_debit += dr_val
+            total_credit += cr_val
+
+        if len(lines_data) < 2 or total_debit != total_credit:
+            messages.error(request, 'تأكد من وجود سطرين على الأقل وتوازن المدين مع الدائن.')
+            return render(
+                request,
+                'accounting/edit_journal_entry.html',
+                {'entry': entry, 'accounts': accounts},
+            )
+
+        entry.date = entry_date
+        entry.description = description
+        entry.save()
+
+        entry.lines.all().delete()
+        for account, dr_val, cr_val in lines_data:
+            JournalEntryLine.objects.create(
+                entry=entry,
+                account=account,
+                debit=dr_val,
+                credit=cr_val,
+            )
+
+        _log_audit(
+            request.user,
+            'update',
+            f'تعديل قيد رقم #{entry.id}',
+            model_name='JournalEntry',
+            object_id=entry.id,
+        )
+        messages.success(request, 'تم تحديث القيد اليومي.')
+        return redirect('journal_entries_list')
+
+    return render(
+        request,
+        'accounting/edit_journal_entry.html',
+        {'entry': entry, 'accounts': accounts},
+    )
+
+
+@login_required
+@transaction.atomic
+def delete_journal_entry(request, entry_id):
+    entry = get_object_or_404(JournalEntry, pk=entry_id)
+    if request.method == 'POST':
+        lock_msg = _locked_period_message(entry.date, 'حذف القيد')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('journal_entries_list')
+
+        entry_id_copy = entry.id
+        entry.delete()
+        _log_audit(
+            request.user,
+            'delete',
+            f'حذف قيد رقم #{entry_id_copy}',
+            model_name='JournalEntry',
+            object_id=entry_id_copy,
+        )
+        messages.success(request, 'تم حذف القيد اليومي.')
+    return redirect('journal_entries_list')
+
+
+def _account_balances(date_from=None, date_to=None):
+    rows = []
+    total_debit = Decimal('0.00')
+    total_credit = Decimal('0.00')
+
+    for acc in Account.objects.order_by('code'):
+        qs = JournalEntryLine.objects.filter(account=acc)
+        if date_from:
+            qs = qs.filter(entry__date__gte=date_from)
+        if date_to:
+            qs = qs.filter(entry__date__lte=date_to)
+
+        agg = qs.aggregate(
+            debit_sum=Sum('debit'),
+            credit_sum=Sum('credit'),
+        )
+        dr = _to_decimal(agg['debit_sum'])
+        cr = _to_decimal(agg['credit_sum'])
+        balance = dr - cr
+
+        type_display = (
+            acc.get_account_type_display()
+            if hasattr(acc, 'get_account_type_display')
+            else getattr(acc, 'account_type', '')
+        )
+        rows.append(
+            {
+                'account': acc,
+                'code': acc.code,
+                'name': acc.name,
+                'account_name': acc.name,
+                'account_type': getattr(acc, 'account_type', ''),
+                'account_type_label': type_display,
+                'debit': dr,
+                'credit': cr,
+                'balance': balance,
+                'balance_debit': balance if balance > Decimal('0.00') else Decimal('0.00'),
+                'balance_credit': abs(balance) if balance < Decimal('0.00') else Decimal('0.00'),
+            }
+        )
+        total_debit += dr
+        total_credit += cr
+
+    return rows, total_debit, total_credit
+
+
+@login_required
+def financial_summary(request):
+    rows, total_debit, total_credit = _account_balances()
+
+    total_assets = Decimal('0.00')
+    total_liabilities = Decimal('0.00')
+    total_equity = Decimal('0.00')
+    total_revenue = Decimal('0.00')
+    total_expense = Decimal('0.00')
+
+    for row in rows:
+        acc = row.get('account')
+        acc_type = str(
+            row.get('account_type')
+            or getattr(acc, 'account_type', '')
+            or ''
+        ).strip().lower()
+
+        debit = _to_decimal(row.get('debit', Decimal('0.00')))
+        credit = _to_decimal(row.get('credit', Decimal('0.00')))
+
+        if acc_type in ('asset', 'current_asset', 'fixed_asset', 'non_current_asset'):
+            total_assets += debit - credit
+        elif acc_type in ('liability', 'current_liability', 'long_term_liability', 'non_current_liability'):
+            total_liabilities += credit - debit
+        elif acc_type in ('equity', 'capital'):
+            total_equity += credit - debit
+        elif acc_type in ('revenue', 'income'):
+            total_revenue += credit - debit
+        elif acc_type in ('expense', 'operating_expense', 'cogs', 'cost_of_sales', 'cost_of_revenue'):
+            total_expense += debit - credit
+
+    net_income = total_revenue - total_expense
+    total_equity_final = total_equity + net_income
+
+    return render(
+        request,
+        'accounting/financial_summary.html',
+        {
+            'rows': rows,
+            'total_debit': total_debit,
+            'total_credit': total_credit,
+            'total_assets': total_assets,
+            'total_liabilities': total_liabilities,
+            'total_equity': total_equity,
+            'total_equity_final': total_equity_final,
+            'total_revenue': total_revenue,
+            'total_expense': total_expense,
+            'net_income': net_income,
+        },
+    )
+
+
+@login_required
+def trial_balance(request):
+    date_from =
