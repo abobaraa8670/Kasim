@@ -67,7 +67,7 @@ def _log_audit(user, action, summary='', model_name='Accounting', object_id='', 
 
 @login_required
 def logout_view(request):
-    _log_audit(request.user, 'post', 'تسجيل خروج من النظام', model_name='User')
+    _log_audit(request.user, 'logout', 'تسجيل خروج من النظام', model_name='User')
     logout(request)
     return redirect('login')
 
@@ -776,7 +776,7 @@ def audit_logs_list(request):
     order_fields = ['-created_at', '-id'] if 'created_at' in audit_fields else ['-id']
     logs = AuditLog.objects.select_related('user').order_by(*order_fields)
 
-    action = request.GET.get('action', '').strip()
+    action = request.GET.get('action', '').strip().lower()
     user_id = request.GET.get('user', '').strip()
     date_from_raw = request.GET.get('date_from', '').strip()
     date_to_raw = request.GET.get('date_to', '').strip()
@@ -799,16 +799,23 @@ def audit_logs_list(request):
         'update': '\u062a\u0639\u062f\u064a\u0644 (update)',
         'delete': '\u062d\u0630\u0641 (delete)',
         'post': '\u062a\u0631\u062d\u064a\u0644 (post)',
+        'login': '\u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 (login)',
+        'logout': '\u062a\u0633\u062c\u064a\u0644 \u062e\u0631\u0648\u062c (logout)',
     }
-    db_actions = list(
+
+    normalized_db_actions = set()
+    for raw_action in (
         AuditLog.objects.exclude(action__isnull=True)
         .exclude(action='')
         .values_list('action', flat=True)
-        .distinct()
+    ):
+        cleaned = str(raw_action).strip().lower()
+        if cleaned:
+            normalized_db_actions.add(cleaned)
+
+    ordered_keys = list(default_labels.keys()) + sorted(
+        key for key in normalized_db_actions if key not in default_labels
     )
-    ordered_keys = list(default_labels.keys()) + [
-        a for a in sorted(db_actions) if a not in default_labels
-    ]
     action_choices = [(key, default_labels.get(key, key)) for key in ordered_keys]
     users = User.objects.order_by('username')
 
