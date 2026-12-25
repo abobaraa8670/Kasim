@@ -5,8 +5,8 @@
     <title>دفتر الأستاذ - KASIM</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-        .main { flex: 1; padding: 24px 32px; overflow-x: auto; }
+        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; align-items: flex-start; min-height: 100vh; }
+        .main { flex: 1; min-width: 0; padding: 24px 32px; overflow-x: auto; }
         .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
         .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
         .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
@@ -14,6 +14,8 @@
         .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 160px; }
         .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
         .btn-outline { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
+        .alerts { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .alert { padding: 10px 14px; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; font-size: 14px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
         th { background: #0f172a; color: #fff; font-weight: 600; }
@@ -21,7 +23,7 @@
         tfoot td { background: #f8fafc; font-weight: 700; }
         @media print {
             .no-print { display: none !important; }
-            body { background: #fff; }
+            body { background: #fff; display: block; }
             .card { box-shadow: none; padding: 0; }
         }
     </style>
@@ -39,6 +41,14 @@
                 </div>
                 <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
             </div>
+
+            {% if messages %}
+            <div class="alerts no-print">
+                {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
             <form method="get" class="filters no-print">
                 <div>
@@ -78,16 +88,18 @@
                 <tbody>
                     {% for row in ledger_rows %}
                     <tr>
-                        <td class="num">{{ row.date|date:"Y-m-d"|default:row.date }}</td>
-                        <td>{{ row.reference|default:"-" }}</td>
-                        <td>{{ row.description|default:"-" }}</td>
-                        <td class="num">{{ row.debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.credit|default:"0.00" }}</td>
+                        <td class="num">{{ row.line.entry.date|date:"Y-m-d"|default:row.line.entry.date }}</td>
+                        <td>{{ row.line.entry.reference|default:"-" }}</td>
+                        <td>{{ row.line.entry.description|default:"-" }}</td>
+                        <td class="num">{{ row.line.debit|default:"0.00" }}</td>
+                        <td class="num">{{ row.line.credit|default:"0.00" }}</td>
                         <td class="num">{{ row.balance|default:"0.00" }}</td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">لا توجد حركات لهذا الحساب.</td>
+                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">
+                            {% if selected_account %}لا توجد حركات لهذا الحساب.{% else %}اختر حساباً ثم اضغط عرض لاستعراض الحركات.{% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
