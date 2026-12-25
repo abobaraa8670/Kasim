@@ -1,4 +1,5 @@
-﻿:root {
+﻿<style id="kasim-audit-rtl-fix">
+:root {
     --kasim-sidebar-width: 260px;
     --kasim-bg: #081c2c;
     --kasim-bg-hover: #10324b;
@@ -50,6 +51,9 @@ nav.sidebar {
     width: var(--kasim-sidebar-width);
     min-height: 100vh;
     height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     background-color: var(--kasim-bg);
     color: var(--kasim-text);
     border-left: 1px solid var(--kasim-border);
@@ -66,6 +70,7 @@ nav.sidebar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
     gap: 10px;
     padding-bottom: 18px;
     margin-bottom: 16px;
@@ -91,6 +96,7 @@ nav.sidebar {
     padding: 0;
     display: flex;
     flex-direction: column;
+    flex: 0 0 auto;
     gap: 6px;
 }
 
@@ -231,4 +237,14 @@ th {
         display: block;
     }
 
-    .main-
+    .main-content,
+    .content-wrapper,
+    .page-content,
+    main.content,
+    main {
+        width: 100%;
+        margin-right: 0;
+        padding: 16px;
+    }
+}
+</style>
