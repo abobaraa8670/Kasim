@@ -16,20 +16,92 @@
         .btn-outline { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
         .alerts { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
         .alert { padding: 10px 14px; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; font-size: 14px; }
+        .print-meta { display: none; }
+        .print-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #475569; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
-        th { background: #0f172a; color: #fff; font-weight: 600; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
+        th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
         .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
         tfoot td { background: #f8fafc; font-weight: 700; }
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
         @media print {
-            .no-print { display: none !important; }
-            body { background: #fff; display: block; }
-            .card { box-shadow: none; padding: 0; }
+            .no-print,
+            aside,
+            nav,
+            .sidebar {
+                display: none !important;
+            }
+            html, body {
+                display: block !important;
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .main {
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+            }
+            .print-meta {
+                display: flex !important;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                font-size: 12px;
+                color: #475569;
+                margin-bottom: 10px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid #cbd5e1;
+            }
+            table {
+                width: 100% !important;
+                table-layout: fixed;
+                font-size: 11px;
+            }
+            th, td {
+                padding: 6px 8px !important;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+            th {
+                background: #0f172a !important;
+                color: #fff !important;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-footer {
+                display: flex !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
         }
     </style>
 </head>
 <body>
-    {% include 'accounting/sidebar.html' %}
+    <div class="no-print">
+        {% include 'accounting/sidebar.html' %}
+    </div>
     <main class="main">
         <div class="card">
             <div class="header">
@@ -40,6 +112,12 @@
                     </h2>
                 </div>
                 <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
+            </div>
+
+            <div class="print-meta">
+                <span><strong>النظام:</strong> KASIM المحاسبي</span>
+                <span><strong>الفترة:</strong> {% if date_from or date_to %}{{ date_from|default:"البداية" }} إلى {{ date_to|default:"النهاية" }}{% else %}كامل الفترة{% endif %}</span>
+                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
             </div>
 
             {% if messages %}
@@ -77,12 +155,12 @@
             <table>
                 <thead>
                     <tr>
-                        <th>التاريخ</th>
-                        <th>المرجع</th>
-                        <th>البيان</th>
-                        <th>مدين</th>
-                        <th>دائن</th>
-                        <th>الرصيد التراكمي</th>
+                        <th style="width:13%;">التاريخ</th>
+                        <th style="width:12%;">المرجع</th>
+                        <th style="width:33%;">البيان</th>
+                        <th style="width:14%;">مدين</th>
+                        <th style="width:14%;">دائن</th>
+                        <th style="width:14%;">الرصيد التراكمي</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -112,6 +190,11 @@
                     </tr>
                 </tfoot>
             </table>
+
+            <div class="print-footer">
+                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
+                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
+            </div>
         </div>
     </main>
 </body>
