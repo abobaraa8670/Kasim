@@ -809,12 +809,12 @@ def audit_logs_list(request):
             logs = logs.filter(created_at__date__lte=date_to)
 
     default_labels = {
-        'create': '\u0625\u0646\u0634\u0627\u0621 (create)',
-        'update': '\u062a\u0639\u062f\u064a\u0644 (update)',
-        'delete': '\u062d\u0630\u0641 (delete)',
-        'post': '\u062a\u0631\u062d\u064a\u0644 (post)',
-        'login': '\u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 (login)',
-        'logout': '\u062a\u0633\u062c\u064a\u0644 \u062e\u0631\u0648\u062c (logout)',
+        'create': 'إنشاء (create)',
+        'update': 'تعديل (update)',
+        'delete': 'حذف (delete)',
+        'post': 'ترحيل (post)',
+        'login': 'تسجيل دخول (login)',
+        'logout': 'تسجيل خروج (logout)',
     }
 
     alias_to_key = {}

@@ -1,211 +1,82 @@
-﻿<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <title>سجل التدقيق - KASIM</title>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; align-items: flex-start; min-height: 100vh; }
-        .kasim-sidebar { flex: 0 0 auto; }
-        .kasim-content, .main { flex: 1; min-width: 0; padding: 24px 32px; overflow-x: auto; }
-        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-        .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
-        .filters label { display: block; font-size: 13px; margin-bottom: 4px; color: #475569; }
-        .filters select, .filters input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 170px; background: #fff; color: #0f172a; }
-        .btn { background: #0f172a; color: #fff; border: 1px solid #0f172a; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-        .btn-outline { background: #fff; color: #0f172a; border: 1px solid #0f172a; }
-        .btn-outline:hover { background: #0f172a; color: #fff; }
-        .print-meta { display: none; }
-        .print-footer { display: none; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
-        th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
-        .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #0f172a; font-weight: 600; }
+﻿@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def audit_logs_list(request):
+    audit_fields = {f.name for f in AuditLog._meta.fields}
+    order_fields = ['-created_at', '-id'] if 'created_at' in audit_fields else ['-id']
+    logs = AuditLog.objects.select_related('user').order_by(*order_fields)
 
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 12mm 12mm 20mm 12mm;
-            }
-            .kasim-sidebar,
-            .no-print,
-            aside,
-            nav,
-            .sidebar {
-                display: none !important;
-            }
-            html, body {
-                display: block !important;
-                width: 100% !important;
-                min-height: auto !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #fff !important;
-                color: #0f172a !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .kasim-content,
-            .main {
-                width: 100% !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-            }
-            .card {
-                box-shadow: none !important;
-                border-radius: 0 !important;
-                padding: 0 !important;
-            }
-            .print-meta {
-                display: flex !important;
-                justify-content: space-between;
-                gap: 12px;
-                flex-wrap: wrap;
-                font-size: 12px;
-                color: #475569;
-                margin-bottom: 10px;
-                padding-bottom: 8px;
-                border-bottom: 1px solid #cbd5e1;
-            }
-            table {
-                width: 100% !important;
-                table-layout: fixed;
-                font-size: 10.5px;
-            }
-            th, td {
-                padding: 5px 6px !important;
-                word-wrap: break-word;
-                overflow-wrap: break-word;
-            }
-            th {
-                background: #0f172a !important;
-                color: #fff !important;
-            }
-            thead {
-                display: table-header-group;
-            }
-            tr {
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-            .print-footer {
-                position: fixed !important;
-                bottom: 0 !important;
-                left: 0 !important;
-                right: 0 !important;
-                margin-top: 0 !important;
-                padding: 8px 0 4px !important;
-                background: #fff !important;
-                border-top: 1px solid #cbd5e1 !important;
-                display: flex !important;
-                justify-content: space-between;
-                align-items: center;
-                font-size: 11px;
-                color: #475569;
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="kasim-sidebar no-print">
-        {% include 'accounting/sidebar.html' %}
-    </div>
-    <main class="kasim-content main">
-        <div class="card">
-            <div class="header">
-                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    {% include 'accounting/page_header_logo.html' %}
-                    <h2 style="margin:0;">سجل التدقيق</h2>
-                </div>
-                <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
-            </div>
+    action = request.GET.get('action', '').strip().lower()
+    user_id = request.GET.get('user', '').strip()
+    date_from_raw = request.GET.get('date_from', '').strip()
+    date_to_raw = request.GET.get('date_to', '').strip()
 
-            <div class="print-meta">
-                <span><strong>النظام:</strong> KASIM المحاسبي</span>
-                <span><strong>الفترة:</strong> {% if date_from or date_to %}{{ date_from|default:"البداية" }} إلى {{ date_to|default:"النهاية" }}{% else %}كامل الفترة{% endif %}</span>
-                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
-            </div>
+    date_from = parse_date(date_from_raw) if date_from_raw else None
+    date_to = parse_date(date_to_raw) if date_to_raw else None
 
-            <form method="get" class="filters no-print">
-                <div>
-                    <label for="action">نوع الإجراء</label>
-                    <select id="action" name="action">
-                        <option value="">كل الإجراءات</option>
-                        {% for value, label in action_choices %}
-                        <option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
+    aliases = {
+        'create': ['create', 'add', 'created', 'إضافة', 'إنشاء'],
+        'update': ['update', 'edit', 'updated', 'تعديل', 'تحديث'],
+        'delete': ['delete', 'remove', 'deleted', 'حذف'],
+        'post': ['post', 'posted', 'ترحيل'],
+        'login': ['login', 'signin', 'تسجيل دخول'],
+        'logout': ['logout', 'signout', 'تسجيل خروج'],
+    }
 
-                <div>
-                    <label for="user">المستخدم</label>
-                    <select id="user" name="user">
-                        <option value="">كل المستخدمين</option>
-                        {% for u in users %}
-                        <option value="{{ u.id }}" {% if user_id == u.id|stringformat:"s" %}selected{% endif %}>
-                            {{ u.get_full_name|default:u.username }} ({{ u.username }})
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
+    if action:
+        candidates = aliases.get(action, [action])
+        q_action = Q()
+        for val in candidates:
+            q_action |= Q(action__iexact=val)
+        logs = logs.filter(q_action)
 
-                <div>
-                    <label for="date_from">من تاريخ</label>
-                    <input id="date_from" type="date" name="date_from" value="{{ date_from|default:'' }}">
-                </div>
+    if user_id.isdigit():
+        logs = logs.filter(user_id=int(user_id))
+    if 'created_at' in audit_fields:
+        if date_from:
+            logs = logs.filter(created_at__date__gte=date_from)
+        if date_to:
+            logs = logs.filter(created_at__date__lte=date_to)
 
-                <div>
-                    <label for="date_to">إلى تاريخ</label>
-                    <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
-                </div>
+    default_labels = {
+        'create': 'إنشاء (create)',
+        'update': 'تعديل (update)',
+        'delete': 'حذف (delete)',
+        'post': 'ترحيل (post)',
+        'login': 'تسجيل دخول (login)',
+        'logout': 'تسجيل خروج (logout)',
+    }
 
-                <button type="submit" class="btn">تصفية</button>
-                <a href="{% url 'audit_logs_list' %}" class="btn btn-outline">إعادة ضبط</a>
-            </form>
+    alias_to_key = {}
+    for canonical, vals in aliases.items():
+        for v in vals:
+            alias_to_key[v.strip().lower()] = canonical
 
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width:6%;">#</th>
-                        <th style="width:13%;">المستخدم</th>
-                        <th style="width:11%;">الإجراء</th>
-                        <th style="width:11%;">النموذج</th>
-                        <th style="width:9%;">المعرّف</th>
-                        <th style="width:11%;">المرجع</th>
-                        <th style="width:19%;">الملخص</th>
-                        <th style="width:20%;">التفاصيل</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for log in logs %}
-                    <tr>
-                        <td class="num">{{ log.id }}</td>
-                        <td>{{ log.user.username|default:"-" }}</td>
-                        <td><span class="badge">{{ log.get_action_display|default:log.action|default:"-" }}</span></td>
-                        <td>{{ log.model_name|default:"-" }}</td>
-                        <td class="num">{{ log.object_id|default:"-" }}</td>
-                        <td>{{ log.reference|default:"-" }}</td>
-                        <td>{{ log.summary|default:"-" }}</td>
-                        <td>{{ log.details|default:log.summary|default:"-" }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="8" style="text-align:center;color:#64748b;padding:20px;">لا توجد سجلات تدقيق مطابقة.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    normalized_db_actions = set()
+    for raw_action in (
+        AuditLog.objects.exclude(action__isnull=True)
+        .exclude(action='')
+        .values_list('action', flat=True)
+    ):
+        cleaned = str(raw_action).strip().lower()
+        if cleaned:
+            normalized_db_actions.add(alias_to_key.get(cleaned, cleaned))
 
-            <div class="print-footer">
-                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
-                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
-            </div>
-        </div>
-    </main>
-</body>
-</html>
+    ordered_keys = list(default_labels.keys()) + sorted(
+        key for key in normalized_db_actions if key not in default_labels
+    )
+    action_choices = [(key, default_labels.get(key, key)) for key in ordered_keys]
+    users = User.objects.order_by('username')
+
+    return render(
+        request,
+        'accounting/audit_logs_list.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from_raw,
+            'date_to': date_to_raw,
+            'action_choices': action_choices,
+            'users': users,
+        },
+    )

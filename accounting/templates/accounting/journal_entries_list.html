@@ -1,39 +1,158 @@
-﻿@login_required
-def journal_entries_list(request):
-    q = request.GET.get('q', '').strip()
-    date_from_raw = request.GET.get('date_from', '').strip()
-    date_to_raw = request.GET.get('date_to', '').strip()
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قيود اليومية - KASIM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+        .layout-wrapper {
+            display: flex;
+            align-items: flex-start;
+            min-height: 100vh;
+            width: 100%;
+        }
+        .main-content {
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
+            margin: 0;
+            padding: 24px;
+        }
+        .page-card {
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+        }
+        .line-badge {
+            display: inline-block;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 4px 10px;
+            margin: 2px 0;
+            font-size: 0.9rem;
+        }
+        @media print {
+            .layout-wrapper { display: block; }
+            .main-content { margin: 0; padding: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-wrapper">
+        {% include 'accounting/sidebar.html' %}
 
-    date_from = parse_date(date_from_raw) if date_from_raw else None
-    date_to = parse_date(date_to_raw) if date_to_raw else None
+        <div class="main-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap mb-1">
+                        {% include 'accounting/page_header_logo.html' %}
+                        <h3 class="fw-bold mb-0">قيود اليومية</h3>
+                    </div>
+                    <p class="text-muted mb-0">استعراض القيود المحاسبية وتعديلها أو حذفها</p>
+                </div>
+                <a href="{% url 'add_journal_entry' %}" class="btn btn-success">+ إضافة قيد جديد</a>
+            </div>
 
-    if date_from_raw and not date_from:
-        messages.warning(request, 'صيغة تاريخ البداية غير صالحة، يرجى استخدام YYYY-MM-DD.')
-    if date_to_raw and not date_to:
-        messages.warning(request, 'صيغة تاريخ النهاية غير صالحة، يرجى استخدام YYYY-MM-DD.')
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-    entries = JournalEntry.objects.prefetch_related('lines__account').order_by('-date', '-id')
+            <div class="card page-card border-0 mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">بحث بالبيان أو المرجع</label>
+                            <input type="text" name="q" class="form-control" placeholder="اكتب كلمة من البيان أو رقم المرجع..." value="{{ q }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">من تاريخ</label>
+                            <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">إلى تاريخ</label>
+                            <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100">بحث</button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">إعادة</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
-    if q:
-        entries = entries.filter(
-            Q(description__icontains=q)
-            | Q(reference__icontains=q)
-            | Q(lines__account__code__icontains=q)
-            | Q(lines__account__name__icontains=q)
-        ).distinct()
+            <div class="card page-card border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>التاريخ</th>
+                                    <th>المرجع</th>
+                                    <th>البيان</th>
+                                    <th>تفاصيل السطور</th>
+                                    <th class="text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in entries %}
+                                    <tr>
+                                        <td>{{ entry.id }}</td>
+                                        <td>{{ entry.date }}</td>
+                                        <td>{{ entry.reference|default:"-" }}</td>
+                                        <td>{{ entry.description }}</td>
+                                        <td>
+                                            {% for line in entry.lines.all %}
+                                                <div class="line-badge">
+                                                    <strong>{{ line.account.code }} - {{ line.account.name }}</strong>
+                                                    | مدين {{ line.debit }}
+                                                    | دائن {{ line.credit }}
+                                                </div>
+                                            {% endfor %}
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-inline-flex gap-2">
+                                                <a href="{% url 'edit_journal_entry' entry.id %}" class="btn btn-sm btn-warning">تعديل</a>
+                                                <form method="post" action="{% url 'delete_journal_entry' entry.id %}" onsubmit="return confirm('هل أنت متأكد من حذف هذا القيد؟');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-danger">حذف</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">لا توجد قيود يومية مطابقة.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    if date_from:
-        entries = entries.filter(date__gte=date_from)
-    if date_to:
-        entries = entries.filter(date__lte=date_to)
-
-    return render(
-        request,
-        'accounting/journal_entries_list.html',
-        {
-            'entries': entries,
-            'q': q,
-            'date_from': date_from_raw,
-            'date_to': date_to_raw,
-        },
-    )
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
