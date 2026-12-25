@@ -785,7 +785,7 @@ def audit_logs_list(request):
     date_to = parse_date(date_to_raw) if date_to_raw else None
 
     if action:
-        logs = logs.filter(action__icontains=action)
+        logs = logs.filter(action__iexact=action)
     if user_id.isdigit():
         logs = logs.filter(user_id=int(user_id))
     if 'created_at' in audit_fields:
@@ -793,6 +793,26 @@ def audit_logs_list(request):
             logs = logs.filter(created_at__date__gte=date_from)
         if date_to:
             logs = logs.filter(created_at__date__lte=date_to)
+
+    default_labels = {
+        'create': '????? (create)',
+        'update': '????? (update)',
+        'delete': '??? (delete)',
+        'post': '????? (post)',
+        'login': '????? ???? (login)',
+        'logout': '????? ???? (logout)',
+    }
+    db_actions = list(
+        AuditLog.objects.exclude(action__isnull=True)
+        .exclude(action='')
+        .values_list('action', flat=True)
+        .distinct()
+    )
+    ordered_keys = list(default_labels.keys()) + [
+        a for a in sorted(db_actions) if a not in default_labels
+    ]
+    action_choices = [(key, default_labels.get(key, key)) for key in ordered_keys]
+    users = User.objects.order_by('username')
 
     return render(
         request,
@@ -803,5 +823,7 @@ def audit_logs_list(request):
             'user_id': user_id,
             'date_from': date_from_raw,
             'date_to': date_to_raw,
+            'action_choices': action_choices,
+            'users': users,
         },
     )
