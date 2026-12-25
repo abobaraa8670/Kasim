@@ -1,173 +1,234 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الأصول الثابتة والإهلاك - KASIM</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
+        *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; align-items: flex-start; min-height: 100vh; }
+        .kasim-content, .main { flex: 1; min-width: 0; padding: 24px 32px; overflow-x: auto; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-outline { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
+        .alerts { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .alert { padding: 10px 14px; border-radius: 8px; background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; font-size: 14px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .summary-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #f8fafc; }
+        .summary-label { font-size: 12px; color: #475569; margin-bottom: 4px; }
+        .summary-val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .print-meta { display: none; }
+        .print-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #475569; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
+        th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
+        .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        tfoot td { background: #f8fafc; font-weight: 700; }
+        .inline-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .inline-form input[type="date"] { padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm 12mm 22mm 12mm;
         }
-        .page-card {
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
-            background: #ffffff;
-        }
-        .kpi-card {
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-            padding: 16px 20px;
-        }
-        .schedule-badge {
-            display: inline-block;
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 3px 9px;
-            margin: 2px 0;
-            font-size: 0.85rem;
+
+        @media print {
+            .kasim-sidebar,
+            .no-print,
+            aside,
+            nav,
+            .sidebar {
+                display: none !important;
+            }
+            html, body {
+                display: block !important;
+                width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .kasim-content,
+            .main {
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+            }
+            .print-meta {
+                display: flex !important;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                font-size: 12px;
+                color: #475569;
+                margin-bottom: 10px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid #cbd5e1;
+            }
+            table {
+                width: 100% !important;
+                table-layout: fixed;
+                font-size: 11px;
+            }
+            th, td {
+                padding: 6px 8px !important;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+            th {
+                background: #0f172a !important;
+                color: #fff !important;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-footer {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                margin-top: 0 !important;
+                padding: 8px 0 4px !important;
+                background: #fff !important;
+                border-top: 1px solid #cbd5e1 !important;
+                display: flex !important;
+                justify-content: space-between;
+                align-items: center;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
         }
     </style>
-
-<style>
-  body { margin: 0; background: #f1f5f9; }
-  .kasim-layout { display: flex; flex-direction: row; min-height: 100vh; width: 100%; }
-  .kasim-content { flex: 1; min-width: 0; padding: 24px; }
-  @media print { .kasim-sidebar, .no-print { display: none !important; } .kasim-content { padding: 0; } }
-</style>
-
 </head>
 <body>
-    <div class="layout-wrapper">
-        <div class="kasim-layout">{% include 'accounting/sidebar.html' %}<div class="kasim-content">
-
-        <div class="main-content">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-                <div>
-                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">{% include 'accounting/page_header_logo.html' %}<h3 class="fw-bold mb-1">الأصول الثابتة والإهلاك</h3></div>
-                    <p class="text-muted mb-0">إدارة الأصول الثابتة وترحيل أقساط الإهلاك الشهري (القسط الثابت)</p>
+    <div class="kasim-sidebar no-print">
+        {% include 'accounting/sidebar.html' %}
+    </div>
+    <main class="kasim-content main">
+        <div class="card">
+            <div class="header">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    {% include 'accounting/page_header_logo.html' %}
+                    <div>
+                        <h2 style="margin:0;">الأصول الثابتة والإهلاك</h2>
+                        <p class="subtitle">إدارة الأصول الثابتة وترحيل أقساط الإهلاك الشهري (القسط الثابت)</p>
+                    </div>
                 </div>
-                <a href="{% url 'add_fixed_asset' %}" class="btn btn-success">+ إضافة أصل ثابت</a>
-    <button type="button" class="no-print" onclick="window.print()" style="background:#0f2942;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">طباعة</button>
+                <div class="actions no-print">
+                    <a href="{% url 'add_fixed_asset' %}" class="btn">إضافة أصل ثابت</a>
+                    <button type="button" class="btn btn-outline" onclick="window.print()">طباعة</button>
+                </div>
+            </div>
+
+            <div class="print-meta">
+                <span><strong>النظام:</strong> KASIM المحاسبي</span>
+                <span><strong>التقرير:</strong> الأصول الثابتة والإهلاك</span>
+                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
             </div>
 
             {% if messages %}
-                <div class="mb-3">
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
-                        </div>
-                    {% endfor %}
-                </div>
+            <div class="alerts no-print">
+                {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
             {% endif %}
 
-            <div class="row g-3 mb-4">
-                <div class="col-md-4">
-                    <div class="kpi-card">
-                        <div class="text-muted small">إجمالي التكلفة التاريخية</div>
-                        <div class="fs-5 fw-bold mt-1">{{ total_cost }}</div>
-                    </div>
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <div class="summary-label">إجمالي التكلفة التاريخية</div>
+                    <div class="summary-val num">{{ total_cost|default:"0.00" }}</div>
                 </div>
-                <div class="col-md-4">
-                    <div class="kpi-card">
-                        <div class="text-muted small">إجمالي مجمع الإهلاك المرحّل</div>
-                        <div class="fs-5 fw-bold text-warning mt-1">{{ total_accumulated }}</div>
-                    </div>
+                <div class="summary-box">
+                    <div class="summary-label">إجمالي مجمع الإهلاك المرحّل</div>
+                    <div class="summary-val num">{{ total_depreciated|default:"0.00" }}</div>
                 </div>
-                <div class="col-md-4">
-                    <div class="kpi-card">
-                        <div class="text-muted small">صافي القيمة الدفترية</div>
-                        <div class="fs-5 fw-bold text-primary mt-1">{{ total_book_value }}</div>
-                    </div>
+                <div class="summary-box">
+                    <div class="summary-label">صافي القيمة الدفترية</div>
+                    <div class="summary-val num">{{ total_net_book_value|default:"0.00" }}</div>
                 </div>
             </div>
 
-            <div class="card page-card border-0">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>الرمز</th>
-                                    <th>الأصل والحسابات</th>
-                                    <th>التكلفة / التخريد</th>
-                                    <th>العمر / القسط الشهري</th>
-                                    <th>المجمع / القيمة الدفترية</th>
-                                    <th>سجل القيود</th>
-                                    <th class="text-center">ترحيل إهلاك</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for row in rows %}
-                                    <tr>
-                                        <td class="fw-bold">{{ row.asset.code }}</td>
-                                        <td>
-                                            <div class="fw-bold">{{ row.asset.name }}</div>
-                                            <div class="text-muted small">أصل: {{ row.asset.asset_account.code }} - {{ row.asset.asset_account.name }}</div>
-                                            <div class="text-muted small">مجمع: {{ row.asset.accumulated_depreciation_account.code }} - {{ row.asset.accumulated_depreciation_account.name }}</div>
-                                            <div class="text-muted small">مصروف: {{ row.asset.expense_account.code }} - {{ row.asset.expense_account.name }}</div>
-                                        </td>
-                                        <td>
-                                            <div>تكلفة: <strong>{{ row.asset.cost }}</strong></div>
-                                            <div class="text-muted small">تخريد: {{ row.asset.salvage_value }}</div>
-                                            <div class="text-muted small">شراء: {{ row.asset.purchase_date }}</div>
-                                        </td>
-                                        <td>
-                                            <div>{{ row.asset.useful_life_years }} سنوات</div>
-                                            <div class="text-muted small">شهري: <strong>{{ row.asset.monthly_depreciation }}</strong></div>
-                                            <div class="text-muted small">سنوي: {{ row.asset.annual_depreciation }}</div>
-                                        </td>
-                                        <td>
-                                            <div>مجمع: <strong class="text-warning">{{ row.accumulated }}</strong></div>
-                                            <div>دفترية: <strong class="text-primary">{{ row.book_value }}</strong></div>
-                                            <div class="text-muted small">متبقي للإهلاك: {{ row.remaining_depreciable }}</div>
-                                        </td>
-                                        <td>
-                                            {% for sch in row.schedules|slice:":4" %}
-                                                <div class="schedule-badge">
-                                                    {{ sch.period_date }} | {{ sch.amount }}
-                                                    {% if sch.journal_entry %}
-                                                        (#{{ sch.journal_entry.id }})
-                                                    {% endif %}
-                                                </div>
-                                            {% empty %}
-                                                <span class="text-muted small">لم يُرحّل بعد</span>
-                                            {% endfor %}
-                                        </td>
-                                        <td class="text-center">
-                                            {% if row.remaining_depreciable > 0 %}
-                                                <form method="post" action="{% url 'post_depreciation' row.asset.id %}" class="d-flex flex-column gap-1 align-items-center">
-                                                    {% csrf_token %}
-                                                    <input type="date" name="period_date" class="form-control form-control-sm" value="{{ default_period }}" required>
-                                                    <button type="submit" class="btn btn-sm btn-primary w-100">ترحيل قسط</button>
-                                                </form>
-                                            {% else %}
-                                                <span class="badge bg-secondary">مهلك بالكامل</span>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                {% empty %}
-                                    <tr>
-                                        <td colspan="7" class="text-center text-muted py-4">لا توجد أصول ثابتة مسجلة بعد.</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:10%;">الرمز</th>
+                        <th style="width:27%;">الأصل والحسابات</th>
+                        <th style="width:13%;">التكلفة / التخريد</th>
+                        <th style="width:14%;">العمر / القسط الشهري</th>
+                        <th style="width:14%;">المجمع / القيمة الدفترية</th>
+                        <th style="width:22%;" class="no-print">ترحيل إهلاك</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    {% with asset=row.asset %}
+                    <tr>
+                        <td class="num">{{ asset.code|default:asset.id }}</td>
+                        <td>
+                            <strong>{{ asset.name }}</strong>
+                            {% if asset.asset_account %}<div>أصل: {{ asset.asset_account.code }} - {{ asset.asset_account.name }}</div>{% endif %}
+                            {% if asset.accumulated_depreciation_account %}<div>مجمع: {{ asset.accumulated_depreciation_account.code }} - {{ asset.accumulated_depreciation_account.name }}</div>{% endif %}
+                            {% if asset.expense_account %}<div>مصروف: {{ asset.expense_account.code }} - {{ asset.expense_account.name }}</div>{% endif %}
+                        </td>
+                        <td class="num">
+                            <div>تكلفة: {{ asset.cost|default:"0.00" }}</div>
+                            <div>تخريد: {{ asset.salvage_value|default:"0.00" }}</div>
+                        </td>
+                        <td class="num">
+                            <div>عمر: {{ asset.useful_life_years|default:"-" }} سنة</div>
+                            <div>شهري: {{ asset.monthly_depreciation|default:"0.00" }}</div>
+                        </td>
+                        <td class="num">
+                            <div>مجمع: {{ row.accumulated_depreciation|default:"0.00" }}</div>
+                            <div>دفترية: {{ row.net_book_value|default:"0.00" }}</div>
+                        </td>
+                        <td class="no-print">
+                            <form method="post" action="{% url 'post_depreciation' asset.id %}" class="inline-form">
+                                {% csrf_token %}
+                                <input type="date" name="period_date" required>
+                                <button type="submit" class="btn">ترحيل إهلاك</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">لا توجد أصول ثابتة مسجلة.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">الإجمالي</td>
+                        <td class="num">{{ total_cost|default:"0.00" }}</td>
+                        <td class="num">{{ total_depreciated|default:"0.00" }}</td>
+                        <td class="num">{{ total_net_book_value|default:"0.00" }}</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="print-footer">
+                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
+                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
             </div>
         </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</div></div>
+    </main>
 </body>
 </html>
