@@ -1,52 +1,237 @@
-﻿{% extends "accounting/base.html" %}
-{% block content %}
-<div class="container mt-4" dir="rtl">
-  <h3 class="mb-3">سجل التدقيق</h3>
-  <form method="get" class="row g-2 mb-3">
-    <div class="col-md-3">
-      <input type="text" name="action" value="{{ action }}" class="form-control" placeholder="نوع الإجراء">
-    </div>
-    <div class="col-md-3">
-      <input type="text" name="user" value="{{ user_id }}" class="form-control" placeholder="رقم المستخدم">
-    </div>
-    <div class="col-md-2">
-      <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
-    </div>
-    <div class="col-md-2">
-      <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
-    </div>
-    <div class="col-md-2">
-      <button type="submit" class="btn btn-primary w-100">تصفية</button>
-    </div>
-  </form>
-  <div class="table-responsive">
-    <div class="no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin-bottom:12px;"><strong>سجلات الفترة المحددة:</strong><select id="auditLogDropdown" style="min-width:300px;flex:1 1 300px;height:36px;border-radius:8px;border:1px solid #94a3b8;padding:0 10px;"><option value="">اختر سجلاً...</option></select><select id="colSelect" style="height:36px;border-radius:8px;border:1px solid #94a3b8;padding:0 10px;"><option value="all">كل الأعمدة</option><option value="0">الوقت</option><option value="1">المستخدم</option><option value="2">الإجراء</option><option value="3">النموذج</option><option value="4">المعرّف</option><option value="5">المرجع</option><option value="6">الملخص</option><option value="7">التفاصيل</option></select></div>
-<table class="table table-bordered table-striped">
-      <thead>
-        <tr>
-          <th>التاريخ</th>
-          <th>المستخدم</th>
-          <th>الإجراء</th>
-          <th>النموذج</th>
-          <th>المرجع</th>
-          <th>الملخص</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for log in logs %}
-        <tr>
-          <td>{{ log.created_at|default:log.timestamp }}</td>
-          <td>{{ log.user|default:"-" }}</td>
-          <td>{{ log.get_action_display|default:log.action }}</td>
-          <td>{{ log.model_name|default:"-" }}</td>
-          <td>{{ log.reference|default:"-" }}</td>
-          <td>{{ log.summary|default:log.details }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="6" class="text-center">لا توجد سجلات تدقيق.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endblock %}
+﻿:root {
+    --kasim-sidebar-width: 260px;
+    --kasim-bg: #081c2c;
+    --kasim-bg-hover: #10324b;
+    --kasim-accent: #0fa3b1;
+    --kasim-border: rgba(255, 255, 255, 0.1);
+    --kasim-text: #eef4f8;
+    --kasim-muted: #9fb4c4;
+    --kasim-page-bg: #f4f7fa;
+    --kasim-card-bg: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    direction: rtl;
+    background-color: var(--kasim-page-bg);
+    color: #162430;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
+    overflow-x: hidden;
+}
+
+.layout-wrapper,
+.page-wrapper,
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+}
+
+.sidebar,
+aside.sidebar,
+.app-sidebar,
+nav.sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: auto;
+    width: var(--kasim-sidebar-width);
+    height: 100vh;
+    background-color: var(--kasim-bg);
+    color: var(--kasim-text);
+    border-left: 1px solid var(--kasim-border);
+    padding: 20px 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 1040;
+    transition: transform 0.25s ease, width 0.25s ease;
+}
+
+.sidebar-brand,
+.brand-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-bottom: 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--kasim-border);
+    text-align: center;
+}
+
+.sidebar-brand img,
+.brand-box img,
+.sidebar-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+}
+
+.sidebar-nav,
+.sidebar ul,
+.nav-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar a,
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: var(--kasim-text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar a:hover,
+.sidebar .nav-link:hover {
+    background-color: var(--kasim-bg-hover);
+}
+
+.sidebar a.active,
+.sidebar .nav-link.active,
+.sidebar .active > a {
+    background-color: var(--kasim-accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.main-content,
+.content-wrapper,
+.page-content,
+main.content,
+main {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: calc(100% - var(--kasim-sidebar-width));
+    margin-right: var(--kasim-sidebar-width);
+    margin-left: 0;
+    padding: 24px 28px;
+    background-color: var(--kasim-page-bg);
+}
+
+.page-header,
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-card,
+.table-card,
+.card {
+    background: var(--kasim-card-bg);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 18px rgba(8, 28, 44, 0.06);
+    margin-bottom: 18px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+th,
+td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e6edf2;
+    vertical-align: middle;
+}
+
+th {
+    background-color: #f8fafc;
+    font-weight: 700;
+    color: #213547;
+}
+
+.sidebar-backdrop,
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1030;
+}
+
+.sidebar-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--kasim-bg);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-toggle {
+        display: inline-flex;
+    }
+
+    .sidebar,
+    aside.sidebar,
+    .app-sidebar,
+    nav.sidebar {
+        transform: translateX(100%);
+    }
+
+    body.sidebar-open .sidebar,
+    body.sidebar-open aside.sidebar,
+    body.sidebar-open .app-sidebar,
+    body.sidebar-open nav.sidebar,
+    .sidebar.open,
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    body.sidebar-open .sidebar-backdrop,
+    body.sidebar-open .sidebar-overlay {
+        display: block;
+    }
+
+    .main-content,
+    .content-wrapper,
+    .page-content,
+    main.content,
+    main {
+        width: 100%;
+        margin-right: 0;
+        padding: 16px;
+    }
+}
