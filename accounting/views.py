@@ -550,4 +550,172 @@ def balance_sheet(request):
             total_liabilities += amount
         elif acc_type in ('equity', 'capital'):
             amount = row['credit'] - row['debit']
-            equity.append({'code': row['code'], 'name
+            equity.append({'code': row['code'], 'name': row['name'], 'balance': amount})
+            total_equity += amount
+        elif acc_type in ('revenue', 'income'):
+            total_revenue += row['credit'] - row['debit']
+        elif acc_type in ('expense', 'operating_expense', 'cogs', 'cost_of_sales', 'cost_of_revenue'):
+            total_expense += row['debit'] - row['credit']
+
+    net_income = total_revenue - total_expense
+    total_equity_final = total_equity + net_income
+    total_liabilities_and_equity = total_liabilities + total_equity_final
+    balance_diff = total_assets - total_liabilities_and_equity
+
+    return render(
+        request,
+        'accounting/balance_sheet.html',
+        {
+            'assets': assets,
+            'liabilities': liabilities,
+            'equity': equity,
+            'total_assets': total_assets,
+            'total_liabilities': total_liabilities,
+            'total_equity': total_equity,
+            'net_income': net_income,
+            'total_equity_final': total_equity_final,
+            'total_liabilities_and_equity': total_liabilities_and_equity,
+            'balance_diff': balance_diff,
+            'as_of': as_of,
+        },
+    )
+
+
+@login_required
+def fixed_assets_list(request):
+    assets = list(FixedAsset.objects.prefetch_related('schedules').order_by('-id'))
+    rows = []
+    total_cost = Decimal('0.00')
+    total_depreciated = Decimal('0.00')
+    total_net_book_value = Decimal('0.00')
+
+    for asset in assets:
+        schedules = list(asset.schedules.order_by('-period_date', '-id')) if hasattr(asset, 'schedules') else []
+        dep_sum = sum((_to_decimal(getattr(s, 'amount', Decimal('0.00'))) for s in schedules), Decimal('0.00'))
+        cost_val = _to_decimal(getattr(asset, 'cost', Decimal('0.00')))
+        nbv = cost_val - dep_sum
+
+        rows.append(
+            {
+                'asset': asset,
+                'schedules': schedules,
+                'accumulated_depreciation': dep_sum,
+                'net_book_value': nbv,
+            }
+        )
+        total_cost += cost_val
+        total_depreciated += dep_sum
+        total_net_book_value += nbv
+
+    return render(
+        request,
+        'accounting/fixed_assets_list.html',
+        {
+            'assets': assets,
+            'rows': rows,
+            'total_cost': total_cost,
+            'total_depreciated': total_depreciated,
+            'total_net_book_value': total_net_book_value,
+        },
+    )
+
+
+@login_required
+def add_fixed_asset(request):
+    accounts = Account.objects.order_by('code')
+    if request.method == 'POST':
+        name = (request.POST.get('name') or '').strip()
+        code = (request.POST.get('code') or '').strip()
+        cost = _to_decimal(request.POST.get('cost'))
+        salvage_value = _to_decimal(request.POST.get('salvage_value'))
+        useful_life_years_raw = (request.POST.get('useful_life_years') or '').strip()
+        useful_life_years = int(useful_life_years_raw) if useful_life_years_raw.isdigit() else 1
+        purchase_date = request.POST.get('purchase_date') or timezone.now().date().isoformat()
+
+        if not name or cost <= Decimal('0.00'):
+            messages.error(request, 'يرجى إدخال اسم الأصل وتكلفة صحيحة أكبر من صفر.')
+            return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
+
+        field_names = {f.name for f in FixedAsset._meta.fields}
+        kwargs = {'name': name, 'cost': cost}
+        if 'code' in field_names and code:
+            kwargs['code'] = code
+        if 'salvage_value' in field_names:
+            kwargs['salvage_value'] = salvage_value
+        if 'useful_life_years' in field_names and useful_life_years > 0:
+            kwargs['useful_life_years'] = useful_life_years
+        if 'purchase_date' in field_names:
+            kwargs['purchase_date'] = purchase_date
+
+        for fk_field, post_key in (
+            ('asset_account', 'asset_account'),
+            ('accumulated_depreciation_account', 'accumulated_depreciation_account'),
+            ('expense_account', 'expense_account'),
+        ):
+            val = request.POST.get(post_key)
+            if fk_field in field_names and val and val.isdigit():
+                kwargs[f'{fk_field}_id'] = int(val)
+
+        asset = FixedAsset.objects.create(**kwargs)
+        _log_audit(
+            request.user,
+            'create',
+            f'إضافة أصل ثابت: {asset.name}',
+            model_name='FixedAsset',
+            object_id=asset.id,
+        )
+        messages.success(request, 'تمت إضافة الأصل الثابت بنجاح.')
+        return redirect('fixed_assets_list')
+
+    return render(request, 'accounting/add_fixed_asset.html', {'accounts': accounts})
+
+
+@login_required
+@transaction.atomic
+def post_depreciation(request, asset_id):
+    asset = get_object_or_404(FixedAsset, pk=asset_id)
+    if request.method == 'POST':
+        period_date = request.POST.get('period_date') or timezone.now().date().isoformat()
+        lock_msg = _locked_period_message(period_date, 'ترحيل قسط الإهلاك')
+        if lock_msg:
+            messages.error(request, lock_msg)
+            return redirect('fixed_assets_list')
+
+        amount = _to_decimal(getattr(asset, 'monthly_depreciation', Decimal('0.00')))
+        if amount <= Decimal('0.00'):
+            messages.error(request, 'قيمة الإهلاك الشهري غير صالحة للترحيل.')
+            return redirect('fixed_assets_list')
+
+        already_posted = DepreciationSchedule.objects.filter(
+            asset=asset,
+            period_date=period_date,
+        ).exists()
+        if already_posted:
+            messages.warning(request, 'تم ترحيل إهلاك هذا الأصل لنفس الفترة مسبقاً.')
+            return redirect('fixed_assets_list')
+
+        DepreciationSchedule.objects.create(
+            asset=asset,
+            period_date=period_date,
+            amount=amount,
+        )
+        _log_audit(
+            request.user,
+            'post',
+            f'ترحيل إهلاك {asset.name} ({amount})',
+            model_name='DepreciationSchedule',
+            object_id=asset.id,
+        )
+        messages.success(request, 'تم ترحيل قسط الإهلاك بنجاح.')
+    return redirect('fixed_assets_list')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def users_list(request):
+    users = User.objects.order_by('username')
+    return render(request, 'accounting/users_list.html', {'users': users})
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
