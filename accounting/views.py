@@ -795,12 +795,10 @@ def audit_logs_list(request):
             logs = logs.filter(created_at__date__lte=date_to)
 
     default_labels = {
-        'create': '????? (create)',
-        'update': '????? (update)',
-        'delete': '??? (delete)',
-        'post': '????? (post)',
-        'login': '????? ???? (login)',
-        'logout': '????? ???? (logout)',
+        'create': '\u0625\u0646\u0634\u0627\u0621 (create)',
+        'update': '\u062a\u0639\u062f\u064a\u0644 (update)',
+        'delete': '\u062d\u0630\u0641 (delete)',
+        'post': '\u062a\u0631\u062d\u064a\u0644 (post)',
     }
     db_actions = list(
         AuditLog.objects.exclude(action__isnull=True)
