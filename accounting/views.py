@@ -719,3 +719,89 @@ def users_list(request):
 
 @login_required
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def add_user(request):
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+        is_staff = bool(request.POST.get('is_staff'))
+
+        if not username or not password:
+            messages.error(request, 'اسم المستخدم وكلمة المرور مطلوبان.')
+            return render(request, 'accounting/add_user.html')
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, 'اسم المستخدم مستخدم مسبقاً.')
+            return render(request, 'accounting/add_user.html')
+
+        user = User.objects.create_user(username=username, password=password, is_staff=is_staff)
+        _log_audit(
+            request.user,
+            'create',
+            f'إضافة مستخدم: {user.username}',
+            model_name='User',
+            object_id=user.id,
+        )
+        messages.success(request, 'تم إنشاء المستخدم بنجاح.')
+        return redirect('users_list')
+
+    return render(request, 'accounting/add_user.html')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        if target_user == request.user:
+            messages.error(request, 'لا يمكنك حذف حسابك الحالي.')
+            return redirect('users_list')
+        username = target_user.username
+        target_id = target_user.id
+        target_user.delete()
+        _log_audit(
+            request.user,
+            'delete',
+            f'حذف مستخدم: {username}',
+            model_name='User',
+            object_id=target_id,
+        )
+        messages.success(request, 'تم حذف المستخدم.')
+    return redirect('users_list')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def audit_logs_list(request):
+    audit_fields = {f.name for f in AuditLog._meta.fields}
+    order_fields = ['-created_at', '-id'] if 'created_at' in audit_fields else ['-id']
+    logs = AuditLog.objects.select_related('user').order_by(*order_fields)
+
+    action = request.GET.get('action', '').strip()
+    user_id = request.GET.get('user', '').strip()
+    date_from_raw = request.GET.get('date_from', '').strip()
+    date_to_raw = request.GET.get('date_to', '').strip()
+
+    date_from = parse_date(date_from_raw) if date_from_raw else None
+    date_to = parse_date(date_to_raw) if date_to_raw else None
+
+    if action:
+        logs = logs.filter(action__icontains=action)
+    if user_id.isdigit():
+        logs = logs.filter(user_id=int(user_id))
+    if 'created_at' in audit_fields:
+        if date_from:
+            logs = logs.filter(created_at__date__gte=date_from)
+        if date_to:
+            logs = logs.filter(created_at__date__lte=date_to)
+
+    return render(
+        request,
+        'accounting/audit_logs_list.html',
+        {
+            'logs': logs[:200],
+            'action': action,
+            'user_id': user_id,
+            'date_from': date_from_raw,
+            'date_to': date_to_raw,
+        },
+    )
