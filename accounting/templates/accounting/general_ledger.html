@@ -26,7 +26,7 @@
 
         @page {
             size: A4 portrait;
-            margin: 12mm;
+            margin: 12mm 12mm 22mm 12mm;
         }
 
         @media print {
@@ -91,7 +91,17 @@
                 page-break-inside: avoid;
             }
             .print-footer {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                margin-top: 0 !important;
+                padding: 8px 0 4px !important;
+                background: #fff !important;
+                border-top: 1px solid #cbd5e1 !important;
                 display: flex !important;
+                justify-content: space-between;
+                align-items: center;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
