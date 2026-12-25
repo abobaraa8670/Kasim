@@ -784,8 +784,22 @@ def audit_logs_list(request):
     date_from = parse_date(date_from_raw) if date_from_raw else None
     date_to = parse_date(date_to_raw) if date_to_raw else None
 
+    aliases = {
+        'create': ['create', 'add', 'created', 'إضافة', 'إنشاء'],
+        'update': ['update', 'edit', 'updated', 'تعديل', 'تحديث'],
+        'delete': ['delete', 'remove', 'deleted', 'حذف'],
+        'post': ['post', 'posted', 'ترحيل'],
+        'login': ['login', 'signin', 'تسجيل دخول'],
+        'logout': ['logout', 'signout', 'تسجيل خروج'],
+    }
+
     if action:
-        logs = logs.filter(action__iexact=action)
+        candidates = aliases.get(action, [action])
+        q_action = Q()
+        for val in candidates:
+            q_action |= Q(action__iexact=val)
+        logs = logs.filter(q_action)
+
     if user_id.isdigit():
         logs = logs.filter(user_id=int(user_id))
     if 'created_at' in audit_fields:
@@ -803,6 +817,11 @@ def audit_logs_list(request):
         'logout': '\u062a\u0633\u062c\u064a\u0644 \u062e\u0631\u0648\u062c (logout)',
     }
 
+    alias_to_key = {}
+    for canonical, vals in aliases.items():
+        for v in vals:
+            alias_to_key[v.strip().lower()] = canonical
+
     normalized_db_actions = set()
     for raw_action in (
         AuditLog.objects.exclude(action__isnull=True)
@@ -811,7 +830,7 @@ def audit_logs_list(request):
     ):
         cleaned = str(raw_action).strip().lower()
         if cleaned:
-            normalized_db_actions.add(cleaned)
+            normalized_db_actions.add(alias_to_key.get(cleaned, cleaned))
 
     ordered_keys = list(default_labels.keys()) + sorted(
         key for key in normalized_db_actions if key not in default_labels
