@@ -29,7 +29,11 @@ def _ar(text: str) -> str:
         return s
 
 
+_FONT_REGISTERED = None
 def _register_arabic_font() -> str:
+    global _FONT_REGISTERED
+    if _FONT_REGISTERED:
+        return _FONT_REGISTERED
     candidates = [
         r"C:\Windows\Fonts\arial.ttf",
         r"C:\Windows\Fonts\tahoma.ttf",
@@ -39,10 +43,12 @@ def _register_arabic_font() -> str:
     for path in candidates:
         try:
             pdfmetrics.registerFont(TTFont("KasimArabic", path))
-            return "KasimArabic"
+            _FONT_REGISTERED = 'KasimArabic'
+            return _FONT_REGISTERED
         except Exception:
             continue
-    return "Helvetica"
+    _FONT_REGISTERED = 'Helvetica'
+    return _FONT_REGISTERED
 
 
 def _fmt_num(val) -> str:
