@@ -285,4 +285,3 @@ def export_balance_sheet_excel(request):
 
     fname = f"balance_sheet_{as_of or 'now'}.xlsx"
     return _finalize_widths_and_response(wb, fname)
-[System.IO.File]::WriteAllText("accounting\exports.py", $exportsCode, (New-Object System.Text.UTF8Encoding($false)))
