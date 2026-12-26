@@ -2,14 +2,10 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.urls import path
 
-from . import exports, views
+from . import exports, pdf_exports, views
 
 urlpatterns = [
-    path(
-        'login/',
-        auth_views.LoginView.as_view(template_name='accounting/login.html'),
-        name='login',
-    ),
+    path('login/', auth_views.LoginView.as_view(template_name='accounting/login.html'), name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('journal-entries/', views.journal_entries_list, name='journal_entries_list'),
@@ -32,4 +28,8 @@ urlpatterns = [
     path('balance-sheet/export/excel/', login_required(exports.export_balance_sheet_excel), name='export_balance_sheet_excel'),
     path('trial-balance/export/excel/', login_required(exports.export_trial_balance_excel), name='export_trial_balance_excel'),
     path('general-ledger/export/excel/', login_required(exports.export_general_ledger_excel), name='export_general_ledger_excel'),
+    path('income-statement/export/pdf/', login_required(pdf_exports.export_income_statement_pdf), name='export_income_statement_pdf'),
+    path('balance-sheet/export/pdf/', login_required(pdf_exports.export_balance_sheet_pdf), name='export_balance_sheet_pdf'),
+    path('trial-balance/export/pdf/', login_required(pdf_exports.export_trial_balance_pdf), name='export_trial_balance_pdf'),
+    path('general-ledger/export/pdf/', login_required(pdf_exports.export_general_ledger_pdf), name='export_general_ledger_pdf'),
 ]
