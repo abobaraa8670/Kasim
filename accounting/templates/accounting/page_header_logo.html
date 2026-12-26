@@ -9,6 +9,15 @@
     .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
     .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
   }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    aside, .kasim-sidebar, nav, .sidebar, .no-print, button, .btn { display: none !important; }
+    html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+    .kasim-content, .main, .main-content, main, .container, .container-fluid { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
+    thead { display: table-header-group !important; }
+    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
+  }
 </style>
 {% load static %}
 <span class="kasim-page-logo-wrap" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;width:64px !important;height:64px !important;min-width:64px !important;border-radius:12px !important;background:#0b1324 !important;border:1px solid rgba(56,189,248,0.45) !important;padding:5px !important;flex-shrink:0 !important;overflow:hidden !important;">

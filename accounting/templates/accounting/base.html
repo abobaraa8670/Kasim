@@ -107,6 +107,15 @@
     .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
     .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
   }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    aside, .kasim-sidebar, nav, .sidebar, .no-print, button, .btn { display: none !important; }
+    html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+    .kasim-content, .main, .main-content, main, .container, .container-fluid { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
+    thead { display: table-header-group !important; }
+    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
+  }
 </style>
 </head>
 <body>
