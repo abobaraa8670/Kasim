@@ -98,6 +98,11 @@
 <div class="no-print" style="margin-bottom:12px;"><a href="{% url 'export_balance_sheet_pdf' %}?as_of={{ as_of }}" class="btn btn-danger no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير PDF</a></div>
 <div class="no-print" style="margin-bottom:12px;"><a href="{% url 'export_balance_sheet_excel' %}?as_of={{ as_of }}" class="btn btn-success no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير Excel</a></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+<div class="no-print kasim-actions-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+  <a href="{% url 'export_balance_sheet_pdf' %}?as_of={{ as_of }}" class="btn btn-danger no-print" style="padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;">تصدير PDF</a>
+  <a href="{% url 'export_balance_sheet_excel' %}?as_of={{ as_of }}" class="btn btn-success no-print" style="padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;">تصدير Excel</a>
+  <button type="button" class="btn no-print" onclick="window.print()" style="white-space:nowrap;">طباعة</button>
+</div>
     {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>{% else %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>{% endif %}
 </div>
 </div>
