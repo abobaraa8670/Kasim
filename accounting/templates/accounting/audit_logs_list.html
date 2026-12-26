@@ -110,56 +110,6 @@
             }
         }
     </style>
-<style id="kasim-audit-rtl-fix">
-:root {
-    --kasim-sidebar-width: 250px;
-    --kasim-bg: #081c2c;
-    --kasim-bg-hover: #10324b;
-    --kasim-accent: #0fa3b1;
-    --kasim-border: rgba(255, 255, 255, 0.1);
-    --kasim-text: #eef4f8;
-    --kasim-muted: #9fb4c4;
-    --kasim-page-bg: #f4f7fa;
-    --kasim-card-bg: #ffffff;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html, body {
-    margin: 0; padding: 0; min-height: 100%; direction: rtl;
-    background-color: var(--kasim-page-bg); color: #162430;
-    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, sans-serif;
-    overflow-x: auto;
-}
-.layout-wrapper, .page-wrapper, .app-shell, .wrapper, .container-fluid {
-    display: flex; align-items: stretch; min-height: 100vh; width: 100%; position: relative;
-}
-.sidebar, aside.sidebar, .app-sidebar, nav.sidebar, [class*="sidebar"] {
-    position: fixed; top: 0; bottom: 0; right: 0; left: auto;
-    width: var(--kasim-sidebar-width); min-height: 100vh; height: 100dvh; max-height: none;
-    background-color: var(--kasim-bg); color: var(--kasim-text);
-    border-left: 1px solid var(--kasim-border); padding: 20px 14px;
-    overflow-y: auto; overflow-x: hidden; z-index: 1040;
-}
-.main-content, .content-wrapper, .page-content, main.content, main, [class*="content"] {
-    flex: 1 1 auto; min-width: 0;
-    width: calc(100% - var(--kasim-sidebar-width));
-    max-width: calc(100% - var(--kasim-sidebar-width));
-    margin-right: var(--kasim-sidebar-width); margin-left: 0;
-    padding: 24px 28px; background-color: var(--kasim-page-bg); overflow-x: auto;
-}
-.filter-card, .table-card, .card, .table-responsive {
-    background: var(--kasim-card-bg); border-radius: 14px;
-    max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
-}
-table { width: max-content; min-width: 100%; table-layout: auto; border-collapse: collapse; text-align: right; }
-th, td { padding: 12px 14px; border-bottom: 1px solid #e6edf2; vertical-align: middle; white-space: nowrap; }
-@media (max-width: 991.98px) {
-    .sidebar, aside.sidebar, .app-sidebar, nav.sidebar, [class*="sidebar"] { transform: translateX(100%); }
-    body.sidebar-open .sidebar, body.sidebar-open [class*="sidebar"], .sidebar.open, .sidebar.show { transform: translateX(0); }
-    .main-content, .content-wrapper, .page-content, main.content, main, [class*="content"] {
-        width: 100%; max-width: 100%; margin-right: 0; padding: 16px;
-    }
-}
-</style>
 </head>
 <body>
     <div class="kasim-sidebar no-print">
