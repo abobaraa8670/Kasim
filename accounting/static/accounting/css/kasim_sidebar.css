@@ -1,240 +1,171 @@
-/* تنسيق عام اختياري لصفحة دفتر الأستاذ */
-.print-header {
-  display: none;
-}
+{% load static %}
+<aside class="kasim-sidebar" dir="rtl">
+    <style>
+        .kasim-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: auto !important;
+            width: 250px !important;
+            min-width: 250px !important;
+            max-width: 250px !important;
+            height: 100vh !important;
+            background: #0b192c;
+            color: #e2e8f0;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 14px 12px !important;
+            gap: 6px !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            box-sizing: border-box !important;
+            z-index: 1000 !important;
+        }
 
-/* تخطيط RTL الموحد لنظام KASIM مع الشريط الجانبي الثابت (250px) */
-:root {
-  --kasim-sidebar-width: 250px;
-}
+        .kasim-sidebar-brand {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center !important;
+            text-align: center !important;
+            gap: 8px;
+            padding: 6px 4px 10px;
+            width: 100%;
+        }
 
-html,
-body {
-  direction: rtl !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-x: hidden !important;
-  max-width: 100% !important;
-  display: block !important;
-}
+        .kasim-sidebar-brand img {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
 
-.kasim-layout {
-  display: block !important;
-  min-height: 100vh !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: hidden !important;
-}
+        .kasim-sidebar-brand span {
+            display: block;
+            width: 100%;
+            text-align: center !important;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #f8fafc;
+        }
 
-.kasim-sidebar,
-aside.kasim-sidebar {
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: auto !important;
-  width: 250px !important;
-  min-width: 250px !important;
-  max-width: 250px !important;
-  height: 100vh !important;
-  display: flex !important;
-  flex-direction: column !important;
-  padding: 14px 12px !important;
-  gap: 6px !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  box-sizing: border-box !important;
-  z-index: 1000 !important;
-}
+        .kasim-sidebar-nav {
+            list-style: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+        }
 
-.kasim-sidebar nav,
-.kasim-sidebar ul,
-.kasim-sidebar .nav,
-.kasim-sidebar .menu {
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  list-style: none !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-}
+        .kasim-sidebar-nav li {
+            width: 100%;
+        }
 
-.kasim-sidebar a,
-.kasim-sidebar .nav-link,
-.kasim-sidebar button {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  margin: 0 !important;
-  padding: 9px 14px !important;
-  text-align: center !important;
-  justify-content: center !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  white-space: nowrap !important;
-}
+        .kasim-sidebar-link,
+        .kasim-sidebar .nav-link {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            width: 100% !important;
+            padding: 8px 12px !important;
+            margin: 0 !important;
+            border-radius: 10px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            white-space: nowrap;
+            box-sizing: border-box !important;
+        }
 
-.kasim-sidebar form,
-.kasim-sidebar .logout-form,
-.kasim-sidebar .sidebar-footer,
-.kasim-sidebar .mt-auto {
-  margin-top: auto !important;
-  padding-bottom: 6px !important;
-  width: 100% !important;
-}
+        .kasim-sidebar-link:hover,
+        .kasim-sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
 
-.kasim-content,
-.main,
-.main-content,
-main.kasim-content,
-main.main {
-  display: block !important;
-  margin-right: 250px !important;
-  margin-left: 0 !important;
-  width: calc(100% - 250px) !important;
-  max-width: calc(100% - 250px) !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  overflow-x: auto !important;
-}
+        .kasim-sidebar-link.active,
+        .kasim-sidebar .nav-link.active {
+            background: #14b8c4;
+            color: #06202a;
+            font-weight: 700;
+        }
 
-@media (max-width: 991.98px) {
-  .kasim-sidebar,
-  aside.kasim-sidebar {
-    position: static !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: auto !important;
-  }
+        .kasim-sidebar-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.12);
+            margin: 6px 0;
+            list-style: none;
+        }
 
-  .kasim-content,
-  .main,
-  .main-content,
-  main.kasim-content,
-  main.main {
-    margin-right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-}
+        .kasim-sidebar-logout {
+            margin-top: auto !important;
+            color: #fca5a5 !important;
+            padding-bottom: 10px !important;
+        }
 
-/* إعدادات الطباعة لنظام KASIM */
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 12mm;
-  }
+        .kasim-sidebar-logout:hover {
+            background: rgba(239, 68, 68, 0.16) !important;
+            color: #fecaca !important;
+        }
 
-  aside,
-  .kasim-sidebar,
-  nav,
-  header,
-  footer,
-  .sidebar,
-  .sidenav,
-  .side-nav,
-  .navbar,
-  .topbar,
-  .filter-form,
-  .filters,
-  .toolbar,
-  .actions,
-  .no-print,
-  button,
-  .btn,
-  input[type="submit"],
-  input[type="button"],
-  select,
-  .form-control {
-    display: none !important;
-  }
+        @media (max-width: 991.98px) {
+            .kasim-sidebar {
+                position: static !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
 
-  html,
-  body {
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    color: #111827 !important;
-    direction: rtl !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+    <div class="kasim-sidebar-brand">
+        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
+        <span>KASIM</span>
+    </div>
 
-  .kasim-layout,
-  .kasim-content,
-  .main,
-  .main-content,
-  .content,
-  .page-content,
-  .wrapper,
-  .container,
-  .container-fluid,
-  .row,
-  [class*="col-"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 0 0 100% !important;
-    margin: 0 !important;
-    margin-right: 0 !important;
-    margin-left: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-    overflow: visible !important;
-  }
-
-  .print-header {
-    display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 2px solid #0f4c5c;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-  }
-
-  .print-header img,
-  .brand-logo,
-  img[src*="kasim_logo"] {
-    max-height: 48px !important;
-    width: auto !important;
-    object-fit: contain !important;
-  }
-
-  .table-responsive {
-    overflow: visible !important;
-  }
-
-  table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    font-size: 11pt !important;
-  }
-
-  thead {
-    display: table-header-group !important;
-  }
-
-  tr,
-  td,
-  th {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    border: 1px solid #cbd5e1 !important;
-    padding: 6px 8px !important;
-    text-align: right !important;
-  }
-
-  th {
-    background: #f1f5f9 !important;
-    font-weight: 700 !important;
-  }
-
-  a[href]::after {
-    content: none !important;
-  }
-}
+    <ul class="kasim-sidebar-nav">
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">لوحة التحكم</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}" href="{% url 'add_journal_entry' %}">إضافة قيد يومية</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'journal_entries_list' %}active{% endif %}" href="{% url 'journal_entries_list' %}">عرض القيود اليومية</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'financial_summary' %}active{% endif %}" href="{% url 'financial_summary' %}">ملخص الأرصدة</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'trial_balance' %}active{% endif %}" href="{% url 'trial_balance' %}">ميزان المراجعة</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'general_ledger' %}active{% endif %}" href="{% url 'general_ledger' %}">دفتر الأستاذ</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}" href="{% url 'income_statement' %}">قائمة الدخل</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}" href="{% url 'balance_sheet' %}">الميزانية العمومية</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}" href="{% url 'fixed_assets_list' %}">الأصول الثابتة</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}" href="{% url 'users_list' %}">المستخدمون</a>
+        </li>
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}" href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
+        </li>
+        <li class="kasim-sidebar-divider"></li>
+        <li>
+            <a class="kasim-sidebar-link kasim-sidebar-logout" href="{% url 'logout' %}">تسجيل الخروج</a>
+        </li>
+    </ul>
+</aside>
