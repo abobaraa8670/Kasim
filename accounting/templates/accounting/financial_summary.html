@@ -107,8 +107,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="summary-toolbar no-print">
-    </div>
+<div class="summary-toolbar no-print kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+  <button type="button" class="btn print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
+</div>
 
 <div class="summary-grid">
     <div class="summary-box">
