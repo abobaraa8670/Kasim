@@ -1,4 +1,3 @@
-$exportsCode = @'
 from decimal import Decimal
 from django.http import HttpResponse
 from django.utils import timezone
