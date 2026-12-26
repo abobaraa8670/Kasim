@@ -98,6 +98,19 @@
             background: rgba(239, 68, 68, 0.16);
             color: #fecaca;
         }
+        @media (max-width: 991.98px) {
+            .kasim-sidebar {
+                position: static;
+                width: 100%;
+                min-width: 0;
+                height: auto;
+            }
+        }
+        @media print {
+            .kasim-sidebar {
+                display: none !important;
+            }
+        }
     </style>
     <div class="kasim-sidebar-brand">
         <img src="{% static 'accounting/images/kasim_logo.jpg' %}?v=20261223" alt="KASIM">
@@ -112,6 +125,8 @@
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'add_journal_entry' %}active{% endif %}"
                href="{% url 'add_journal_entry' %}">إضافة قيد يومية</a>
+        </li>
+        <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'journal_entries_list' %}active{% endif %}"
                href="{% url 'journal_entries_list' %}">عرض القيود اليومية</a>
         </li>

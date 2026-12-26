@@ -3,6 +3,54 @@
   display: none;
 }
 
+/* تخطيط RTL الموحد لنظام KASIM مع الشريط الجانبي الثابت (250px) */
+:root {
+  --kasim-sidebar-width: 250px;
+}
+
+html[dir="rtl"],
+body[dir="rtl"],
+html,
+body {
+  direction: rtl;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.kasim-layout {
+  display: block;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.kasim-content,
+.main,
+.main-content,
+main.kasim-content,
+main.main {
+  margin-right: var(--kasim-sidebar-width, 250px);
+  margin-left: 0;
+  width: calc(100% - var(--kasim-sidebar-width, 250px));
+  max-width: calc(100% - var(--kasim-sidebar-width, 250px));
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+@media (max-width: 991.98px) {
+  .kasim-content,
+  .main,
+  .main-content,
+  main.kasim-content,
+  main.main {
+    margin-right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 /* إعدادات الطباعة لنظام KASIM */
 @media print {
   @page {
@@ -12,6 +60,7 @@
 
   /* إخفاء القائمة الجانبية، الشريط العلوي، النماذج، الأزرار، وأي عنصر موسوم بعدم الطباعة */
   aside,
+  .kasim-sidebar,
   nav,
   header,
   footer,
@@ -44,10 +93,14 @@
     background: #ffffff !important;
     color: #111827 !important;
     direction: rtl !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
+  .kasim-layout,
+  .kasim-content,
+  .main,
   .main-content,
   .content,
   .page-content,
@@ -60,9 +113,12 @@
     max-width: 100% !important;
     flex: 0 0 100% !important;
     margin: 0 !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
     padding: 0 !important;
     box-shadow: none !important;
     border: none !important;
+    overflow: visible !important;
   }
 
   /* إظهار ترويسة طباعة مرتبة وتنسيق الشعار */
