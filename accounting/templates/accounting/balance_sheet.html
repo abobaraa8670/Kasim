@@ -296,3 +296,25 @@
     }
   }
 </style>
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$targets = @{
+  "accounting\templates\accounting\income_statement.html" = "{% url 'export_income_statement_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}"
+  "accounting\templates\accounting\balance_sheet.html"    = "{% url 'export_balance_sheet_excel' %}?as_of={{ as_of }}"
+}
+foreach ($pair in $targets.GetEnumerator()) {
+  $path = $pair.Key
+  $href = $pair.Value
+  if (Test-Path $path) {
+    $raw = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+    if ($raw -notmatch "kasim-excel-export-btn") {
+      $btn = "<a id=`"kasim-excel-export-btn`" href=`"$href`" class=`"btn btn-success no-print`" style=`"margin-inline-start:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;`">تصدير Excel</a>"
+      $clean = [regex]::Replace($raw, '<a\s+id="kasim-excel-export-btn".*?</a>', '', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+      $bodyMatch = [regex]::Match($clean, '</body>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+      if ($bodyMatch.Success) {
+        $clean = $clean.Insert($bodyMatch.Index, "<div class=`"no-print`" style=`"text-align:center;margin:16px 0;`">$btn</div>`r`n")
+      }
+      [System.IO.File]::WriteAllText($path, $clean, $utf8NoBom)
+    }
+  }
+}
+python manage.py check

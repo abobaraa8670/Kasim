@@ -28,3 +28,16 @@ urlpatterns = [
     path('users/<int:user_id>/delete/', views.delete_user, name='delete_user'),
     path('audit-logs/', views.audit_logs_list, name='audit_logs_list'),
 ]
+$urlsPath = "accounting\urls.py"
+$urlsRaw = [System.IO.File]::ReadAllText($urlsPath, [System.Text.Encoding]::UTF8)
+if ($urlsRaw -notmatch "export_income_statement_excel") {
+  $importLine = "from django.contrib.auth.decorators import login_required`r`nfrom . import exports, views"
+  $urlsRaw = $urlsRaw -replace "from \. import views", $importLine
+  $extraRoutes = @"
+    path('income-statement/export/excel/', login_required(exports.export_income_statement_excel), name='export_income_statement_excel'),
+    path('balance-sheet/export/excel/', login_required(exports.export_balance_sheet_excel), name='export_balance_sheet_excel'),
+]
+"@
+  $urlsRaw = [regex]::Replace($urlsRaw, "\]\s*$", $extraRoutes)
+  [System.IO.File]::WriteAllText($urlsPath, $urlsRaw, (New-Object System.Text.UTF8Encoding($false)))
+}
