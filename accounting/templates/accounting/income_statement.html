@@ -90,12 +90,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="no-print" style="margin-bottom:12px;"><a href="{% url 'export_income_statement_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-danger no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير PDF</a></div>
-<div class="no-print" style="margin-bottom:12px;"><a href="{% url 'export_income_statement_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير Excel</a></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
 <div class="no-print kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
-  <a href="{% url 'export_income_statement_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-danger no-print" style="padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير PDF</a>
-  <a href="{% url 'export_income_statement_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success no-print" style="padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير Excel</a>
   <button type="button" class="btn no-print" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
 </div>
 {% if net_income > 0 %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>{% elif net_income < 0 %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>{% else %}<span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>{% endif %}
@@ -303,8 +299,6 @@
 </style>
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $targets = @{
-  "accounting\templates\accounting\income_statement.html" = "{% url 'export_income_statement_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}"
-  "accounting\templates\accounting\balance_sheet.html"    = "{% url 'export_balance_sheet_excel' %}?as_of={{ as_of }}"
 }
 foreach ($pair in $targets.GetEnumerator()) {
   $path = $pair.Key
