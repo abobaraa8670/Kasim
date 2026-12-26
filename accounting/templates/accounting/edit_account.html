@@ -68,9 +68,6 @@
                 <p class="text-muted mb-0">تحديث بيانات الحساب وتصنيفه في شجرة الحسابات</p>
             </div>
             <div class="d-flex gap-2">
-                <div class="no-print kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
-  <button type="button" class="btn print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
-</div>
                 <a href="{% url 'accounts_list' %}" class="btn btn-outline-secondary">رجوع</a>
             </div>
         </div>
@@ -127,54 +124,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<style id="kasim-print-unified">
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
-    aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
-    nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
-    button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
-      display: none !important;
-      visibility: hidden !important;
-      width: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    html, body {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #111827 !important;
-      overflow: visible !important;
-      display: block !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .kasim-layout, .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper, .container, .container-fluid, .row, [class*="col-"] {
-      display: block !important;
-      position: static !important;
-      float: none !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      flex: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    .table-responsive { overflow: visible !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-    a[href]::after { content: none !important; }
-  }
-</style>
 <style id="kasim-center-unified">
   html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
   .kasim-sidebar, aside.kasim-sidebar {
@@ -224,3 +173,13 @@
 </style>
 </body>
 </html>
+<style id="kasim-print-unified">
+@media print {
+  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
+  body:has(.kasim-actions-bar) .btn-print,
+  body:has(.kasim-actions-bar) .print-btn {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+</style>

@@ -92,12 +92,7 @@
 {% block content %}
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
   <div>{% if net_income > 0 %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>{% elif net_income < 0 %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>{% else %}<span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>{% endif %}</div>
-  <div class="kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
-    <a href="{% url 'export_income_statement_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-danger" style="padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير PDF</a>
-    <a href="{% url 'export_income_statement_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success" style="padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير Excel</a>
-    <button type="button" class="btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
   </div>
-</div>
 
 <form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
     <label for="date_from">من تاريخ:</label>
@@ -203,54 +198,6 @@
     </table>
 </div>
 {% endblock %}
-<style id="kasim-print-unified">
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
-    aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
-    nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
-    button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
-      display: none !important;
-      visibility: hidden !important;
-      width: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    html, body {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #111827 !important;
-      overflow: visible !important;
-      display: block !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .kasim-layout, .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper, .container, .container-fluid, .row, [class*="col-"] {
-      display: block !important;
-      position: static !important;
-      float: none !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      flex: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    .table-responsive { overflow: visible !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-    a[href]::after { content: none !important; }
-  }
-</style>
 <style id="kasim-center-unified">
   html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
   .kasim-sidebar, aside.kasim-sidebar {
@@ -318,3 +265,14 @@ foreach ($pair in $targets.GetEnumerator()) {
   }
 }
 python manage.py check
+
+<style id="kasim-print-unified">
+@media print {
+  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
+  body:has(.kasim-actions-bar) .btn-print,
+  body:has(.kasim-actions-bar) .print-btn {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+</style>
