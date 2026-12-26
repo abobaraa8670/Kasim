@@ -90,6 +90,11 @@
 {% endblock %}
 
 {% block content %}
+<div class="no-print kasim-actions-bar" dir="rtl" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+  <a href="{% url 'export_income_statement_excel' %}" class="btn btn-outline-success btn-export-excel no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير Excel</a>
+  <a href="{% url 'export_income_statement_pdf' %}" class="btn btn-outline-danger btn-export-pdf no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير PDF</a>
+  <button type="button" class="btn btn-print print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
+</div>
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
   <div>{% if net_income > 0 %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>{% elif net_income < 0 %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>{% else %}<span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>{% endif %}</div>
   </div>

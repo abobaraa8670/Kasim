@@ -135,6 +135,11 @@
 </style>
 </head>
 <body>
+<div class="no-print kasim-actions-bar" dir="rtl" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+  <a href="{% url 'export_trial_balance_excel' %}" class="btn btn-outline-success btn-export-excel no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير Excel</a>
+  <a href="{% url 'export_trial_balance_pdf' %}" class="btn btn-outline-danger btn-export-pdf no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير PDF</a>
+  <button type="button" class="btn btn-print print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
+</div>
     <div class="kasim-sidebar no-print">
         {% include 'accounting/sidebar.html' %}
     </div>
