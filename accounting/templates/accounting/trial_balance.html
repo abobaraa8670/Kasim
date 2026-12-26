@@ -150,8 +150,11 @@
                     <span class="badge badge-warn">الميزان غير متوازن</span>
                     {% endif %}
                 </div>
-                <span class="no-print" style="display:inline-flex;align-items:center;gap:8px;"><button type="button" class="btn no-print" onclick="window.print()">طباعة</button></span>
-  <a href="{% url 'export_trial_balance_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير Excel</a>
+                <div class="no-print kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+  <a href="{% url 'export_trial_balance_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-danger" style="padding:8px 14px;border-radius:8px;background:#991b1b;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير PDF</a>
+  <a href="{% url 'export_trial_balance_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success" style="padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">تصدير Excel</a>
+  <button type="button" class="btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
+</div>
             </div>
 
             <div class="print-meta">
