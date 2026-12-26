@@ -30,4 +30,6 @@ urlpatterns = [
     path('audit-logs/', views.audit_logs_list, name='audit_logs_list'),
     path('income-statement/export/excel/', login_required(exports.export_income_statement_excel), name='export_income_statement_excel'),
     path('balance-sheet/export/excel/', login_required(exports.export_balance_sheet_excel), name='export_balance_sheet_excel'),
+    path('trial-balance/export/excel/', login_required(exports.export_trial_balance_excel), name='export_trial_balance_excel'),
+    path('general-ledger/export/excel/', login_required(exports.export_general_ledger_excel), name='export_general_ledger_excel'),
 ]

@@ -143,6 +143,7 @@
                     </h2>
                 </div>
                 <button type="button" class="btn no-print" onclick="window.print()">طباعة</button>
+  <a href="{% url 'export_general_ledger_excel' %}?date_from={{ date_from }}&date_to={{ date_to }}" class="btn btn-success no-print" style="margin-right:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;">تصدير Excel</a>
             </div>
 
             <div class="print-meta">

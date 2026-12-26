@@ -8,7 +8,6 @@ from openpyxl.utils import get_column_letter
 
 from . import views
 
-
 NAVY_FILL = PatternFill("solid", fgColor="153944")
 SUBHEADER_FILL = PatternFill("solid", fgColor="E6EEF2")
 TOTAL_FILL = PatternFill("solid", fgColor="F1F5F9")
@@ -29,43 +28,49 @@ TOTAL_BORDER = Border(top=THIN_SIDE, bottom=DOUBLE_BOTTOM, left=THIN_SIDE, right
 NUM_FMT = "#,##0.00;(#,##0.00);0.00"
 
 
-def _new_workbook(sheet_title: str, report_title: str, subtitle: str):
+def _new_workbook(sheet_title: str, report_title: str, subtitle: str, headers: list[str], widths: list[int]):
     wb = Workbook()
     ws = wb.active
     ws.title = sheet_title[:31]
     ws.views.sheetView[0].rightToLeft = True
+    col_count = len(headers)
 
-    ws.merge_cells("A1:C1")
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=col_count)
     ws["A1"] = f"نظام KASIM المحاسبي — {report_title}"
     ws["A1"].font = TITLE_FONT
     ws["A1"].alignment = Alignment(horizontal="right", vertical="center")
     ws.row_dimensions[1].height = 28
 
-    ws.merge_cells("A2:C2")
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=col_count)
     ws["A2"] = f"{subtitle} | تاريخ التصدير: {timezone.localtime().strftime('%Y-%m-%d %H:%M')}"
     ws["A2"].font = META_FONT
     ws["A2"].alignment = Alignment(horizontal="right", vertical="center")
     ws.row_dimensions[2].height = 20
 
-    headers = ["رمز الحساب", "اسم الحساب", "المبلغ"]
     ws.row_dimensions[4].height = 24
     for col_idx, text in enumerate(headers, start=1):
         cell = ws.cell(row=4, column=col_idx, value=text)
         cell.font = WHITE_BOLD
         cell.fill = NAVY_FILL
         cell.border = CELL_BORDER
-        cell.alignment = Alignment(horizontal="center" if col_idx != 2 else "right", vertical="center")
+        cell.alignment = Alignment(horizontal="center" if col_idx == 1 else "right", vertical="center")
 
+    for col_idx, width in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+
+    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.fitToWidth = 1
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
     return wb, ws
 
 
-def _add_section_header(ws, row_idx: int, title: str):
-    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=3)
+def _add_section_header(ws, row_idx: int, title: str, col_count: int = 3):
+    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=col_count)
     cell = ws.cell(row=row_idx, column=1, value=title)
     cell.font = SECTION_FONT
     cell.fill = SUBHEADER_FILL
     cell.alignment = Alignment(horizontal="right", vertical="center")
-    for c in range(1, 4):
+    for c in range(1, col_count + 1):
         ws.cell(row=row_idx, column=c).border = CELL_BORDER
     ws.row_dimensions[row_idx].height = 22
     return row_idx + 1
@@ -93,19 +98,19 @@ def _add_rows(ws, row_idx: int, items, code_key="code", name_key="name", val_key
     return row_idx
 
 
-def _add_total_row(ws, row_idx: int, label: str, value_or_formula, fill=TOTAL_FILL, double_line=False):
-    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=2)
+def _add_total_row(ws, row_idx: int, label: str, value_or_formula, col_count: int = 3, fill=TOTAL_FILL, double_line=False):
+    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=col_count - 1)
     lbl_cell = ws.cell(row=row_idx, column=1, value=label)
     lbl_cell.font = TOTAL_FONT
     lbl_cell.alignment = Alignment(horizontal="right", vertical="center")
 
-    val_cell = ws.cell(row=row_idx, column=3, value=value_or_formula)
+    val_cell = ws.cell(row=row_idx, column=col_count, value=value_or_formula)
     val_cell.font = TOTAL_FONT
     val_cell.alignment = Alignment(horizontal="left", vertical="center")
     val_cell.number_format = NUM_FMT
 
     border = TOTAL_BORDER if double_line else CELL_BORDER
-    for c in range(1, 4):
+    for c in range(1, col_count + 1):
         cell = ws.cell(row=row_idx, column=c)
         cell.fill = fill
         cell.border = border
@@ -113,15 +118,7 @@ def _add_total_row(ws, row_idx: int, label: str, value_or_formula, fill=TOTAL_FI
     return row_idx + 1
 
 
-def _finalize_widths_and_response(wb, filename: str):
-    widths = {1: 18, 2: 46, 3: 20}
-    for col_idx, width in widths.items():
-        ws = wb.active
-        ws.column_dimensions[get_column_letter(col_idx)].width = width
-    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
-    ws.page_setup.fitToWidth = 1
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
-
+def _response_xlsx(wb, filename: str):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
@@ -130,158 +127,237 @@ def _finalize_widths_and_response(wb, filename: str):
     return response
 
 
-def _compute_income_data(date_from_str: str, date_to_str: str):
-    rows, _, _ = views._account_balances(date_from_str or None, date_to_str or None)
-    revenues, cogs_rows, operating_expense_rows = [], [], []
-    total_revenue = total_cogs = total_operating_expense = Decimal("0.00")
-
-    for row in rows:
-        acc_type = (row["account_type"] or "").lower()
-        if acc_type in ("revenue", "income"):
-            amt = row["credit"] - row["debit"]
-            revenues.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_revenue += amt
-        elif acc_type in ("cogs", "cost_of_sales", "cost_of_revenue"):
-            amt = row["debit"] - row["credit"]
-            cogs_rows.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_cogs += amt
-        elif acc_type in ("expense", "operating_expense"):
-            amt = row["debit"] - row["credit"]
-            operating_expense_rows.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_operating_expense += amt
-
-    gross_profit = total_revenue - total_cogs
-    total_expense = total_cogs + total_operating_expense
-    net_income = total_revenue - total_expense
-    return revenues, cogs_rows, operating_expense_rows, gross_profit, total_expense, net_income
-
-
-def _compute_balance_data(as_of_str: str):
-    as_of_date = parse_date(as_of_str) if as_of_str else None
-    rows, _, _ = views._account_balances(None, as_of_date)
-    assets, liabilities, equity = [], [], []
-    total_assets = total_liabilities = total_equity = Decimal("0.00")
-    total_revenue = total_expense = Decimal("0.00")
-
-    for row in rows:
-        acc_type = (row["account_type"] or "").lower()
-        if acc_type in ("asset", "current_asset", "fixed_asset", "non_current_asset"):
-            amt = row["debit"] - row["credit"]
-            assets.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_assets += amt
-        elif acc_type in ("liability", "current_liability", "long_term_liability", "non_current_liability"):
-            amt = row["credit"] - row["debit"]
-            liabilities.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_liabilities += amt
-        elif acc_type in ("equity", "capital"):
-            amt = row["credit"] - row["debit"]
-            equity.append({"code": row["code"], "name": row["name"], "balance": amt})
-            total_equity += amt
-        elif acc_type in ("revenue", "income"):
-            total_revenue += row["credit"] - row["debit"]
-        elif acc_type in ("expense", "operating_expense", "cogs", "cost_of_sales", "cost_of_revenue"):
-            total_expense += row["debit"] - row["credit"]
-
-    net_income = total_revenue - total_expense
-    total_equity_final = total_equity + net_income
-    total_liabilities_and_equity = total_liabilities + total_equity_final
-    return assets, liabilities, equity, net_income, total_equity_final, total_liabilities_and_equity
+def _section_sum_formula(ws, start_row: int, end_row: int, col_letter: str = "C"):
+    if end_row < start_row:
+        ws.cell(row=start_row, column=3, value=0.0).number_format = NUM_FMT
+        return f"={col_letter}{start_row}:{col_letter}{start_row}".replace(":", "+0*0*").split("+0*0*")[0]
+    return f"=SUM({col_letter}{start_row}:{col_letter}{end_row})"
 
 
 def export_income_statement_excel(request):
     date_from = request.GET.get("date_from", "").strip()
     date_to = request.GET.get("date_to", "").strip()
-    revenues, cogs_rows, opex_rows, gross_profit, total_expense, net_income = _compute_income_data(
-        date_from, date_to
-    )
+    rows, _, _ = views._account_balances(date_from or None, date_to or None)
+
+    revenues, cogs_rows, opex_rows = [], [], []
+    for row in rows:
+        acc_type = (row["account_type"] or "").lower()
+        if acc_type in ("revenue", "income"):
+            revenues.append({"code": row["code"], "name": row["name"], "balance": row["credit"] - row["debit"]})
+        elif acc_type in ("cogs", "cost_of_sales", "cost_of_revenue"):
+            cogs_rows.append({"code": row["code"], "name": row["name"], "balance": row["debit"] - row["credit"]})
+        elif acc_type in ("expense", "operating_expense"):
+            opex_rows.append({"code": row["code"], "name": row["name"], "balance": row["debit"] - row["credit"]})
 
     period = f"الفترة: {date_from or 'البداية'} إلى {date_to or 'اليوم'}"
-    wb, ws = _new_workbook("قائمة الدخل", "قائمة الدخل", period)
+    wb, ws = _new_workbook("قائمة الدخل", "قائمة الدخل", period, ["رمز الحساب", "اسم الحساب", "المبلغ"], [18, 48, 20])
     row_idx = 5
 
-    row_idx = _add_section_header(ws, row_idx, "الإيرادات")
+    row_idx = _add_section_header(ws, row_idx, "الإيرادات", 3)
     start_r = row_idx
-    row_idx = _add_rows(ws, row_idx, revenues)
-    end_r = max(row_idx - 1, start_r)
+    row_idx = _add_rows(ws, row_idx, revenues or [{"code": "-", "name": "لا توجد إيرادات", "balance": Decimal("0.00")}])
     rev_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الإيرادات", f"=SUM(C{start_r}:C{end_r})")
+    row_idx = _add_total_row(ws, row_idx, "إجمالي الإيرادات", f"=SUM(C{start_r}:C{rev_total_row - 1})", 3)
 
-    row_idx = _add_section_header(ws, row_idx, "تكلفة البضاعة المباعة")
+    row_idx = _add_section_header(ws, row_idx, "تكلفة البضاعة المباعة", 3)
     start_c = row_idx
-    row_idx = _add_rows(ws, row_idx, cogs_rows)
-    end_c = max(row_idx - 1, start_c)
+    row_idx = _add_rows(ws, row_idx, cogs_rows or [{"code": "-", "name": "لا توجد تكلفة بضاعة مباعة", "balance": Decimal("0.00")}])
     cogs_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي تكلفة البضاعة المباعة", f"=SUM(C{start_c}:C{end_c})")
+    row_idx = _add_total_row(ws, row_idx, "إجمالي تكلفة البضاعة المباعة", f"=SUM(C{start_c}:C{cogs_total_row - 1})", 3)
 
     gp_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "مجمل الربح / الخسارة", f"=C{rev_total_row}-C{cogs_total_row}", ACCENT_FILL)
+    row_idx = _add_total_row(ws, row_idx, "مجمل الربح / الخسارة", f"=C{rev_total_row}-C{cogs_total_row}", 3, ACCENT_FILL)
 
-    row_idx = _add_section_header(ws, row_idx, "المصروفات التشغيلية")
+    row_idx = _add_section_header(ws, row_idx, "المصروفات التشغيلية", 3)
     start_o = row_idx
-    row_idx = _add_rows(ws, row_idx, opex_rows)
-    end_o = max(row_idx - 1, start_o)
+    row_idx = _add_rows(ws, row_idx, opex_rows or [{"code": "-", "name": "لا توجد مصروفات تشغيلية", "balance": Decimal("0.00")}])
     opex_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي المصروفات التشغيلية", f"=SUM(C{start_o}:C{end_o})")
+    row_idx = _add_total_row(ws, row_idx, "إجمالي المصروفات التشغيلية", f"=SUM(C{start_o}:C{opex_total_row - 1})", 3)
 
     _add_total_row(
         ws,
         row_idx,
         "صافي الدخل (الربح / الخسارة)",
         f"=C{gp_row}-C{opex_total_row}",
+        3,
         SUBHEADER_FILL,
         double_line=True,
     )
 
-    fname = f"income_statement_{date_from or 'all'}_{date_to or 'now'}.xlsx"
-    return _finalize_widths_and_response(wb, fname)
+    return _response_xlsx(wb, f"income_statement_{date_from or 'all'}_{date_to or 'now'}.xlsx")
 
 
 def export_balance_sheet_excel(request):
     as_of = request.GET.get("as_of", "").strip()
-    assets, liabilities, equity, net_income, total_equity_final, total_l_e = _compute_balance_data(as_of)
+    as_of_date = parse_date(as_of) if as_of else None
+    rows, _, _ = views._account_balances(None, as_of_date)
 
-    subtitle = f"كما في: {as_of or 'اليوم'}"
-    wb, ws = _new_workbook("الميزانية العمومية", "الميزانية العمومية", subtitle)
+    assets, liabilities, equity = [], [], []
+    total_revenue = total_expense = Decimal("0.00")
+
+    for row in rows:
+        acc_type = (row["account_type"] or "").lower()
+        if acc_type in ("asset", "current_asset", "fixed_asset", "non_current_asset"):
+            assets.append({"code": row["code"], "name": row["name"], "balance": row["debit"] - row["credit"]})
+        elif acc_type in ("liability", "current_liability", "long_term_liability", "non_current_liability"):
+            liabilities.append({"code": row["code"], "name": row["name"], "balance": row["credit"] - row["debit"]})
+        elif acc_type in ("equity", "capital"):
+            equity.append({"code": row["code"], "name": row["name"], "balance": row["credit"] - row["debit"]})
+        elif acc_type in ("revenue", "income"):
+            total_revenue += row["credit"] - row["debit"]
+        elif acc_type in ("expense", "operating_expense", "cogs", "cost_of_sales", "cost_of_revenue"):
+            total_expense += row["debit"] - row["credit"]
+
+    net_income = total_revenue - total_expense
+    wb, ws = _new_workbook("الميزانية العمومية", "الميزانية العمومية", f"كما في: {as_of or 'اليوم'}", ["رمز الحساب", "اسم الحساب", "المبلغ"], [18, 48, 20])
     row_idx = 5
 
-    row_idx = _add_section_header(ws, row_idx, "الأصول")
+    row_idx = _add_section_header(ws, row_idx, "الأصول", 3)
     start_a = row_idx
-    row_idx = _add_rows(ws, row_idx, assets)
-    end_a = max(row_idx - 1, start_a)
+    row_idx = _add_rows(ws, row_idx, assets or [{"code": "-", "name": "لا توجد أصول", "balance": Decimal("0.00")}])
     assets_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الأصول", f"=SUM(C{start_a}:C{end_a})", ACCENT_FILL, True)
+    row_idx = _add_total_row(ws, row_idx, "إجمالي الأصول", f"=SUM(C{start_a}:C{assets_total_row - 1})", 3, ACCENT_FILL, True)
 
-    row_idx = _add_section_header(ws, row_idx, "الالتزامات")
+    row_idx = _add_section_header(ws, row_idx, "الالتزامات", 3)
     start_l = row_idx
-    row_idx = _add_rows(ws, row_idx, liabilities)
-    end_l = max(row_idx - 1, start_l)
+    row_idx = _add_rows(ws, row_idx, liabilities or [{"code": "-", "name": "لا توجد التزامات", "balance": Decimal("0.00")}])
     liab_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الالتزامات", f"=SUM(C{start_l}:C{end_l})")
+    row_idx = _add_total_row(ws, row_idx, "إجمالي الالتزامات", f"=SUM(C{start_l}:C{liab_total_row - 1})", 3)
 
-    row_idx = _add_section_header(ws, row_idx, "حقوق الملكية")
+    row_idx = _add_section_header(ws, row_idx, "حقوق الملكية", 3)
     start_e = row_idx
-    row_idx = _add_rows(ws, row_idx, equity)
-    end_e = max(row_idx - 1, start_e)
+    row_idx = _add_rows(ws, row_idx, equity or [{"code": "-", "name": "لا توجد حقوق ملكية", "balance": Decimal("0.00")}])
     eq_sub_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "حقوق الملكية قبل صافي الدخل", f"=SUM(C{start_e}:C{end_e})")
+    row_idx = _add_total_row(ws, row_idx, "حقوق الملكية قبل صافي الدخل", f"=SUM(C{start_e}:C{eq_sub_row - 1})", 3)
 
     ni_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "صافي الدخل للفترة", float(net_income))
+    row_idx = _add_total_row(ws, row_idx, "صافي الدخل للفترة", float(net_income), 3)
 
     eq_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي حقوق الملكية", f"=C{eq_sub_row}+C{ni_row}")
+    row_idx = _add_total_row(ws, row_idx, "إجمالي حقوق الملكية", f"=C{eq_sub_row}+C{ni_row}", 3)
 
     le_total_row = row_idx
-    row_idx = _add_total_row(
-        ws,
-        row_idx,
-        "إجمالي الالتزامات وحقوق الملكية",
-        f"=C{liab_total_row}+C{eq_total_row}",
-        SUBHEADER_FILL,
-        double_line=True,
-    )
+    row_idx = _add_total_row(ws, row_idx, "إجمالي الالتزامات وحقوق الملكية", f"=C{liab_total_row}+C{eq_total_row}", 3, SUBHEADER_FILL, True)
 
-    _add_total_row(ws, row_idx, "فرق الميزانية (الأصول - الالتزامات وحقوق الملكية)", f"=C{assets_total_row}-C{le_total_row}")
+    _add_total_row(ws, row_idx, "فرق الميزانية (الأصول - الالتزامات وحقوق الملكية)", f"=C{assets_total_row}-C{le_total_row}", 3)
 
-    fname = f"balance_sheet_{as_of or 'now'}.xlsx"
-    return _finalize_widths_and_response(wb, fname)
+    return _response_xlsx(wb, f"balance_sheet_{as_of or 'now'}.xlsx")
+
+
+def export_trial_balance_excel(request):
+    date_from = request.GET.get("date_from", "").strip()
+    date_to = request.GET.get("date_to", "").strip()
+    rows, _, _ = views._account_balances(date_from or None, date_to or None)
+
+    subtitle = f"الفترة: {date_from or 'البداية'} إلى {date_to or 'اليوم'}"
+    headers = ["رمز الحساب", "اسم الحساب", "مدين", "دائن", "الرصيد"]
+    wb, ws = _new_workbook("ميزان المراجعة", "ميزان المراجعة", subtitle, headers, [16, 44, 18, 18, 18])
+
+    row_idx = 5
+    start_row = row_idx
+    for r in rows or [{"code": "-", "name": "لا توجد حسابات", "debit": Decimal("0.00"), "credit": Decimal("0.00")}]:
+        debit = Decimal(str(r.get("debit", Decimal("0.00"))))
+        credit = Decimal(str(r.get("credit", Decimal("0.00"))))
+        vals = [r.get("code", ""), r.get("name", ""), float(debit), float(credit), f"=C{row_idx}-D{row_idx}"]
+        for c, v in enumerate(vals, start=1):
+            cell = ws.cell(row=row_idx, column=c, value=v)
+            cell.font = BODY_FONT
+            cell.border = CELL_BORDER
+            if c == 1:
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+            elif c == 2:
+                cell.alignment = Alignment(horizontal="right", vertical="center")
+            else:
+                cell.alignment = Alignment(horizontal="left", vertical="center")
+                cell.number_format = NUM_FMT
+        ws.row_dimensions[row_idx].height = 20
+        row_idx += 1
+
+    end_row = max(row_idx - 1, start_row)
+    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=2)
+    lbl = ws.cell(row=row_idx, column=1, value="الإجمالي")
+    lbl.font = TOTAL_FONT
+    lbl.alignment = Alignment(horizontal="right", vertical="center")
+
+    for col_idx, col_let in [(3, "C"), (4, "D"), (5, "E")]:
+        c = ws.cell(row=row_idx, column=col_idx, value=f"=SUM({col_let}{start_row}:{col_let}{end_row})")
+        c.font = TOTAL_FONT
+        c.alignment = Alignment(horizontal="left", vertical="center")
+        c.number_format = NUM_FMT
+
+    for c_idx in range(1, 6):
+        cell = ws.cell(row=row_idx, column=c_idx)
+        cell.fill = SUBHEADER_FILL
+        cell.border = TOTAL_BORDER
+    ws.row_dimensions[row_idx].height = 23
+
+    return _response_xlsx(wb, f"trial_balance_{date_from or 'all'}_{date_to or 'now'}.xlsx")
+
+
+def export_general_ledger_excel(request):
+    date_from = request.GET.get("date_from", "").strip()
+    date_to = request.GET.get("date_to", "").strip()
+    account_id = request.GET.get("account", "").strip()
+
+    qs = views.JournalLine.objects.select_related("entry", "account").order_by("entry__date", "entry__id", "id")
+    if date_from:
+        qs = qs.filter(entry__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(entry__date__lte=date_to)
+    if account_id:
+        qs = qs.filter(account_id=account_id)
+
+    subtitle = f"الفترة: {date_from or 'البداية'} إلى {date_to or 'اليوم'}"
+    headers = ["التاريخ", "رقم القيد", "الحساب", "البيان", "مدين", "دائن"]
+    wb, ws = _new_workbook("دفتر الأستاذ", "دفتر الأستاذ العام", subtitle, headers, [15, 14, 34, 38, 16, 16])
+
+    row_idx = 5
+    start_row = row_idx
+    lines = list(qs)
+    if not lines:
+        ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=6)
+        ws.cell(row=row_idx, column=1, value="لا توجد قيود ضمن الفترة المحددة").alignment = Alignment(horizontal="center", vertical="center")
+        row_idx += 1
+    else:
+        for line in lines:
+            acc_label = f"{line.account.code} - {line.account.name}" if line.account else ""
+            entry_date = str(getattr(line.entry, "date", ""))
+            entry_no = getattr(line.entry, "reference", "") or getattr(line.entry, "id", "")
+            memo = getattr(line, "description", "") or getattr(line.entry, "description", "") or ""
+            debit = float(getattr(line, "debit", Decimal("0.00")) or Decimal("0.00"))
+            credit = float(getattr(line, "credit", Decimal("0.00")) or Decimal("0.00"))
+
+            vals = [entry_date, entry_no, acc_label, memo, debit, credit]
+            for c, v in enumerate(vals, start=1):
+                cell = ws.cell(row=row_idx, column=c, value=v)
+                cell.font = BODY_FONT
+                cell.border = CELL_BORDER
+                if c in (1, 2):
+                    cell.alignment = Alignment(horizontal="center", vertical="center")
+                elif c in (3, 4):
+                    cell.alignment = Alignment(horizontal="right", vertical="center")
+                else:
+                    cell.alignment = Alignment(horizontal="left", vertical="center")
+                    cell.number_format = NUM_FMT
+            ws.row_dimensions[row_idx].height = 20
+            row_idx += 1
+
+    end_row = max(row_idx - 1, start_row)
+    ws.merge_cells(start_row=row_idx, start_column=1, end_row=row_idx, end_column=4)
+    lbl = ws.cell(row=row_idx, column=1, value="إجمالي الحركة")
+    lbl.font = TOTAL_FONT
+    lbl.alignment = Alignment(horizontal="right", vertical="center")
+
+    for col_idx, col_let in [(5, "E"), (6, "F")]:
+        c = ws.cell(row=row_idx, column=col_idx, value=f"=SUM({col_let}{start_row}:{col_let}{end_row})")
+        c.font = TOTAL_FONT
+        c.alignment = Alignment(horizontal="left", vertical="center")
+        c.number_format = NUM_FMT
+
+    for c_idx in range(1, 7):
+        cell = ws.cell(row=row_idx, column=c_idx)
+        cell.fill = SUBHEADER_FILL
+        cell.border = TOTAL_BORDER
+    ws.row_dimensions[row_idx].height = 23
+
+    return _response_xlsx(wb, f"general_ledger_{date_from or 'all'}_{date_to or 'now'}.xlsx")
