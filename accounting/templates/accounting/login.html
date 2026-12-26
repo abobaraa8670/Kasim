@@ -130,27 +130,6 @@
       background: var(--primary-hover);
     }
   </style>
-<style id="kasim-unified-sidebar-fix">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
-  .kasim-sidebar nav, .kasim-sidebar ul, .kasim-sidebar-nav { width: 100% !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
-  .kasim-sidebar a, .kasim-sidebar .nav-link, .kasim-sidebar .kasim-sidebar-link, .kasim-sidebar button { width: 100% !important; justify-content: center !important; text-align: center !important; align-items: center !important; white-space: nowrap !important; box-sizing: border-box !important; }
-  .kasim-sidebar-logout, .kasim-sidebar .logout-form, .kasim-sidebar .sidebar-footer { margin-top: auto !important; padding-bottom: 10px !important; }
-  .kasim-content, .main, .main-content, main { margin-right: 250px !important; margin-left: 0 !important; width: calc(100% - 250px) !important; max-width: calc(100% - 250px) !important; box-sizing: border-box !important; }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
-  }
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    aside, .kasim-sidebar, nav, .sidebar, .no-print, button, .btn { display: none !important; }
-    html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
-    .kasim-content, .main, .main-content, main, .container, .container-fluid { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-  }
-</style>
 </head>
 <body>
   <main class="login-card">
@@ -202,99 +181,76 @@
       <button type="submit" class="submit-btn">دخول</button>
     </form>
   </main>
-<style id="kasim-print-unified">
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
-    aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
-    nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
-    button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
-      display: none !important;
-      visibility: hidden !important;
-      width: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    html, body {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #111827 !important;
-      overflow: visible !important;
-      display: block !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .kasim-layout, .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper, .container, .container-fluid, .row, [class*="col-"] {
-      display: block !important;
-      position: static !important;
-      float: none !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      flex: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    .table-responsive { overflow: visible !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-    a[href]::after { content: none !important; }
-  }
-</style>
-<style id="kasim-center-unified">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar {
-    position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important; left: auto !important;
-    width: 250px !important; min-width: 250px !important; max-width: 250px !important;
-    box-sizing: border-box !important; z-index: 1000 !important;
-  }
-  .kasim-content, .main, .main-content, main,
-  .content, .page-content, .wrapper {
-    margin-right: 250px !important;
-    margin-left: 0 !important;
-    width: calc(100% - 250px) !important;
-    max-width: calc(100% - 250px) !important;
-    box-sizing: border-box !important;
+<style id="kasim-login-polish">
+  html, body {
+    direction: rtl !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 24px 16px !important;
+    background: radial-gradient(circle at top, #e7eff2 0%, #dce5e9 55%, #cfd9de 100%) !important;
+    color: #1e293b !important;
     display: flex !important;
-    flex-direction: column !important;
     align-items: center !important;
-  }
-  .kasim-content > *, .main > *, .main-content > *, main > *,
-  .content > *, .page-content > *, .wrapper > *,
-  .container, .container-fluid {
-    width: 100% !important;
-    max-width: 1320px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper {
-      margin-right: 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-    }
+  aside, .kasim-sidebar, nav, .navbar { display: none !important; }
+  .kasim-content, .main, .main-content, main, .content, .page-content, .wrapper, .container, .container-fluid {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
-  @media print {
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper,
-    .container, .container-fluid {
-      display: block !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-    }
+  .login-card, .auth-card, .card, form.login-form, form {
+    width: 100% !important;
+    max-width: 440px !important;
+    background: #f8fafb !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 18px !important;
+    padding: 28px 26px !important;
+    box-shadow: 0 18px 40px rgba(15, 44, 56, 0.12) !important;
+    box-sizing: border-box !important;
+  }
+  input[type="text"], input[type="password"], input[type="email"], .form-control {
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #eef3f5 !important;
+    color: #0f172a !important;
+    border: 1px solid #b8c7cf !important;
+    border-radius: 10px !important;
+    padding: 11px 14px !important;
+    margin-top: 6px !important;
+    margin-bottom: 14px !important;
+    box-sizing: border-box !important;
+  }
+  input:focus, .form-control:focus {
+    outline: none !important;
+    border-color: #0f4c5c !important;
+    background: #f7fafb !important;
+    box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.14) !important;
+  }
+  button[type="submit"], .btn-primary, .btn-login {
+    width: 100% !important;
+    background: linear-gradient(135deg, #0f4c5c 0%, #153944 100%) !important;
+    color: #f1f5f9 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 12px 16px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  img[src*="kasim_logo"], .login-logo, .brand-logo {
+    max-width: 96px !important;
+    height: auto !important;
+    border-radius: 16px !important;
+    margin: 0 auto 12px !important;
+    display: block !important;
   }
 </style>
 </body>
