@@ -68,7 +68,9 @@
                 <p class="text-muted mb-0">تحديث بيانات الحساب وتصنيفه في شجرة الحسابات</p>
             </div>
             <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-dark" onclick="window.print();">طباعة</button>
+                <div class="no-print kasim-actions-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+  <button type="button" class="btn print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
+</div>
                 <a href="{% url 'accounts_list' %}" class="btn btn-outline-secondary">رجوع</a>
             </div>
         </div>
