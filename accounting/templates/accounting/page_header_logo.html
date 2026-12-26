@@ -1,3 +1,15 @@
+<style id="kasim-unified-sidebar-fix">
+  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
+  .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+  .kasim-sidebar nav, .kasim-sidebar ul, .kasim-sidebar-nav { width: 100% !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+  .kasim-sidebar a, .kasim-sidebar .nav-link, .kasim-sidebar .kasim-sidebar-link, .kasim-sidebar button { width: 100% !important; justify-content: center !important; text-align: center !important; align-items: center !important; white-space: nowrap !important; box-sizing: border-box !important; }
+  .kasim-sidebar-logout, .kasim-sidebar .logout-form, .kasim-sidebar .sidebar-footer { margin-top: auto !important; padding-bottom: 10px !important; }
+  .kasim-content, .main, .main-content, main { margin-right: 250px !important; margin-left: 0 !important; width: calc(100% - 250px) !important; max-width: calc(100% - 250px) !important; box-sizing: border-box !important; }
+  @media (max-width: 991.98px) {
+    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
+    .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+  }
+</style>
 {% load static %}
 <span class="kasim-page-logo-wrap" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;width:64px !important;height:64px !important;min-width:64px !important;border-radius:12px !important;background:#0b1324 !important;border:1px solid rgba(56,189,248,0.45) !important;padding:5px !important;flex-shrink:0 !important;overflow:hidden !important;">
     <img src="{% static 'accounting/images/kasim_logo.jpg' %}?v=20261223"
