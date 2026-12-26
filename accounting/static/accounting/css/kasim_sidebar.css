@@ -8,21 +8,39 @@
   --kasim-sidebar-width: 250px;
 }
 
-html[dir="rtl"],
-body[dir="rtl"],
 html,
 body {
-  direction: rtl;
-  overflow-x: hidden;
-  max-width: 100%;
+  direction: rtl !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+  display: block !important;
 }
 
 .kasim-layout {
-  display: block;
-  min-height: 100vh;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
+  display: block !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+.kasim-sidebar,
+aside.kasim-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+  height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  z-index: 1000 !important;
 }
 
 .kasim-content,
@@ -30,24 +48,34 @@ body {
 .main-content,
 main.kasim-content,
 main.main {
-  margin-right: var(--kasim-sidebar-width, 250px);
-  margin-left: 0;
-  width: calc(100% - var(--kasim-sidebar-width, 250px));
-  max-width: calc(100% - var(--kasim-sidebar-width, 250px));
-  min-width: 0;
-  box-sizing: border-box;
-  overflow-x: auto;
+  display: block !important;
+  margin-right: 250px !important;
+  margin-left: 0 !important;
+  width: calc(100% - 250px) !important;
+  max-width: calc(100% - 250px) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
 }
 
 @media (max-width: 991.98px) {
+  .kasim-sidebar,
+  aside.kasim-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
   .kasim-content,
   .main,
   .main-content,
   main.kasim-content,
   main.main {
-    margin-right: 0;
-    width: 100%;
-    max-width: 100%;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }
 
@@ -58,7 +86,6 @@ main.main {
     margin: 12mm;
   }
 
-  /* إخفاء القائمة الجانبية، الشريط العلوي، النماذج، الأزرار، وأي عنصر موسوم بعدم الطباعة */
   aside,
   .kasim-sidebar,
   nav,
@@ -83,7 +110,6 @@ main.main {
     display: none !important;
   }
 
-  /* توسيع المحتوى الرئيسي ليأخذ كامل عرض الصفحة */
   html,
   body {
     width: 100% !important;
@@ -121,7 +147,6 @@ main.main {
     overflow: visible !important;
   }
 
-  /* إظهار ترويسة طباعة مرتبة وتنسيق الشعار */
   .print-header {
     display: flex !important;
     align-items: center;
@@ -139,7 +164,6 @@ main.main {
     object-fit: contain !important;
   }
 
-  /* ضبط الجداول لمنع القص وتكرار الترويسة في كل صفحة */
   .table-responsive {
     overflow: visible !important;
   }
@@ -169,7 +193,6 @@ main.main {
     font-weight: 700 !important;
   }
 
-  /* إزالة الروابط الظاهرة بجانب النصوص */
   a[href]::after {
     content: none !important;
   }
