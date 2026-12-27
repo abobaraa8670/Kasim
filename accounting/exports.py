@@ -299,7 +299,8 @@ def export_general_ledger_excel(request):
     date_to = request.GET.get("date_to", "").strip()
     account_id = request.GET.get("account", "").strip()
 
-    qs = views.JournalLine.objects.select_related("entry", "account").order_by("entry__date", "entry__id", "id")
+    from .models import JournalEntryLine
+    qs = JournalEntryLine.objects.select_related("entry", "account").order_by("entry__date", "entry__id", "id")
     if date_from:
         qs = qs.filter(entry__date__gte=date_from)
     if date_to:
@@ -363,7 +364,7 @@ def export_general_ledger_excel(request):
     return _response_xlsx(wb, f"general_ledger_{date_from or 'all'}_{date_to or 'now'}.xlsx")
 
 def export_financial_summary_excel(request):
-    from .models import Account
+    from .models import JournalEntryLine, Account
     accounts = list(Account.objects.all().order_by("code"))
     headers = ["??? ??????", "??? ??????", "?????", "??????"]
     wb, ws = _new_workbook(

@@ -299,7 +299,8 @@ def export_general_ledger_pdf(request):
     date_to = request.GET.get("date_to", "").strip()
     account_id = request.GET.get("account", "").strip()
 
-    qs = views.JournalLine.objects.select_related("entry", "account").order_by("entry__date", "entry__id", "id")
+    from .models import JournalEntryLine
+    qs = JournalEntryLine.objects.select_related("entry", "account").order_by("entry__date", "entry__id", "id")
     if date_from:
         qs = qs.filter(entry__date__gte=date_from)
     if date_to:
@@ -332,7 +333,7 @@ def export_general_ledger_pdf(request):
     )
 
 def export_financial_summary_pdf(request):
-    from .models import Account
+    from .models import JournalEntryLine, Account
     accounts = list(Account.objects.all().order_by("code"))
     headers = ["??????", "?????", "??? ??????", "??? ??????"]
     rows = []
