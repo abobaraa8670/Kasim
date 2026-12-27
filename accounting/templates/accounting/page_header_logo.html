@@ -121,3 +121,26 @@
     }
   }
 </style>
+<style id="kasim-print-hide-bars">
+@media print {
+  .kasim-actions-bar,
+  .no-print,
+  .btn-print,
+  .print-btn,
+  .btn-export-excel,
+  .btn-export-pdf,
+  #kasim-excel-export-btn,
+  a[href*="export"],
+  button[onclick*="print"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    position: static !important;
+  }
+}
+</style>

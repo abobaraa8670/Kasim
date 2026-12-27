@@ -263,7 +263,30 @@ foreach ($pair in $targets.GetEnumerator()) {
     if ($raw -notmatch "kasim-excel-export-btn") {
       $btn = "<a id=`"kasim-excel-export-btn`" href=`"$href`" class=`"btn btn-success no-print`" style=`"margin-inline-start:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;`">تصدير Excel</a>"
       $clean = [regex]::Replace($raw, '<a\s+id="kasim-excel-export-btn".*?</a>', '', [System.Text.RegularExpressions.RegexOptions]::Singleline)
-      $bodyMatch = [regex]::Match($clean, '</body>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+      $bodyMatch = [regex]::Match($clean, '<style id="kasim-print-hide-bars">
+@media print {
+  .kasim-actions-bar,
+  .no-print,
+  .btn-print,
+  .print-btn,
+  .btn-export-excel,
+  .btn-export-pdf,
+  #kasim-excel-export-btn,
+  a[href*="export"],
+  button[onclick*="print"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    position: static !important;
+  }
+}
+</style>
+</body>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
       if ($bodyMatch.Success) {
         $clean = $clean.Insert($bodyMatch.Index, "<div class=`"no-print`" style=`"text-align:center;margin:16px 0;`">$btn</div>`r`n")
       }
