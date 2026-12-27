@@ -8,6 +8,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='accounting/login.html'), name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('profile/', views.profile_view, name='profile'),
     path('journal-entries/', views.journal_entries_list, name='journal_entries_list'),
     path('journal-entries/add/', views.add_journal_entry, name='add_journal_entry'),
     path('journal-entries/<int:entry_id>/edit/', views.edit_journal_entry, name='edit_journal_entry'),

@@ -164,6 +164,10 @@
                href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
         </li>
         {% endif %}
+        <li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+               href="{% url 'profile' %}">الملف الشخصي</a>
+        </li>
         <li class="kasim-sidebar-divider">
             <a class="kasim-sidebar-link kasim-sidebar-logout" href="{% url 'logout' %}">تسجيل الخروج</a>
         </li>

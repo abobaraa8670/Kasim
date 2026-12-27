@@ -1,3 +1,5 @@
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth import get_user_model, logout
@@ -899,3 +901,29 @@ def edit_user(request, user_id):
         "accounting/edit_user.html",
         {"target_user": target_user},
     )
+
+
+@login_required
+def profile_view(request):
+    user = request.user
+    password_form = PasswordChangeForm(user=user)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'update_profile':
+            user.first_name = (request.POST.get('first_name') or '').strip()
+            user.last_name = (request.POST.get('last_name') or '').strip()
+            user.email = (request.POST.get('email') or '').strip()
+            user.save(update_fields=['first_name', 'last_name', 'email'])
+            messages.success(request, "تم تحديث بيانات الملف الشخصي.")
+            return redirect('profile')
+        elif action == 'change_password':
+            password_form = PasswordChangeForm(user=user, data=request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)
+                messages.success(request, "تم تغيير كلمة المرور بنجاح.")
+                return redirect('profile')
+            messages.error(request, "يرجى التحقق من بيانات كلمة المرور.")
+
+    return render(request, 'accounting/profile.html', {'password_form': password_form})

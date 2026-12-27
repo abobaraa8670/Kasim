@@ -1,0 +1,60 @@
+{% extends "accounting/base.html" %}
+{% block content %}
+<div class="container py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">الملف الشخصي</h3>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">رجوع إلى لوحة التحكم</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">البيانات الأساسية</div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_profile">
+                        <div class="mb-3">
+                            <label class="form-label">اسم المستخدم</label>
+                            <input type="text" class="form-control" value="{{ request.user.username }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الاسم الأول</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الاسم الأخير</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" name="email" class="form-control" value="{{ request.user.email }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">تغيير كلمة المرور</div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="change_password">
+                        {{ password_form.as_p }}
+                        <button type="submit" class="btn btn-warning">تحديث كلمة المرور</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
