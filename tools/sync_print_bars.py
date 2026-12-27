@@ -27,7 +27,7 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;visibility:visible !important;opacity:1 !important;}\n"
+    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;margin-left:0;visibility:visible !important;opacity:1 !important;}\n"
     ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}\n"
     ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}\n"
     ".kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}\n"
@@ -67,20 +67,28 @@ def build_bar(excel_url, pdf_url):
     return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + "</div>"
 
 
-def clean_html(html):
+def clean_html(html, is_base=False):
     cleaned = re.sub(r'<div[^>]*kasim-actions-bar[^>]*>.*?</div>\s*', "", html, flags=re.DOTALL)
     cleaned = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r'<div class="summary-toolbar no-print">\s*</div>\s*', "", cleaned, flags=re.DOTALL)
     cleaned = re.sub(
         r"^\s*body:has\(\.kasim-actions-bar\)\s+\.btn-print\s*\{[^}]*\}\s*$",
         "",
         cleaned,
         flags=re.MULTILINE,
     )
+    if is_base:
+        cleaned = re.sub(
+            r'<button[^>]*class="[^"]*btn-print[^"]*"[^>]*onclick="window\.print\(\)"[^>]*>.*?</button>\s*',
+            "",
+            cleaned,
+            flags=re.DOTALL,
+        )
     return cleaned
 
 
 def inject_bar(html, bar):
-    cleaned = clean_html(html)
+    cleaned = clean_html(html, is_base=False)
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
     if m:
         return cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :]
@@ -97,7 +105,7 @@ def sync_templates():
     base_path = ROOT / "base.html"
     if base_path.exists():
         btext = base_path.read_text(encoding="utf-8")
-        b_clean = clean_html(btext)
+        b_clean = clean_html(btext, is_base=True)
         b_new = (
             b_clean.replace("</head>", PRINT_STYLE + "</head>", 1)
             if "</head>" in b_clean
