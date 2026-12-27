@@ -175,7 +175,7 @@
                     <tbody>
                         {% for u in users %}
                         <tr>
-                            <td>{{ forloop.counter }} <a href="{% url 'edit_user' u.id %}" class="btn btn-sm btn-warning">?????</a></td>
+                            <td>{{ forloop.counter }}</td>
                             <td>{{ u.username }}</td>
                             <td>
                                 {% if u.is_superuser or u.is_staff %}
@@ -188,7 +188,7 @@
                             <td>{{ u.date_joined|date:"Y-m-d" }}</td>
                             <td>
                                 {% if u.pk != request.user.pk %}
-                                    <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
+                                    <a href="{% url 'edit_user' u.id %}" class="btn btn-sm btn-warning" style="margin-inline-end:6px;">تعديل</a> <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
                                         {% csrf_token %}
                                         <button type="submit" class="btn-del">حذف</button>
                                     </form>
