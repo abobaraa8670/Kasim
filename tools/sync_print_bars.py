@@ -27,11 +27,11 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;visibility:visible !important;}\n"
-    ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;}\n"
-    ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e;color:#ffffff;border-color:#0f3d5e;}\n"
-    ".kasim-actions-bar .btn-export-excel{background:#eafaf1;color:#157347;border-color:#198754;}\n"
-    ".kasim-actions-bar .btn-export-pdf{background:#fdf2f2;color:#b02a37;border-color:#dc3545;}\n"
+    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;visibility:visible !important;opacity:1 !important;}\n"
+    ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}\n"
+    ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}\n"
+    ".kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}\n"
+    ".kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}\n"
     "@media print {\n"
     "  .kasim-actions-bar, .no-print, .btn-print, .print-btn,\n"
     "  .btn-export-excel, .btn-export-pdf {\n"
@@ -42,43 +42,86 @@ PRINT_STYLE = (
     "</style>\n"
 )
 
-def build_bar(excel_url, pdf_url):
-    print_tag = '  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">' + PRINT_LABEL + '</button>\n'
-    if excel_url and pdf_url:
-        excel_tag = f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"' \
-                    f' class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
-        pdf_tag = f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"' \
-                  f' class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
-    else:
-        excel_tag = f'  <a href="?export=excel" class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
-        pdf_tag = f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
-    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + '</div>'
 
-def inject_bar(html, bar):
+def build_bar(excel_url, pdf_url):
+    print_tag = (
+        '  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">'
+        f"{PRINT_LABEL}</button>\n"
+    )
+    if excel_url and pdf_url:
+        excel_tag = (
+            f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+            f' class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        )
+        pdf_tag = (
+            f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+            f' class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
+        )
+    else:
+        excel_tag = (
+            f'  <a href="?export=excel" class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        )
+        pdf_tag = (
+            f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
+        )
+    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + "</div>"
+
+
+def clean_html(html):
     cleaned = re.sub(r'<div[^>]*kasim-actions-bar[^>]*>.*?</div>\s*', "", html, flags=re.DOTALL)
     cleaned = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", cleaned, flags=re.DOTALL)
-    cleaned = re.sub(r'<div class="summary-toolbar no-print">\s*</div>', "", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(
+        r"^\s*body:has\(\.kasim-actions-bar\)\s+\.btn-print\s*\{[^}]*\}\s*$",
+        "",
+        cleaned,
+        flags=re.MULTILINE,
+    )
+    return cleaned
+
+
+def inject_bar(html, bar):
+    cleaned = clean_html(html)
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
-    updated = (cleaned[:m.end()] + "\n" + bar + cleaned[m.end():]) if m else (bar + "\n" + cleaned)
-    return updated + "\n" + PRINT_STYLE
+    if m:
+        return cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :]
 
-base_path = ROOT / "base.html"
-if base_path.exists():
-    btext = base_path.read_text(encoding="utf-8")
-    b_clean = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", btext, flags=re.DOTALL)
-    b_new = b_clean.replace("</head>", PRINT_STYLE + "</head>", 1) if "</head>" in b_clean else b_clean + "\n" + PRINT_STYLE
-    if b_new != btext:
-        base_path.write_text(b_new, encoding="utf-8")
+    m_body = re.search(r"<body[^>]*>", cleaned, flags=re.IGNORECASE)
+    if m_body:
+        return cleaned[: m_body.end()] + "\n" + bar + cleaned[m_body.end() :]
 
-for name in ALL_PAGES:
-    p = ROOT / name
-    if not p.exists():
-        print("MISSING:", name)
-        continue
-    original = p.read_text(encoding="utf-8")
-    excel_url, pdf_url = EXPORT_URLS.get(name, (None, None))
-    bar = build_bar(excel_url, pdf_url)
-    updated = inject_bar(original, bar)
-    if updated != original:
-        p.write_text(updated, encoding="utf-8")
-        print("UPDATED:", name)
+    return bar + "\n" + cleaned
+
+
+def sync_templates():
+    changed = []
+    base_path = ROOT / "base.html"
+    if base_path.exists():
+        btext = base_path.read_text(encoding="utf-8")
+        b_clean = clean_html(btext)
+        b_new = (
+            b_clean.replace("</head>", PRINT_STYLE + "</head>", 1)
+            if "</head>" in b_clean
+            else b_clean + "\n" + PRINT_STYLE
+        )
+        if b_new != btext:
+            base_path.write_text(b_new, encoding="utf-8")
+            changed.append(base_path.name)
+
+    for name in ALL_PAGES:
+        p = ROOT / name
+        if not p.exists():
+            print(f"MISSING: {name}")
+            continue
+        original = p.read_text(encoding="utf-8")
+        excel_url, pdf_url = EXPORT_URLS.get(name, (None, None))
+        bar = build_bar(excel_url, pdf_url)
+        updated = inject_bar(original, bar)
+        if updated != original:
+            p.write_text(updated, encoding="utf-8")
+            changed.append(name)
+            print(f"UPDATED: {name}")
+    return changed
+
+
+if __name__ == "__main__":
+    print("CHANGED:", sync_templates())
