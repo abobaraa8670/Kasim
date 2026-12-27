@@ -27,7 +27,7 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;margin-left:0;visibility:visible !important;opacity:1 !important;}\n"
+    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;margin-left:0;visibility:visible !important;opacity:1 !important;position:relative;z-index:20;}\n"
     ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}\n"
     ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}\n"
     ".kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}\n"
@@ -89,10 +89,13 @@ def clean_html(html, is_base=False):
 
 def inject_bar(html, bar):
     cleaned = clean_html(html, is_base=False)
+
+    # 1) إذا كان القالب يمتد من base.html وبه block content
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
     if m:
         return cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :]
 
+    # 2) إذا كان القالب مستقلاً وفيه <body ...>
     m_body = re.search(r"<body[^>]*>", cleaned, flags=re.IGNORECASE)
     if m_body:
         return cleaned[: m_body.end()] + "\n" + bar + cleaned[m_body.end() :]
