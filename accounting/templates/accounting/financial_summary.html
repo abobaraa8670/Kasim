@@ -109,8 +109,8 @@
 {% block content %}
 <div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="?export=excel" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="?export=pdf" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+  <a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
+  <a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
 </div>
 <div class="summary-grid">
     <div class="summary-box">

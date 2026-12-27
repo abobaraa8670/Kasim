@@ -157,8 +157,8 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     <main class="kasim-content main">
 <div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="?export=excel" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="?export=pdf" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+  <a href="{% url 'export_fixed_assets_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
+  <a href="{% url 'export_fixed_assets_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
 </div>
 <div class="card">
             <div class="header">
