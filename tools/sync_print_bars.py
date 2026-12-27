@@ -27,7 +27,7 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;margin-left:0;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}\n"
+    ".kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;align-self:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}\n"
     ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}\n"
     ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}\n"
     ".kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}\n"
