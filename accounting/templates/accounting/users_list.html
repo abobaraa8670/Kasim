@@ -187,13 +187,12 @@
                             <td><span class="badge-active">{% if u.is_active %}نشط{% else %}معطل{% endif %}</span></td>
                             <td>{{ u.date_joined|date:"Y-m-d" }}</td>
                             <td>
+                                <a href="{% url 'edit_user' u.id %}" class="btn btn-sm btn-warning" style="margin-inline-end:6px;">تعديل</a>
                                 {% if u.pk != request.user.pk %}
-                                    <a href="{% url 'edit_user' u.id %}" class="btn btn-sm btn-warning" style="margin-inline-end:6px;">تعديل</a> <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
+                                    <form method="post" action="{% url 'delete_user' u.id %}" style="display:inline;" onsubmit="return confirm('حذف المستخدم {{ u.username }}؟');">
                                         {% csrf_token %}
                                         <button type="submit" class="btn-del">حذف</button>
                                     </form>
-                                {% else %}
-                                    —
                                 {% endif %}
                             </td>
                         </tr>
