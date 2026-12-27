@@ -2,8 +2,8 @@
 {% block content %}
 <div class="container py-4" dir="rtl" style="max-width: 720px;">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">????? ?????? ????????: {{ target_user.username }}</h4>
-    <a href="{% url 'users_list' %}" class="btn btn-secondary btn-sm">???? ??? ??????????</a>
+    <h4 class="mb-0">تعديل بيانات المستخدم: {{ target_user.username }}</h4>
+    <a href="{% url 'users_list' %}" class="btn btn-secondary btn-sm">رجوع إلى المستخدمين</a>
   </div>
 
   {% if messages %}
@@ -15,40 +15,40 @@
   <form method="post" class="card p-4 shadow-sm">
     {% csrf_token %}
     <div class="mb-3">
-      <label class="form-label">??? ????????</label>
+      <label class="form-label">اسم المستخدم</label>
       <input type="text" name="username" class="form-control" value="{{ target_user.username }}" required>
     </div>
     <div class="row">
       <div class="col-md-6 mb-3">
-        <label class="form-label">????? ?????</label>
+        <label class="form-label">الاسم الأول</label>
         <input type="text" name="first_name" class="form-control" value="{{ target_user.first_name }}">
       </div>
       <div class="col-md-6 mb-3">
-        <label class="form-label">????? ??????</label>
+        <label class="form-label">الاسم الأخير</label>
         <input type="text" name="last_name" class="form-control" value="{{ target_user.last_name }}">
       </div>
     </div>
     <div class="mb-3">
-      <label class="form-label">?????? ??????????</label>
+      <label class="form-label">البريد الإلكتروني</label>
       <input type="email" name="email" class="form-control" value="{{ target_user.email }}">
     </div>
     <div class="mb-3">
-      <label class="form-label">???? ???? ????? (?????? ????? ??????? ??? ???????)</label>
+      <label class="form-label">كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)</label>
       <input type="password" name="new_password" class="form-control" autocomplete="new-password">
     </div>
     <div class="form-check mb-2">
       <input class="form-check-input" type="checkbox" name="is_active" id="id_is_active" {% if target_user.is_active %}checked{% endif %}>
-      <label class="form-check-label" for="id_is_active">???? ???</label>
+      <label class="form-check-label" for="id_is_active">حساب نشط</label>
     </div>
     {% if request.user.is_superuser %}
     <div class="form-check mb-4">
       <input class="form-check-input" type="checkbox" name="is_staff" id="id_is_staff" {% if target_user.is_staff %}checked{% endif %}>
-      <label class="form-check-label" for="id_is_staff">?????? ?????? (Staff)</label>
+      <label class="form-check-label" for="id_is_staff">صلاحية إدارية (Staff)</label>
     </div>
     {% endif %}
     <div class="d-flex gap-2">
-      <button type="submit" class="btn btn-primary">??? ?????????</button>
-      <a href="{% url 'users_list' %}" class="btn btn-outline-secondary">?????</a>
+      <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+      <a href="{% url 'users_list' %}" class="btn btn-outline-secondary">إلغاء</a>
     </div>
   </form>
 </div>

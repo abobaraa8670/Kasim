@@ -856,7 +856,7 @@ def audit_logs_list(request):
 @login_required
 def edit_user(request, user_id):
     if not request.user.is_superuser and not request.user.is_staff:
-        messages.error(request, "??? ???? ?????? ????? ?????? ??????????.")
+        messages.error(request, "ليس لديك صلاحية تعديل بيانات المستخدمين.")
         return redirect("users_list")
 
     target_user = get_object_or_404(User, pk=user_id)
@@ -871,9 +871,9 @@ def edit_user(request, user_id):
         new_password = request.POST.get("new_password", "").strip()
 
         if not username:
-            messages.error(request, "??? ???????? ?????.")
+            messages.error(request, "اسم المستخدم مطلوب.")
         elif User.objects.filter(username=username).exclude(pk=target_user.pk).exists():
-            messages.error(request, "??? ???????? ?????? ??????.")
+            messages.error(request, "اسم المستخدم مستخدم بالفعل.")
         else:
             target_user.username = username
             target_user.email = email
@@ -885,7 +885,7 @@ def edit_user(request, user_id):
             if new_password:
                 target_user.set_password(new_password)
             target_user.save()
-            messages.success(request, f"?? ????? ?????? ???????? {target_user.username} ?????.")
+            messages.success(request, f"تم تحديث بيانات المستخدم {target_user.username} بنجاح.")
             return redirect("users_list")
 
     return render(
