@@ -175,7 +175,7 @@
                     <tbody>
                         {% for u in users %}
                         <tr>
-                            <td>{{ forloop.counter }}</td>
+                            <td>{{ forloop.counter }} <a href="{% url 'edit_user' u.id %}" class="btn btn-sm btn-warning">?????</a></td>
                             <td>{{ u.username }}</td>
                             <td>
                                 {% if u.is_superuser or u.is_staff %}

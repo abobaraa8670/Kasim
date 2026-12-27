@@ -21,6 +21,7 @@ urlpatterns = [
     path('fixed-assets/add/', views.add_fixed_asset, name='add_fixed_asset'),
     path('fixed-assets/<int:asset_id>/depreciate/', views.post_depreciation, name='post_depreciation'),
     path('users/', views.users_list, name='users_list'),
+    path('users/<int:user_id>/edit/', views.edit_user, name='edit_user'),
     path('users/add/', views.add_user, name='add_user'),
     path('users/<int:user_id>/delete/', views.delete_user, name='delete_user'),
     path('audit-logs/', views.audit_logs_list, name='audit_logs_list'),

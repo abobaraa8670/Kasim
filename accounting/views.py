@@ -851,3 +851,45 @@ def audit_logs_list(request):
             'users': users,
         },
     )
+
+
+@login_required
+def edit_user(request, user_id):
+    if not request.user.is_superuser and not request.user.is_staff:
+        messages.error(request, "??? ???? ?????? ????? ?????? ??????????.")
+        return redirect("users_list")
+
+    target_user = get_object_or_404(User, pk=user_id)
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        is_active = request.POST.get("is_active") == "on"
+        is_staff = request.POST.get("is_staff") == "on"
+        new_password = request.POST.get("new_password", "").strip()
+
+        if not username:
+            messages.error(request, "??? ???????? ?????.")
+        elif User.objects.filter(username=username).exclude(pk=target_user.pk).exists():
+            messages.error(request, "??? ???????? ?????? ??????.")
+        else:
+            target_user.username = username
+            target_user.email = email
+            target_user.first_name = first_name
+            target_user.last_name = last_name
+            target_user.is_active = is_active
+            if request.user.is_superuser:
+                target_user.is_staff = is_staff
+            if new_password:
+                target_user.set_password(new_password)
+            target_user.save()
+            messages.success(request, f"?? ????? ?????? ???????? {target_user.username} ?????.")
+            return redirect("users_list")
+
+    return render(
+        request,
+        "accounting/edit_user.html",
+        {"target_user": target_user},
+    )
