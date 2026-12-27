@@ -712,7 +712,11 @@ def post_depreciation(request, asset_id):
 
 @login_required
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
+@login_required
 def users_list(request):
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "هذه الصفحة مخصصة لمدير النظام فقط.")
+        return redirect('dashboard')
     users = User.objects.order_by('username')
     return render(request, 'accounting/users_list.html', {'users': users})
 

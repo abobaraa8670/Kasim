@@ -149,10 +149,12 @@
                     <div class="quick-title">الأصول الثابتة</div>
                     <div class="quick-desc">إدارة الأصول الثابتة وجداول الإهلاك والترحيل المحاسبي.</div>
                 </a>
-                <a href="{% url 'audit_logs_list' %}" class="quick-card">
+                {% if request.user.is_staff or request.user.is_superuser %}
+<a href="{% url 'audit_logs_list' %}" class="quick-card">
                     <div class="quick-title">سجل التدقيق</div>
                     <div class="quick-desc">مراجعة العمليات والقيود والتعديلات المنفذة على النظام.</div>
                 </a>
+                {% endif %}
                 <a href="{% url 'income_statement' %}" class="quick-card">
                     <div class="quick-title">قائمة الدخل</div>
                     <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
