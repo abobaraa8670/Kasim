@@ -136,7 +136,7 @@
   }
 </style>
 <style id="kasim-print-unified">
-.kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;align-self:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
+main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
 .kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
 .kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
 .kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
@@ -155,7 +155,7 @@
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="kasim-content main">
-<div class="no-print kasim-actions-bar" dir="rtl">
+<div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="?export=excel" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="?export=pdf" class="kasim-btn btn-export-pdf">تصدير PDF</a>

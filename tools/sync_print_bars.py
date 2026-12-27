@@ -27,8 +27,16 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;align-self:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}\n"
-    ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}\n"
+    "main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{"
+    "display:flex !important;flex-direction:row !important;align-items:center !important;"
+    "justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;"
+    "margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;"
+    "float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;"
+    "visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}\n"
+    ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;"
+    "padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;"
+    "text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;"
+    "visibility:visible !important;opacity:1 !important;}\n"
     ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}\n"
     ".kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}\n"
     ".kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}\n"
@@ -64,7 +72,7 @@ def build_bar(excel_url, pdf_url):
         pdf_tag = (
             f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
         )
-    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + "</div>"
+    return '<div class="no-print kasim-actions-bar" dir="ltr">\n' + print_tag + excel_tag + pdf_tag + "</div>"
 
 
 def clean_html(html, is_base=False):
@@ -91,20 +99,22 @@ def inject_bar(html, bar):
 
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
     if m:
-        return cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :], "block_content"
+        updated = cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :]
+        mode = "block_content"
+    else:
+        m_main = re.search(r"<main[^>]*>", cleaned, flags=re.IGNORECASE)
+        if m_main:
+            updated = cleaned[: m_main.end()] + "\n" + bar + cleaned[m_main.end() :]
+            mode = "main"
+        else:
+            updated = bar + "\n" + cleaned
+            mode = "prepend"
 
-    if "</head>" in cleaned:
-        cleaned = cleaned.replace("</head>", PRINT_STYLE + "</head>", 1)
-
-    m_main = re.search(r"<main[^>]*>", cleaned, flags=re.IGNORECASE)
-    if m_main:
-        return cleaned[: m_main.end()] + "\n" + bar + cleaned[m_main.end() :], "main"
-
-    m_body = re.search(r"<body[^>]*>", cleaned, flags=re.IGNORECASE)
-    if m_body:
-        return cleaned[: m_body.end()] + "\n" + bar + cleaned[m_body.end() :], "body"
-
-    return bar + "\n" + cleaned, "prepend"
+    if "</head>" in updated:
+        updated = updated.replace("</head>", PRINT_STYLE + "</head>", 1)
+    else:
+        updated = updated + "\n" + PRINT_STYLE
+    return updated, mode
 
 
 def sync_templates():
