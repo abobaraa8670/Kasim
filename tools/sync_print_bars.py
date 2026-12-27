@@ -3,9 +3,9 @@ from pathlib import Path
 
 ROOT = Path("accounting/templates/accounting")
 
+PRINT_LABEL = "\u0637\u0628\u0627\u0639\u0629"
 EXCEL_LABEL = "\u062a\u0635\u062f\u064a\u0631 Excel"
 PDF_LABEL = "\u062a\u0635\u062f\u064a\u0631 PDF"
-PRINT_LABEL = "\u0637\u0628\u0627\u0639\u0629"
 
 ALL_PAGES = [
     "income_statement.html",
@@ -27,11 +27,11 @@ EXPORT_URLS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
-    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:8px 0 14px;width:100%;visibility:visible !important;}\n"
+    ".kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;visibility:visible !important;}\n"
     ".kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;}\n"
+    ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e;color:#ffffff;border-color:#0f3d5e;}\n"
     ".kasim-actions-bar .btn-export-excel{background:#eafaf1;color:#157347;border-color:#198754;}\n"
     ".kasim-actions-bar .btn-export-pdf{background:#fdf2f2;color:#b02a37;border-color:#dc3545;}\n"
-    ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e;color:#ffffff;border-color:#0f3d5e;}\n"
     "@media print {\n"
     "  .kasim-actions-bar, .no-print, .btn-print, .print-btn,\n"
     "  .btn-export-excel, .btn-export-pdf {\n"
@@ -44,28 +44,27 @@ PRINT_STYLE = (
 
 
 def build_bar(excel_url, pdf_url):
-    if excel_url and pdf_url:
-        excel_tag = (
-            f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
-            f' class="kasim-btn btn-export-excel no-print">{EXCEL_LABEL}</a>\n'
-        )
-        pdf_tag = (
-            f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
-            f' class="kasim-btn btn-export-pdf no-print">{PDF_LABEL}</a>\n'
-        )
-    else:
-        excel_tag = (
-            f'  <a href="?export=excel" class="kasim-btn btn-export-excel no-print">{EXCEL_LABEL}</a>\n'
-        )
-        pdf_tag = (
-            f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf no-print">{PDF_LABEL}</a>\n'
-        )
-
     print_tag = (
         '  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">'
         f"{PRINT_LABEL}</button>\n"
     )
-    return '<div class="kasim-actions-bar" dir="rtl">\n' + excel_tag + pdf_tag + print_tag + "</div>"
+    if excel_url and pdf_url:
+        excel_tag = (
+            f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+            f' class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        )
+        pdf_tag = (
+            f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+            f' class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
+        )
+    else:
+        excel_tag = (
+            f'  <a href="?export=excel" class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        )
+        pdf_tag = (
+            f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
+        )
+    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + "</div>"
 
 
 def inject_bar(html, bar):
@@ -74,7 +73,13 @@ def inject_bar(html, bar):
     cleaned = re.sub(r'<div class="summary-toolbar no-print">\s*</div>', "", cleaned, flags=re.DOTALL)
 
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
-    updated = (cleaned[:m.end()] + "\n" + bar + cleaned[m.end():]) if m else (bar + "\n" + cleaned)
+    if m:
+        updated = cleaned[:m.end()] + "\n" + bar + cleaned[m.end():]
+    elif "<body" in cleaned:
+        updated = re.sub(r"(<body[^>]*>)", r"\1\n" + bar, cleaned, count=1)
+    else:
+        updated = bar + "\n" + cleaned
+
     return updated + "\n" + PRINT_STYLE
 
 
