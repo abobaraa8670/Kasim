@@ -1,5 +1,5 @@
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.urls import path
 
 from . import exports, pdf_exports, views
@@ -37,6 +37,6 @@ urlpatterns = [
     path('fixed-assets/export/excel/', login_required(exports.export_fixed_assets_excel), name='export_fixed_assets_excel'),
     path('financial-summary/export/pdf/', login_required(pdf_exports.export_financial_summary_pdf), name='export_financial_summary_pdf'),
     path('fixed-assets/export/pdf/', login_required(pdf_exports.export_fixed_assets_pdf), name='export_fixed_assets_pdf'),
-    path('audit-logs/export/excel/', login_required(exports.export_audit_logs_excel), name='export_audit_logs_excel'),
-    path('audit-logs/export/pdf/', login_required(pdf_exports.export_audit_logs_pdf), name='export_audit_logs_pdf'),
+    path('audit-logs/export/excel/', login_required(user_passes_test(lambda u: u.is_staff or u.is_superuser, login_url='dashboard')(exports.export_audit_logs_excel)), name='export_audit_logs_excel'),
+    path('audit-logs/export/pdf/', login_required(user_passes_test(lambda u: u.is_staff or u.is_superuser, login_url='dashboard')(pdf_exports.export_audit_logs_pdf)), name='export_audit_logs_pdf'),
 ]

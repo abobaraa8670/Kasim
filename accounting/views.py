@@ -775,7 +775,11 @@ def delete_user(request, user_id):
 
 @login_required
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
+@login_required
 def audit_logs_list(request):
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "هذه الصفحة مخصصة لمدير النظام فقط.")
+        return redirect('dashboard')
     audit_fields = {f.name for f in AuditLog._meta.fields}
     order_fields = ['-created_at', '-id'] if 'created_at' in audit_fields else ['-id']
     logs = AuditLog.objects.select_related('user').order_by(*order_fields)
