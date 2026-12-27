@@ -466,6 +466,26 @@ def _filtered_audit_logs(request):
     return qs, audit_fields
 
 
+def _safe_excel_val(val):
+    if val is None:
+        return "-"
+    if isinstance(val, (dict, list, tuple, set)):
+        import json
+        return json.dumps(val, ensure_ascii=False, default=str)
+    return val
+
+
+def _fmt_audit_dt(dt, fields):
+    if not dt or "created_at" not in fields:
+        return "-"
+    try:
+        if timezone.is_aware(dt):
+            return timezone.localtime(dt).strftime("%Y-%m-%d %H:%M")
+        return dt.strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        return str(dt)
+
+
 def export_audit_logs_excel(request):
     qs, fields = _filtered_audit_logs(request)
     headers = ["#", "????????", "???????", "???????", "???????", "??????", "??????", "????????", "???????"]
@@ -504,11 +524,21 @@ def export_audit_logs_excel(request):
         summary = getattr(log, "summary", None) or getattr(log, "description", None) or "-"
         details = getattr(log, "details", None) or getattr(log, "changes", None) or "-"
         created = getattr(log, "created_at", None)
-        created_str = timezone.localtime(created).strftime("%Y-%m-%d %H:%M") if created and "created_at" in fields else "-"
+        created_str = _fmt_audit_dt(created, fields)
 
-        values = [log.pk, username, log.action or "-", str(model_name), str(object_id), str(reference), str(summary), str(details), created_str]
+        values = [
+            _safe_excel_val(log.pk),
+            _safe_excel_val(username),
+            _safe_excel_val(log.action or "-"),
+            _safe_excel_val(model_name),
+            _safe_excel_val(object_id),
+            _safe_excel_val(reference),
+            _safe_excel_val(summary),
+            _safe_excel_val(details),
+            _safe_excel_val(created_str),
+        ]
         for col_idx, val in enumerate(values, start=1):
-            c = ws.cell(row=row_idx, column=col_idx, value=val)
+            c = ws.cell(row=row_idx, column=col_idx, value=str(val) if col_idx > 1 else val)
             c.font = BODY_FONT
             c.border = CELL_BORDER
             c.alignment = Alignment(horizontal="right" if col_idx > 2 else "center", vertical="center", wrap_text=True)
