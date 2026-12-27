@@ -1,3 +1,4 @@
+from .permissions import can_manage_users, can_view_audit_logs, is_auditor
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from decimal import Decimal, InvalidOperation
@@ -716,7 +717,10 @@ def post_depreciation(request, asset_id):
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
 @login_required
 def users_list(request):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not can_manage_users(request.user):
+        messages.error(request, "??? ?????? ????? ????? ?????? ???.")
+        return redirect('dashboard')
+    if not can_view_audit_logs(request.user):
         messages.error(request, "هذه الصفحة مخصصة لمدير النظام فقط.")
         return redirect('dashboard')
     users = User.objects.order_by('username')
@@ -777,7 +781,7 @@ def delete_user(request, user_id):
 
 @login_required
 def audit_logs_list(request):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not can_view_audit_logs(request.user):
         messages.error(request, "هذه الصفحة مخصصة لمدير النظام فقط.")
         return redirect('dashboard')
     audit_fields = {f.name for f in AuditLog._meta.fields}

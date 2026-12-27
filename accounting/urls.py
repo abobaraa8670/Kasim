@@ -4,6 +4,19 @@ from django.urls import path
 
 from . import exports, pdf_exports, views
 
+from django.contrib import messages
+from django.shortcuts import redirect
+from .permissions import can_view_audit_logs
+
+def _audit_export_guard(view_func):
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if not can_view_audit_logs(request.user):
+            messages.error(request, "هذه الصفحة مخصصة لمدير النظام ومراجع الحسابات فقط.")
+            return redirect('dashboard')
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
 urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='accounting/login.html'), name='login'),
     path('logout/', views.logout_view, name='logout'),
@@ -38,6 +51,6 @@ urlpatterns = [
     path('fixed-assets/export/excel/', login_required(exports.export_fixed_assets_excel), name='export_fixed_assets_excel'),
     path('financial-summary/export/pdf/', login_required(pdf_exports.export_financial_summary_pdf), name='export_financial_summary_pdf'),
     path('fixed-assets/export/pdf/', login_required(pdf_exports.export_fixed_assets_pdf), name='export_fixed_assets_pdf'),
-    path('audit-logs/export/excel/', login_required(user_passes_test(lambda u: u.is_staff or u.is_superuser, login_url='dashboard')(exports.export_audit_logs_excel)), name='export_audit_logs_excel'),
-    path('audit-logs/export/pdf/', login_required(user_passes_test(lambda u: u.is_staff or u.is_superuser, login_url='dashboard')(pdf_exports.export_audit_logs_pdf)), name='export_audit_logs_pdf'),
+    path('audit-logs/export/excel/', _audit_export_guard(exports.export_audit_logs_excel), name='export_audit_logs_excel'),
+    path('audit-logs/export/pdf/', _audit_export_guard(pdf_exports.export_audit_logs_pdf), name='export_audit_logs_pdf'),
 ]

@@ -154,16 +154,23 @@
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}"
                href="{% url 'fixed_assets_list' %}">الأصول الثابتة</a>
         </li>
-        {% if request.user.is_staff or request.user.is_superuser %}
-        <li>
+{% if request.user.is_staff or request.user.is_superuser %}
+                <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}"
                href="{% url 'users_list' %}">المستخدمون</a>
         </li>
+{% endif %}
+{% if request.user.is_staff or request.user.is_superuser %}
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
                href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
         </li>
-        {% endif %}
+{% else %}
+  {% for g in request.user.groups.all %}{% if g.name == 'Auditor' %}<li>
+            <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
+               href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
+        </li>{% endif %}{% endfor %}
+{% endif %}
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
                href="{% url 'profile' %}">الملف الشخصي</a>
