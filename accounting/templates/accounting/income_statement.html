@@ -90,9 +90,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="no-print kasim-actions-bar" dir="rtl" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
-  <a href="{% url 'export_income_statement_excel' %}" class="btn btn-outline-success btn-export-excel no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير Excel</a>
-  <a href="{% url 'export_income_statement_pdf' %}" class="btn btn-outline-danger btn-export-pdf no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير PDF</a>
+<div class="no-print kasim-actions-bar" dir="rtl" style="display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;">
+  <a href="{% url 'export_income_statement_excel' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success btn-export-excel no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير Excel</a>
+  <a href="{% url 'export_income_statement_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-outline-danger btn-export-pdf no-print" style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">تصدير PDF</a>
   <button type="button" class="btn btn-print print-btn" onclick="window.print()" style="padding:8px 14px;border-radius:8px;white-space:nowrap;">طباعة</button>
 </div>
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
@@ -271,9 +271,11 @@ foreach ($pair in $targets.GetEnumerator()) {
 }
 python manage.py check
 
+
 <style id="kasim-print-unified">
 @media print {
   .kasim-actions-bar, .no-print, .btn-print, .print-btn,
+  .btn-export-excel, .btn-export-pdf,
   body:has(.kasim-actions-bar) .btn-print,
   body:has(.kasim-actions-bar) .print-btn {
     display: none !important;
