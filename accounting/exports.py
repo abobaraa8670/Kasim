@@ -361,3 +361,64 @@ def export_general_ledger_excel(request):
     ws.row_dimensions[row_idx].height = 23
 
     return _response_xlsx(wb, f"general_ledger_{date_from or 'all'}_{date_to or 'now'}.xlsx")
+
+def export_financial_summary_excel(request):
+    from .models import Account
+    accounts = list(Account.objects.all().order_by("code"))
+    headers = ["??? ??????", "??? ??????", "?????", "??????"]
+    wb, ws = _new_workbook(
+        "Financial Summary",
+        "???? ??????? ???????",
+        "????? ???? ?? ???? KASIM",
+        headers,
+        [16, 42, 18, 18],
+    )
+    row_idx = 5
+    total = 0.0
+    for acc in accounts:
+        bal = float(getattr(acc, "balance", 0) or 0)
+        total += bal
+        ws.cell(row=row_idx, column=1, value=getattr(acc, "code", ""))
+        ws.cell(row=row_idx, column=2, value=getattr(acc, "name", str(acc)))
+        ws.cell(row=row_idx, column=3, value=getattr(acc, "account_type", ""))
+        ws.cell(row=row_idx, column=4, value=bal)
+        row_idx += 1
+    _add_total_row(ws, row_idx, "????????", total, col_count=4, double_line=True)
+    return _response_xlsx(wb, "financial_summary.xlsx")
+
+
+def export_fixed_assets_excel(request):
+    from .models import FixedAsset
+    assets = list(FixedAsset.objects.all().order_by("id"))
+    headers = ["?????", "?????", "???????", "???? ???????", "???? ?????? ????????"]
+    wb, ws = _new_workbook(
+        "Fixed Assets",
+        "?????? ??????? ????????",
+        "????? ???? ?? ???? KASIM",
+        headers,
+        [16, 38, 18, 18, 22],
+    )
+    row_idx = 5
+    total_cost = 0.0
+    total_dep = 0.0
+    total_nbv = 0.0
+    for asset in assets:
+        cost = float(getattr(asset, "cost", 0) or getattr(asset, "purchase_cost", 0) or 0)
+        dep = float(getattr(asset, "accumulated_depreciation", 0) or 0)
+        nbv = cost - dep
+        total_cost += cost
+        total_dep += dep
+        total_nbv += nbv
+        code = getattr(asset, "code", "") or getattr(asset, "asset_code", "") or str(asset.pk)
+        name = getattr(asset, "name", str(asset))
+        ws.cell(row=row_idx, column=1, value=code)
+        ws.cell(row=row_idx, column=2, value=name)
+        ws.cell(row=row_idx, column=3, value=cost)
+        ws.cell(row=row_idx, column=4, value=dep)
+        ws.cell(row=row_idx, column=5, value=nbv)
+        row_idx += 1
+    ws.cell(row=row_idx, column=1, value="????????")
+    ws.cell(row=row_idx, column=3, value=total_cost)
+    ws.cell(row=row_idx, column=4, value=total_dep)
+    ws.cell(row=row_idx, column=5, value=total_nbv)
+    return _response_xlsx(wb, "fixed_assets.xlsx")

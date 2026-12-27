@@ -330,3 +330,59 @@ def export_general_ledger_pdf(request):
         [28 * mm, 24 * mm, 64 * mm, 82 * mm, 30 * mm, 30 * mm],
         [len(data) - 1],
     )
+
+def export_financial_summary_pdf(request):
+    from .models import Account
+    accounts = list(Account.objects.all().order_by("code"))
+    headers = ["??????", "?????", "??? ??????", "??? ??????"]
+    rows = []
+    total = 0.0
+    for acc in accounts:
+        bal = float(getattr(acc, "balance", 0) or 0)
+        total += bal
+        rows.append([
+            _fmt_num(bal),
+            str(getattr(acc, "account_type", "")),
+            str(getattr(acc, "name", str(acc))),
+            str(getattr(acc, "code", "")),
+        ])
+    rows.append([_fmt_num(total), "", "????????", ""])
+    return _build_pdf_response(
+        "financial_summary.pdf",
+        "???? ??????? ???????",
+        "????? ???? ?? ???? KASIM",
+        headers,
+        rows,
+        [90, 90, 240, 90],
+        total_row_indices=[len(rows) - 1],
+    )
+
+
+def export_fixed_assets_pdf(request):
+    from .models import FixedAsset
+    assets = list(FixedAsset.objects.all().order_by("id"))
+    headers = ["???? ?????? ????????", "???? ???????", "???????", "?????", "?????"]
+    rows = []
+    total_cost = 0.0
+    total_dep = 0.0
+    total_nbv = 0.0
+    for asset in assets:
+        cost = float(getattr(asset, "cost", 0) or getattr(asset, "purchase_cost", 0) or 0)
+        dep = float(getattr(asset, "accumulated_depreciation", 0) or 0)
+        nbv = cost - dep
+        total_cost += cost
+        total_dep += dep
+        total_nbv += nbv
+        code = getattr(asset, "code", "") or getattr(asset, "asset_code", "") or str(asset.pk)
+        name = getattr(asset, "name", str(asset))
+        rows.append([_fmt_num(nbv), _fmt_num(dep), _fmt_num(cost), str(name), str(code)])
+    rows.append([_fmt_num(total_nbv), _fmt_num(total_dep), _fmt_num(total_cost), "????????", ""])
+    return _build_pdf_response(
+        "fixed_assets.pdf",
+        "?????? ??????? ????????",
+        "????? ???? ?? ???? KASIM",
+        headers,
+        rows,
+        [105, 95, 95, 145, 70],
+        total_row_indices=[len(rows) - 1],
+    )
