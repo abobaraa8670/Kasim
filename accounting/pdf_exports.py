@@ -387,3 +387,52 @@ def export_fixed_assets_pdf(request):
         [105, 95, 95, 145, 70],
         total_row_indices=[len(rows) - 1],
     )
+
+
+def export_audit_logs_pdf(request):
+    from .exports import _filtered_audit_logs
+
+    qs, fields = _filtered_audit_logs(request)
+    font_name = _register_arabic_font()
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=landscape(A4), rightMargin=12 * mm, leftMargin=12 * mm, topMargin=14 * mm, bottomMargin=14 * mm)
+
+    title_style = ParagraphStyle("TitleAr", fontName=font_name, fontSize=14, leading=20, alignment=2)
+    title = Paragraph(_ar("???? KASIM ???????? ? ??? ???????"), title_style)
+
+    headers = [_ar(h) for h in ["???????", "????????", "??????", "??????", "???????", "???????", "????????", "#"]]
+    rows = [headers]
+    for log in qs[:500]:
+        username = getattr(getattr(log, "user", None), "username", "") or "-"
+        model_name = getattr(log, "model_name", None) or "User"
+        reference = getattr(log, "reference", None) or "-"
+        summary = getattr(log, "summary", None) or "-"
+        details = getattr(log, "details", None) or "-"
+        created = getattr(log, "created_at", None)
+        created_str = timezone.localtime(created).strftime("%Y-%m-%d %H:%M") if created and "created_at" in fields else "-"
+        rows.append([
+            _ar(created_str),
+            _ar(str(details)[:60]),
+            _ar(str(summary)[:45]),
+            _ar(str(reference)[:20]),
+            _ar(str(model_name)[:20]),
+            _ar(str(log.action or "-")),
+            _ar(username),
+            _ar(str(log.pk)),
+        ])
+
+    table = Table(rows, repeatRows=1)
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, -1), font_name),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("GRID", (0, 0), (-1, -1), 0.5, BORDER_GRAY),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ALIGN", (0, 0), (-1, -1), "RIGHT"),
+    ]))
+
+    doc.build([title, Spacer(1, 6 * mm), table])
+    response = HttpResponse(buf.getvalue(), content_type="application/pdf")
+    response["Content-Disposition"] = 'attachment; filename="audit_logs.pdf"'
+    return response

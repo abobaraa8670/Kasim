@@ -423,3 +423,98 @@ def export_fixed_assets_excel(request):
     ws.cell(row=row_idx, column=4, value=total_dep)
     ws.cell(row=row_idx, column=5, value=total_nbv)
     return _response_xlsx(wb, "fixed_assets.xlsx")
+
+
+def _filtered_audit_logs(request):
+    from django.db.models import Q
+    from .models import AuditLog
+
+    audit_fields = {f.name for f in AuditLog._meta.fields}
+    order_fields = ["-created_at", "-id"] if "created_at" in audit_fields else ["-id"]
+    qs = AuditLog.objects.select_related("user").order_by(*order_fields)
+
+    action = request.GET.get("action", "").strip().lower()
+    user_id = request.GET.get("user", "").strip()
+    date_from_raw = request.GET.get("date_from", "").strip()
+    date_to_raw = request.GET.get("date_to", "").strip()
+
+    date_from = parse_date(date_from_raw) if date_from_raw else None
+    date_to = parse_date(date_to_raw) if date_to_raw else None
+
+    aliases = {
+        "create": ["create", "add", "created", "?????", "?????"],
+        "update": ["update", "edit", "updated", "?????", "?????"],
+        "delete": ["delete", "remove", "deleted", "???"],
+        "post": ["post", "posted", "?????"],
+        "login": ["login", "signin", "????? ????"],
+        "logout": ["logout", "signout", "????? ????"],
+    }
+    if action:
+        candidates = aliases.get(action, [action])
+        q_action = Q()
+        for val in candidates:
+            q_action |= Q(action__iexact=val)
+        qs = qs.filter(q_action)
+
+    if user_id.isdigit():
+        qs = qs.filter(user_id=int(user_id))
+    if "created_at" in audit_fields:
+        if date_from:
+            qs = qs.filter(created_at__date__gte=date_from)
+        if date_to:
+            qs = qs.filter(created_at__date__lte=date_to)
+    return qs, audit_fields
+
+
+def export_audit_logs_excel(request):
+    qs, fields = _filtered_audit_logs(request)
+    headers = ["#", "????????", "???????", "???????", "???????", "??????", "??????", "????????", "???????"]
+    widths = [8, 18, 16, 18, 12, 16, 28, 36, 22]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "??? ???????"[:31]
+    ws.views.sheetView[0].rightToLeft = True
+
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(headers))
+    ws["A1"] = "???? KASIM ???????? ? ??? ???????"
+    ws["A1"].font = TITLE_FONT
+    ws["A1"].alignment = Alignment(horizontal="right", vertical="center")
+    ws.row_dimensions[1].height = 28
+
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=len(headers))
+    ws["A2"] = f"????? ???????: {timezone.localtime().strftime('%Y-%m-%d %H:%M')}"
+    ws["A2"].font = META_FONT
+    ws["A2"].alignment = Alignment(horizontal="right", vertical="center")
+
+    header_row = 4
+    for col_idx, (h, w) in enumerate(zip(headers, widths), start=1):
+        cell = ws.cell(row=header_row, column=col_idx, value=h)
+        cell.fill = NAVY_FILL
+        cell.font = WHITE_BOLD
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = CELL_BORDER
+        ws.column_dimensions[get_column_letter(col_idx)].width = w
+
+    row_idx = header_row + 1
+    for log in qs[:1000]:
+        username = getattr(getattr(log, "user", None), "username", "") or "-"
+        model_name = getattr(log, "model_name", None) or getattr(log, "content_type_label", None) or "User"
+        object_id = getattr(log, "object_id", None) or "-"
+        reference = getattr(log, "reference", None) or "-"
+        summary = getattr(log, "summary", None) or getattr(log, "description", None) or "-"
+        details = getattr(log, "details", None) or getattr(log, "changes", None) or "-"
+        created = getattr(log, "created_at", None)
+        created_str = timezone.localtime(created).strftime("%Y-%m-%d %H:%M") if created and "created_at" in fields else "-"
+
+        values = [log.pk, username, log.action or "-", str(model_name), str(object_id), str(reference), str(summary), str(details), created_str]
+        for col_idx, val in enumerate(values, start=1):
+            c = ws.cell(row=row_idx, column=col_idx, value=val)
+            c.font = BODY_FONT
+            c.border = CELL_BORDER
+            c.alignment = Alignment(horizontal="right" if col_idx > 2 else "center", vertical="center", wrap_text=True)
+        row_idx += 1
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = 'attachment; filename="audit_logs.xlsx"'
+    wb.save(response)
+    return response
