@@ -774,8 +774,6 @@ def delete_user(request, user_id):
 
 
 @login_required
-@user_passes_test(lambda u: u.is_staff or u.is_superuser)
-@login_required
 def audit_logs_list(request):
     if not (request.user.is_staff or request.user.is_superuser):
         messages.error(request, "هذه الصفحة مخصصة لمدير النظام فقط.")
