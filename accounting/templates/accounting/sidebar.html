@@ -154,6 +154,7 @@
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'fixed_assets_list' %}active{% endif %}"
                href="{% url 'fixed_assets_list' %}">الأصول الثابتة</a>
         </li>
+        {% if request.user.is_staff or request.user.is_superuser %}
         <li>
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'users_list' %}active{% endif %}"
                href="{% url 'users_list' %}">المستخدمون</a>
@@ -162,6 +163,7 @@
             <a class="kasim-sidebar-link {% if request.resolver_match.url_name == 'audit_logs_list' %}active{% endif %}"
                href="{% url 'audit_logs_list' %}">سجل التدقيق</a>
         </li>
+        {% endif %}
         <li class="kasim-sidebar-divider">
             <a class="kasim-sidebar-link kasim-sidebar-logout" href="{% url 'logout' %}">تسجيل الخروج</a>
         </li>
