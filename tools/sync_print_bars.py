@@ -88,12 +88,22 @@ def clean_html(html, is_base=False):
 
 def inject_bar(html, bar):
     cleaned = clean_html(html, is_base=False)
+
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
     if m:
         return cleaned[: m.end()] + "\n" + bar + cleaned[m.end() :], "block_content"
+
+    if "</head>" in cleaned:
+        cleaned = cleaned.replace("</head>", PRINT_STYLE + "</head>", 1)
+
+    m_main = re.search(r"<main[^>]*>", cleaned, flags=re.IGNORECASE)
+    if m_main:
+        return cleaned[: m_main.end()] + "\n" + bar + cleaned[m_main.end() :], "main"
+
     m_body = re.search(r"<body[^>]*>", cleaned, flags=re.IGNORECASE)
     if m_body:
         return cleaned[: m_body.end()] + "\n" + bar + cleaned[m_body.end() :], "body"
+
     return bar + "\n" + cleaned, "prepend"
 
 

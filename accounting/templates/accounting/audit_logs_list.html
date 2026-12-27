@@ -131,17 +131,31 @@
     tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
   }
 </style>
+<style id="kasim-print-unified">
+.kasim-actions-bar{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;margin:0 0 14px 0;width:fit-content;margin-right:auto;margin-left:0;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
+.kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
+.kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
+.kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
+.kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}
+@media print {
+  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
+  .btn-export-excel, .btn-export-pdf {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+</style>
 </head>
 <body>
+<div class="kasim-sidebar no-print">
+        {% include 'accounting/sidebar.html' %}
+    </div>
+    <main class="kasim-content main">
 <div class="no-print kasim-actions-bar" dir="rtl">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="?export=excel" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="?export=pdf" class="kasim-btn btn-export-pdf">تصدير PDF</a>
 </div>
-<div class="kasim-sidebar no-print">
-        {% include 'accounting/sidebar.html' %}
-    </div>
-    <main class="kasim-content main">
         <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
