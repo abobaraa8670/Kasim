@@ -1,3 +1,8 @@
+<div class="no-print kasim-actions-bar" dir="rtl">
+  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
+  <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
+  <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+</div>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -130,11 +135,6 @@
 </style>
 </head>
 <body>
-<div class="no-print kasim-actions-bar" dir="rtl">
-  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div>
 <div class="no-print">
         {% include 'accounting/sidebar.html' %}
     </div>
@@ -281,6 +281,7 @@
 </style>
 </body>
 </html>
+
 
 
 

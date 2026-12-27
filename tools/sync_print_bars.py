@@ -42,77 +42,43 @@ PRINT_STYLE = (
     "</style>\n"
 )
 
-
 def build_bar(excel_url, pdf_url):
-    print_tag = (
-        '  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">'
-        f"{PRINT_LABEL}</button>\n"
-    )
+    print_tag = '  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">' + PRINT_LABEL + '</button>\n'
     if excel_url and pdf_url:
-        excel_tag = (
-            f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
-            f' class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
-        )
-        pdf_tag = (
-            f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
-            f' class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
-        )
+        excel_tag = f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"' \
+                    f' class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        pdf_tag = f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"' \
+                  f' class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
     else:
-        excel_tag = (
-            f'  <a href="?export=excel" class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
-        )
-        pdf_tag = (
-            f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
-        )
-    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + "</div>"
-
+        excel_tag = f'  <a href="?export=excel" class="kasim-btn btn-export-excel">{EXCEL_LABEL}</a>\n'
+        pdf_tag = f'  <a href="?export=pdf" class="kasim-btn btn-export-pdf">{PDF_LABEL}</a>\n'
+    return '<div class="no-print kasim-actions-bar" dir="rtl">\n' + print_tag + excel_tag + pdf_tag + '</div>'
 
 def inject_bar(html, bar):
     cleaned = re.sub(r'<div[^>]*kasim-actions-bar[^>]*>.*?</div>\s*', "", html, flags=re.DOTALL)
     cleaned = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", cleaned, flags=re.DOTALL)
     cleaned = re.sub(r'<div class="summary-toolbar no-print">\s*</div>', "", cleaned, flags=re.DOTALL)
-
     m = re.search(r"{%\s*block\s+content\s*%}", cleaned)
-    if m:
-        updated = cleaned[:m.end()] + "\n" + bar + cleaned[m.end():]
-    elif "<body" in cleaned:
-        updated = re.sub(r"(<body[^>]*>)", r"\1\n" + bar, cleaned, count=1)
-    else:
-        updated = bar + "\n" + cleaned
-
+    updated = (cleaned[:m.end()] + "\n" + bar + cleaned[m.end():]) if m else (bar + "\n" + cleaned)
     return updated + "\n" + PRINT_STYLE
 
+base_path = ROOT / "base.html"
+if base_path.exists():
+    btext = base_path.read_text(encoding="utf-8")
+    b_clean = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", btext, flags=re.DOTALL)
+    b_new = b_clean.replace("</head>", PRINT_STYLE + "</head>", 1) if "</head>" in b_clean else b_clean + "\n" + PRINT_STYLE
+    if b_new != btext:
+        base_path.write_text(b_new, encoding="utf-8")
 
-def sync_templates():
-    changed = []
-    base_path = ROOT / "base.html"
-    if base_path.exists():
-        btext = base_path.read_text(encoding="utf-8")
-        b_clean = re.sub(r'<style id="kasim-print-unified">.*?</style>\s*', "", btext, flags=re.DOTALL)
-        b_new = (
-            b_clean.replace("</head>", PRINT_STYLE + "</head>", 1)
-            if "</head>" in b_clean
-            else b_clean + "\n" + PRINT_STYLE
-        )
-        if b_new != btext:
-            base_path.write_text(b_new, encoding="utf-8")
-            changed.append(base_path.name)
-
-    for name in ALL_PAGES:
-        p = ROOT / name
-        if not p.exists():
-            print("MISSING:", name)
-            continue
-        original = p.read_text(encoding="utf-8")
-        excel_url, pdf_url = EXPORT_URLS.get(name, (None, None))
-        bar = build_bar(excel_url, pdf_url)
-        updated = inject_bar(original, bar)
-        if updated != original:
-            p.write_text(updated, encoding="utf-8")
-            changed.append(name)
-            print("UPDATED:", name)
-    return changed
-
-
-if __name__ == "__main__":
-    print("CHANGED:", sync_templates())
+for name in ALL_PAGES:
+    p = ROOT / name
+    if not p.exists():
+        print("MISSING:", name)
+        continue
+    original = p.read_text(encoding="utf-8")
+    excel_url, pdf_url = EXPORT_URLS.get(name, (None, None))
+    bar = build_bar(excel_url, pdf_url)
+    updated = inject_bar(original, bar)
+    if updated != original:
+        p.write_text(updated, encoding="utf-8")
+        print("UPDATED:", name)
