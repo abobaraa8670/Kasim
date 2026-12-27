@@ -32,4 +32,7 @@ urlpatterns = [
     path('balance-sheet/export/pdf/', login_required(pdf_exports.export_balance_sheet_pdf), name='export_balance_sheet_pdf'),
     path('trial-balance/export/pdf/', login_required(pdf_exports.export_trial_balance_pdf), name='export_trial_balance_pdf'),
     path('general-ledger/export/pdf/', login_required(pdf_exports.export_general_ledger_pdf), name='export_general_ledger_pdf'),
-]
+]path('financial-summary/export/excel/', login_required(exports.export_financial_summary_excel), name='export_financial_summary_excel'),
+    path('fixed-assets/export/excel/', login_required(exports.export_fixed_assets_excel), name='export_fixed_assets_excel'),
+    path('financial-summary/export/pdf/', login_required(pdf_exports.export_financial_summary_pdf), name='export_financial_summary_pdf'),
+    path('fixed-assets/export/pdf/', login_required(pdf_exports.export_fixed_assets_pdf), name='export_fixed_assets_pdf'),

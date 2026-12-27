@@ -146,3 +146,11 @@ def sync_templates():
 
 if __name__ == "__main__":
     sync_templates()
+EXPORT_URLS = {
+    "income_statement.html": ("export_income_statement_excel", "export_income_statement_pdf"),
+    "balance_sheet.html": ("export_balance_sheet_excel", "export_balance_sheet_pdf"),
+    "trial_balance.html": ("export_trial_balance_excel", "export_trial_balance_pdf"),
+    "general_ledger.html": ("export_general_ledger_excel", "export_general_ledger_pdf"),
+    "financial_summary.html": ("export_financial_summary_excel", "export_financial_summary_pdf"),
+    "fixed_assets_list.html": ("export_fixed_assets_excel", "export_fixed_assets_pdf"),
+}
