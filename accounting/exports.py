@@ -492,17 +492,17 @@ def export_audit_logs_excel(request):
     widths = [8, 18, 16, 18, 12, 16, 28, 36, 22]
     wb = Workbook()
     ws = wb.active
-    ws.title = "??? ???????"[:31]
+    ws.title = "Audit Logs"
     ws.views.sheetView[0].rightToLeft = True
 
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(headers))
-    ws["A1"] = "???? KASIM ???????? ? ??? ???????"
+    ws["A1"] = "???? KASIM ???????? ? Audit Logs"
     ws["A1"].font = TITLE_FONT
     ws["A1"].alignment = Alignment(horizontal="right", vertical="center")
     ws.row_dimensions[1].height = 28
 
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=len(headers))
-    ws["A2"] = f"????? ???????: {timezone.localtime().strftime('%Y-%m-%d %H:%M')}"
+    ws["A2"] = f"??Audit Logs: {timezone.localtime().strftime('%Y-%m-%d %H:%M')}"
     ws["A2"].font = META_FONT
     ws["A2"].alignment = Alignment(horizontal="right", vertical="center")
 
