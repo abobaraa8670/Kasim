@@ -28,6 +28,11 @@ REPORTS = {
 
 PRINT_STYLE = (
     '<style id="kasim-print-unified">\n'
+    ".kasim-actions-bar{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:nowrap;margin:10px 0 14px;}\n"
+    ".kasim-actions-bar .kasim-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;}\n"
+    ".kasim-actions-bar .btn-export-excel{background:#eafaf1;color:#157347;border-color:#198754;}\n"
+    ".kasim-actions-bar .btn-export-pdf{background:#fdf2f2;color:#b02a37;border-color:#dc3545;}\n"
+    ".kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e;color:#ffffff;border-color:#0f3d5e;}\n"
     "@media print {\n"
     "  .kasim-actions-bar, .no-print, .btn-print, .print-btn,\n"
     "  .btn-export-excel, .btn-export-pdf,\n"
@@ -43,18 +48,12 @@ PRINT_STYLE = (
 
 def build_bar(excel_url: str, pdf_url: str) -> str:
     return (
-        '<div class="no-print kasim-actions-bar" dir="rtl" '
-        'style="display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap;">\n'
-        f'  <a href="{{% url \'{excel_url}\' %}}?{{{{ request.GET.urlencode }}}}" '
-        'class="btn btn-outline-success btn-export-excel no-print" '
-        'style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">'
-        f"{EXCEL_LABEL}</a>\n"
-        f'  <a href="{{% url \'{pdf_url}\' %}}?{{{{ request.GET.urlencode }}}}" '
-        'class="btn btn-outline-danger btn-export-pdf no-print" '
-        'style="padding:8px 14px;border-radius:8px;white-space:nowrap;text-decoration:none;">'
-        f"{PDF_LABEL}</a>\n"
-        '  <button type="button" class="btn btn-print print-btn" onclick="window.print()" '
-        'style="padding:8px 14px;border-radius:8px;white-space:nowrap;">'
+        '<div class="no-print kasim-actions-bar" dir="rtl">\n'
+        f'  <a href="{{% url \'{excel_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+        f' class="kasim-btn btn-export-excel no-print">{EXCEL_LABEL}</a>\n'
+        f'  <a href="{{% url \'{pdf_url}\' %}}{{% if request.GET %}}?{{{{ request.GET.urlencode }}}}{{% endif %}}"'
+        f' class="kasim-btn btn-export-pdf no-print">{PDF_LABEL}</a>\n'
+        '  <button type="button" class="kasim-btn btn-print print-btn no-print" onclick="window.print()">'
         f"{PRINT_LABEL}</button>\n"
         "</div>"
     )
@@ -101,8 +100,10 @@ def sync_templates() -> list[str]:
         )
 
         bar = build_bar(excel_url, pdf_url)
-        if "{% block content %}" in cleaned:
-            updated = cleaned.replace("{% block content %}", "{% block content %}\n" + bar, 1)
+        block_match = re.search(r"{%\s*block\s+content\s*%}", cleaned)
+        if block_match:
+            idx = block_match.end()
+            updated = cleaned[:idx] + "\n" + bar + cleaned[idx:]
         elif "<body" in cleaned:
             updated = re.sub(r"(<body[^>]*>)", r"\1\n" + bar, cleaned, count=1)
         else:
