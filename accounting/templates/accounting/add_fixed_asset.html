@@ -1,4 +1,5 @@
 {% load static %}
+{% load kasim_formatting %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -82,7 +83,7 @@
 
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">تاريخ الشراء</label>
-                            <input type="date" name="purchase_date" class="form-control" value="{{ form_purchase_date }}" required>
+                            <input type="date" name="purchase_date" class="form-control" value="{{ form_purchase_date|kasim_date }}" required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">التكلفة التاريخية</label>

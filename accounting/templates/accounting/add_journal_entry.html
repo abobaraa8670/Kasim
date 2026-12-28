@@ -1,3 +1,4 @@
+{% load kasim_formatting %}
 <style id="kasim-unified-sidebar-fix">
   html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
   .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
@@ -205,7 +206,7 @@
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">التاريخ</label>
-                        <input type="date" id="entryDate" name="date" class="form-control" value="{{ form_date }}" required>
+                        <input type="date" id="entryDate" name="date" class="form-control" value="{{ form_date|kasim_date }}" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">رقم المرجع</label>

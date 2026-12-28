@@ -1,4 +1,5 @@
 {% load static %}
+{% load kasim_formatting %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -139,15 +140,15 @@
                                 {% for entry in entries %}
                                     <tr>
                                         <td>{{ entry.id }}</td>
-                                        <td>{{ entry.date }}</td>
+                                        <td>{{ entry.date|kasim_date }}</td>
                                         <td>{{ entry.reference|default:"-" }}</td>
                                         <td>{{ entry.description }}</td>
                                         <td>
                                             {% for line in entry.lines.all %}
                                                 <div class="line-badge">
                                                     <strong>{{ line.account.code }} - {{ line.account.name }}</strong>
-                                                    | مدين {{ line.debit }}
-                                                    | دائن {{ line.credit }}
+                                                    | مدين {{ line.debit|kasim_currency }}
+                                                    | دائن {{ line.credit|kasim_currency }}
                                                 </div>
                                             {% endfor %}
                                         </td>
