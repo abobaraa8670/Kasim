@@ -180,3 +180,15 @@
         </li>
     </ul>
 </aside>
+{% load i18n %}
+{% get_current_language as CURRENT_LANG %}
+
+<form action="{% url 'set_language' %}" method="post" class="kasim-sidebar-lang-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if CURRENT_LANG == 'ar' %}
+    <button type="submit" name="language" value="en" class="kasim-sidebar-link">English</button>
+  {% else %}
+    <button type="submit" name="language" value="ar" class="kasim-sidebar-link">العربية</button>
+  {% endif %}
+</form>
