@@ -228,7 +228,7 @@
 
 {% block content %}
 
-<div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo" style="width:38px;height:38px;max-width:38px;max-height:38px;object-fit:cover;border-radius:8px;flex:0 0 38px;"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
 
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
 
@@ -457,9 +457,10 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
-  body .kasim-is-top-row, body .kasim-is-top-row[dir='rtl'] {
+  html body .kasim-is-top-row, html body .kasim-is-top-row[dir='rtl'] {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -470,7 +471,7 @@
     flex-wrap: nowrap !important;
     margin: 0 0 14px 0 !important;
   }
-  body .kasim-is-top-row > .kasim-is-heading-wrap {
+  html body .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
     display: inline-flex !important;
     flex-direction: row !important;
@@ -481,9 +482,8 @@
     flex: 0 0 auto !important;
     margin: 0 !important;
   }
-  body .kasim-is-top-row img,
-  body .kasim-is-top-row .kasim-page-logo,
-  body .kasim-is-heading-wrap img {
+  html body .kasim-is-top-row img,
+  html body .kasim-is-heading-wrap img {
     width: 38px !important;
     height: 38px !important;
     min-width: 38px !important;
@@ -495,14 +495,14 @@
     flex: 0 0 38px !important;
     display: block !important;
   }
-  body .kasim-is-top-row h2 {
+  html body .kasim-is-top-row h2 {
     margin: 0 !important;
     width: auto !important;
     max-width: none !important;
     white-space: nowrap !important;
   }
-  body .kasim-is-top-row > .kasim-actions-bar,
-  body .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
+  html body .kasim-is-top-row > .kasim-actions-bar,
+  html body .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
     order: 2 !important;
     display: inline-flex !important;
     flex-direction: row !important;
@@ -519,13 +519,15 @@
 </style>
 <script>
   (function () {
-    function fixLogoAndRow() {
+    function enforceTopRow() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
       var wrap = row.querySelector('.kasim-is-heading-wrap');
       var bar = row.querySelector('.kasim-actions-bar');
       if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
-      row.querySelectorAll('img').forEach(function (img) {
+      document.querySelectorAll('img[src*="kasim_logo"]').forEach(function (img) {
+        if (img.closest('aside, nav, .sidebar')) return;
+        if (wrap && !wrap.contains(img)) wrap.prepend(img);
         img.style.setProperty('width', '38px', 'important');
         img.style.setProperty('height', '38px', 'important');
         img.style.setProperty('max-width', '38px', 'important');
@@ -533,12 +535,9 @@
         img.style.setProperty('object-fit', 'cover', 'important');
       });
     }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', fixLogoAndRow);
-    } else {
-      fixLogoAndRow();
-    }
-    window.addEventListener('load', fixLogoAndRow);
+    enforceTopRow();
+    document.addEventListener('DOMContentLoaded', enforceTopRow);
+    window.addEventListener('load', enforceTopRow);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
