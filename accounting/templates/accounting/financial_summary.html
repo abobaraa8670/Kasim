@@ -1,5 +1,16 @@
+{% extends 'accounting/base.html' %}
+
+{% block header_actions %}<div class="no-print kasim-actions-bar" dir="ltr">
+  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
+  <a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
+  <a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+</div>{% endblock %}
 
 
+{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
+{% block page_heading %}ملخص الأرصدة المالية{% endblock %}
+
+{% block extra_head %}
 <style id="kasim-unified-sidebar-fix">
   html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
   .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
@@ -21,18 +32,6 @@
     tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
   }
 </style>
-{% extends 'accounting/base.html' %}
-{% block header_actions %}<div class="no-print kasim-actions-bar" dir="ltr">
-  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div>{% endblock %}
-
-
-{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
-{% block page_heading %}ملخص الأرصدة المالية{% endblock %}
-
-{% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
     .summary-toolbar {
