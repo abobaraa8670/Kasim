@@ -463,12 +463,22 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
+  /* prevent top-edge clipping of the header row */
+  html body .kasim-content,
+  html body .main-content,
+  html body main {
+    padding-top: 28px !important;
+    overflow-y: visible !important;
+  }
   html body .kasim-is-top-row,
   html body .kasim-is-top-row[dir='rtl'] {
     position: relative !important;
-    top: -24px !important;
+    top: 0 !important;
+    transform: translateY(-20px) !important;
+    overflow: visible !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -477,8 +487,9 @@
     width: 100% !important;
     max-width: 100% !important;
     flex-wrap: nowrap !important;
-    margin: 0 0 -14px 0 !important;
+    margin: 0 0 -8px 0 !important;
     padding: 0 !important;
+    z-index: 20 !important;
   }
   html body .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
@@ -519,6 +530,7 @@
     max-width: none !important;
     float: none !important;
     clear: none !important;
+    position: static !important;
     margin: 0 auto 0 0 !important;
     margin-right: auto !important;
     margin-left: 0 !important;
@@ -526,24 +538,26 @@
 </style>
 <script>
   (function () {
-    function stabilizeTopRow() {
+    function fixClipAndPosition() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
+      row.style.setProperty('top', '0', 'important');
+      row.style.setProperty('transform', 'translateY(-20px)', 'important');
+      row.style.setProperty('overflow', 'visible', 'important');
+      var p = row.parentElement;
+      while (p && p !== document.body) {
+        var cs = getComputedStyle(p);
+        if (cs.overflowY === 'hidden' || cs.overflowY === 'clip') {
+          p.style.setProperty('overflow-y', 'visible', 'important');
+        }
+        p = p.parentElement;
+      }
       var wrap = row.querySelector('.kasim-is-heading-wrap');
       var bar = row.querySelector('.kasim-actions-bar');
       if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
-      document.querySelectorAll('img[src*="kasim_logo"]').forEach(function (img) {
-        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
-        var box = img.closest('div, a, span, figure');
-        if (box && box !== row && !box.contains(row) && box.children.length === 1 && box.textContent.trim() === '') {
-          box.remove();
-        } else {
-          img.remove();
-        }
-      });
     }
-    stabilizeTopRow();
-    window.addEventListener('load', stabilizeTopRow);
+    fixClipAndPosition();
+    window.addEventListener('load', fixClipAndPosition);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
