@@ -146,9 +146,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
   .kasim-ledger-top-row {
     display: flex;
     align-items: center;
-    justify<div class="kasim-ledger-top-row" dir="rtl"><div class="kasim-ledger-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">
-                        دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
-                    </h2></div>-content: space-between;
+    justify<div class="kasim-ledger-top-row" dir="rtl"><div class="kasim-ledger-heading-wrap"></div>-content: space-between;
     gap: 1rem;
     margin-bottom: 0.75rem;
     flex-wrap: wrap;
@@ -179,11 +177,13 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="main">
-<div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-ledger-top-row" dir="rtl"><div class="kasim-ledger-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">
+                        دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
+                    </h2></div><div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div>
+</div></div>
 <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
