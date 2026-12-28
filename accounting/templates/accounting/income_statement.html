@@ -455,6 +455,7 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
   .kasim-is-top-row, .kasim-is-top-row[dir='rtl'] {
@@ -462,80 +463,75 @@
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 12px !important;
     width: 100% !important;
     max-width: 100% !important;
+    gap: 12px !important;
     flex-wrap: nowrap !important;
-    margin: 0 0 12px 0 !important;
+    margin: 0 0 14px 0 !important;
+    position: static !important;
   }
   .kasim-is-top-row > .kasim-is-heading-wrap {
+    order: 1 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
     flex: 0 0 auto !important;
     margin: 0 !important;
-    order: 1 !important;
   }
-  .kasim-is-top-row > .kasim-is-heading-wrap img {
-    width: 36px !important;
-    height: 36px !important;
+  .kasim-is-top-row > .kasim-is-heading-wrap .kasim-page-logo {
+    width: 38px !important;
+    height: 38px !important;
     object-fit: cover !important;
     border-radius: 8px !important;
     flex-shrink: 0 !important;
     display: block !important;
   }
-  .kasim-is-top-row > .kasim-is-heading-wrap h1,
   .kasim-is-top-row > .kasim-is-heading-wrap h2 {
     margin: 0 !important;
-    line-height: 1.2 !important;
     white-space: nowrap !important;
   }
   .kasim-is-top-row > .kasim-actions-bar,
   .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
+    order: 2 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    flex-wrap: nowrap !important;
     gap: 8px !important;
     flex: 0 0 auto !important;
     width: fit-content !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
     float: none !important;
     position: static !important;
-    margin: 0 auto 0 0 !important;
-    margin-inline-start: auto !important;
-    margin-inline-end: 0 !important;
-    order: 2 !important;
+  }
+  /* hide stray logo */
+  main > img.kasim-page-logo,
+  .kasim-content > img.kasim-page-logo {
+    display: none !important;
   }
 </style>
 <script>
   (function () {
-    function fixHeader() {
+    function syncHeader() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
-      row.setAttribute('dir', 'rtl');
       var wrap = row.querySelector('.kasim-is-heading-wrap');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.className = 'kasim-is-heading-wrap';
-        row.prepend(wrap);
-      }
-      var heading = row.querySelector('h1, h2, h3') || document.querySelector('main h1, main h2, .kasim-content h1, .kasim-content h2');
-      if (heading && !wrap.contains(heading)) wrap.appendChild(heading);
-      var logo = document.querySelector('.kasim-page-logo, img[src*="kasim_logo"]');
-      if (logo && !wrap.contains(logo) && !logo.closest('aside, nav, .sidebar')) wrap.prepend(logo);
-      var bar = row.querySelector('.kasim-actions-bar') || document.querySelector('.kasim-actions-bar');
-      if (bar && bar.parentElement !== row) row.appendChild(bar);
-      if (bar) {
-        bar.style.setProperty('float', 'none', 'important');
-        bar.style.setProperty('margin-top', '0', 'important');
-        bar.style.setProperty('margin-bottom', '0', 'important');
-      }
+      var bar = row.querySelector('.kasim-actions-bar');
+      if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
+      var strayLogos = document.querySelectorAll('img[src*="kasim_logo"]');
+      strayLogos.forEach(function (img) {
+        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
+        if (wrap && !wrap.querySelector('img')) {
+          wrap.prepend(img);
+        } else {
+          img.remove();
+        }
+      });
     }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { requestAnimationFrame(fixHeader); });
-    } else {
-      requestAnimationFrame(fixHeader);
-    }
+    window.addEventListener('load', syncHeader);
+    syncHeader();
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
