@@ -172,7 +172,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     display: flex !important;
     align-items: center !important;
     gap: 0.6rem !important;
-    flex-shrink: 0 !important;
+    flex: 0 0 auto !important;
     order: 1 !important;
   }
   .kasim-ledger-heading-wrap img {
@@ -188,17 +188,16 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     float: none !important;
     clear: none !important;
     order: 2 !important;
-    flex: 1 1 auto !important;
-    width: auto !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
     max-width: none !important;
-    justify-content: flex-end !important;
-    margin: 0 !important;
+    margin: 0 auto 0 0 !important;
+    margin-right: auto !important;
     margin-left: 0 !important;
-    margin-right: 0 !important;
   }
   @media (max-width: 768px) {
     .kasim-ledger-top-row { flex-wrap: wrap !important; }
-    .kasim-ledger-top-row .kasim-actions-bar { flex: 0 0 100% !important; justify-content: flex-start !important; }
+    .kasim-ledger-top-row .kasim-actions-bar { flex: 0 0 100% !important; margin-right: 0 !important; }
   }
   @media print { .kasim-ledger-top-row { display: none !important; } }
 </style>
