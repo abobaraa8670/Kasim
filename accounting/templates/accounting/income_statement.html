@@ -423,13 +423,24 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style id="kasim-is-top-row-clean">
   html body .kasim-content,
   html body .main-content,
   html body main {
-    padding-top: 8px !important;
+    padding-top: 12px !important;
     overflow-y: visible !important;
+  }
+  html body main .card {
+    padding-top: 12px !important;
+  }
+  html body main .card > .table-wrap {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+  html body main .card:has(.kasim-is-top-row) > .top {
+    display: none !important;
   }
   html body .kasim-is-top-row,
   html body .kasim-is-top-row[dir='rtl'] {
@@ -441,7 +452,7 @@
     width: 100% !important;
     max-width: 100% !important;
     flex-wrap: nowrap !important;
-    margin: 0 0 12px 0 !important;
+    margin: 0 0 14px 0 !important;
     padding: 0 !important;
     position: static !important;
     transform: none !important;
@@ -485,6 +496,9 @@
     function normalizeHeader() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
+      var card = row.closest('.card');
+      var topBar = card && card.querySelector(':scope > .top');
+      if (topBar) topBar.style.setProperty('display', 'none', 'important');
       var wrap = row.querySelector('.kasim-is-heading-wrap');
       var bar = row.querySelector('.kasim-actions-bar');
       if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
