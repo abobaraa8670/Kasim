@@ -456,82 +456,89 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
-  .kasim-is-top-row, .kasim-is-top-row[dir='rtl'] {
+  body .kasim-is-top-row, body .kasim-is-top-row[dir='rtl'] {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 12px !important;
     width: 100% !important;
     max-width: 100% !important;
-    gap: 12px !important;
     flex-wrap: nowrap !important;
     margin: 0 0 14px 0 !important;
-    position: static !important;
   }
-  .kasim-is-top-row > .kasim-is-heading-wrap {
+  body .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
+    width: auto !important;
+    max-width: none !important;
     flex: 0 0 auto !important;
     margin: 0 !important;
   }
-  .kasim-is-top-row > .kasim-is-heading-wrap .kasim-page-logo {
+  body .kasim-is-top-row img,
+  body .kasim-is-top-row .kasim-page-logo,
+  body .kasim-is-heading-wrap img {
     width: 38px !important;
     height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
     object-fit: cover !important;
     border-radius: 8px !important;
-    flex-shrink: 0 !important;
+    flex: 0 0 38px !important;
     display: block !important;
   }
-  .kasim-is-top-row > .kasim-is-heading-wrap h2 {
+  body .kasim-is-top-row h2 {
     margin: 0 !important;
+    width: auto !important;
+    max-width: none !important;
     white-space: nowrap !important;
   }
-  .kasim-is-top-row > .kasim-actions-bar,
-  .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
+  body .kasim-is-top-row > .kasim-actions-bar,
+  body .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
     order: 2 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    flex-wrap: nowrap !important;
     gap: 8px !important;
-    flex: 0 0 auto !important;
     width: fit-content !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
     margin-left: auto !important;
     margin-right: 0 !important;
     float: none !important;
     position: static !important;
   }
-  /* hide stray logo */
-  main > img.kasim-page-logo,
-  .kasim-content > img.kasim-page-logo {
-    display: none !important;
-  }
 </style>
 <script>
   (function () {
-    function syncHeader() {
+    function fixLogoAndRow() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
       var wrap = row.querySelector('.kasim-is-heading-wrap');
       var bar = row.querySelector('.kasim-actions-bar');
       if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
-      var strayLogos = document.querySelectorAll('img[src*="kasim_logo"]');
-      strayLogos.forEach(function (img) {
-        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
-        if (wrap && !wrap.querySelector('img')) {
-          wrap.prepend(img);
-        } else {
-          img.remove();
-        }
+      row.querySelectorAll('img').forEach(function (img) {
+        img.style.setProperty('width', '38px', 'important');
+        img.style.setProperty('height', '38px', 'important');
+        img.style.setProperty('max-width', '38px', 'important');
+        img.style.setProperty('max-height', '38px', 'important');
+        img.style.setProperty('object-fit', 'cover', 'important');
       });
     }
-    window.addEventListener('load', syncHeader);
-    syncHeader();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixLogoAndRow);
+    } else {
+      fixLogoAndRow();
+    }
+    window.addEventListener('load', fixLogoAndRow);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
