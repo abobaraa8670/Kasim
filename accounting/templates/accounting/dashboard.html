@@ -1,12 +1,18 @@
-{% load static %}
+{% load i18n static %}
+{% get_current_language as CURRENT_LANG %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ CURRENT_LANG|default:'ar' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم - Kasim</title>
+    <title>{% trans "لوحة التحكم" %} - Kasim</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    {% if LANGUAGE_BIDI %}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    {% else %}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% endif %}
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
         *, *::before, *::after {
@@ -27,262 +33,141 @@
         .kasim-content {
             flex: 1;
             min-width: 0;
-            margin-right: 250px;
             padding: 28px;
+        }
+        html[dir="rtl"] .kasim-content {
+            margin-right: 250px;
+            margin-left: 0;
+        }
+        html[dir="ltr"] .kasim-content {
+            margin-left: 250px;
+            margin-right: 0;
+        }
+        @media (max-width: 991.98px) {
+            html[dir="rtl"] .kasim-content,
+            html[dir="ltr"] .kasim-content {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+        .kasim-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
         }
         .page-header-title {
             color: #1e293b;
-            font-weight: 700;
+            font-weight: 800;
+            margin: 0;
+            font-size: 1.5rem;
         }
-        .report-header-box {
-            display: flex;
-            justify-content: space-between;
+        .page-header-subtitle {
+            color: #64748b;
+            margin: 4px 0 0;
+            font-size: 0.95rem;
+        }
+        .kasim-brand-badge {
+            display: inline-flex;
             align-items: center;
-            gap: 16px;
-            background-color: #ffffff;
-            border-radius: 15px;
-            padding: 18px 22px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-right: 5px solid #0f172a;
-        }
-        .report-logo {
-            max-height: 68px;
+            gap: 10px;
+            padding: 8px 14px;
             border-radius: 10px;
-        }
-        .quick-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 18px;
-        }
-        .quick-card {
-            display: block;
-            text-decoration: none;
-            background-color: #ffffff;
-            border-radius: 15px;
-            padding: 22px;
-            color: #0f172a;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-top: 4px solid #38bdf8;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .quick-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-            color: #0f172a;
-        }
-        .quick-title {
-            font-size: 1.15rem;
+            background: #0f172a;
+            color: #ffffff;
             font-weight: 700;
+            text-decoration: none;
+        }
+        .kasim-brand-badge img {
+            height: 28px;
+            width: auto;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+        .kasim-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .kasim-card {
+            display: block;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            color: inherit;
+            text-decoration: none;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .kasim-card:hover {
+            transform: translateY(-2px);
+            border-color: #0f766e;
+        }
+        .kasim-card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
             margin-bottom: 6px;
         }
-        .quick-desc {
+        .kasim-card-desc {
             color: #64748b;
-            font-size: 0.92rem;
-        }
-        @media (max-width: 991.98px) {
-            .kasim-content {
-                margin-right: 0;
-                padding: 16px;
-            }
-        }
-        @media print {
-            .kasim-sidebar, .no-print { display: none !important; }
-            .kasim-content { margin-right: 0; padding: 0; }
-            body { background: #fff; }
+            font-size: 0.9rem;
+            margin: 0;
         }
     </style>
-<style id="kasim-unified-sidebar-fix">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
-  .kasim-sidebar nav, .kasim-sidebar ul, .kasim-sidebar-nav { width: 100% !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
-  .kasim-sidebar a, .kasim-sidebar .nav-link, .kasim-sidebar .kasim-sidebar-link, .kasim-sidebar button { width: 100% !important; justify-content: center !important; text-align: center !important; align-items: center !important; white-space: nowrap !important; box-sizing: border-box !important; }
-  .kasim-sidebar-logout, .kasim-sidebar .logout-form, .kasim-sidebar .sidebar-footer { margin-top: auto !important; padding-bottom: 10px !important; }
-  .kasim-content, .main, .main-content, main { margin-right: 250px !important; margin-left: 0 !important; width: calc(100% - 250px) !important; max-width: calc(100% - 250px) !important; box-sizing: border-box !important; }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
-  }
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    aside, .kasim-sidebar, nav, .sidebar, .no-print, button, .btn { display: none !important; }
-    html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
-    .kasim-content, .main, .main-content, main, .container, .container-fluid { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-  }
-</style>
 </head>
 <body>
     <div class="kasim-layout">
-        {% include 'accounting/sidebar.html' %}
+        {% include "accounting/sidebar.html" %}
+
         <main class="kasim-content">
-            <div class="report-header-box">
+            <header class="kasim-topbar">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM" class="report-logo">
+                    <span class="kasim-brand-badge">
+                        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM">
+                        <span>KASIM</span>
+                    </span>
                     <div>
-                        <h3 class="page-header-title mb-1">مرحباً بك في نظام KASIM المحاسبي</h3>
-                        <div class="text-muted">اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير</div>
+                        <h1 class="page-header-title">{% trans "مرحباً بك في نظام KASIM المحاسبي" %}</h1>
+                        <p class="page-header-subtitle">{% trans "اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير" %}</p>
                     </div>
                 </div>
-            </div>
 
-            <div class="quick-grid">
-                <a href="{% url 'financial_summary' %}" class="quick-card">
-                    <div class="quick-title">ملخص الأرصدة</div>
-                    <div class="quick-desc">استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل.</div>
+                <form action="{% url 'set_language' %}" method="post" class="d-inline-flex align-items-center gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if CURRENT_LANG == 'ar' %}
+                        <button type="submit" name="language" value="en" class="btn btn-sm btn-outline-secondary">English</button>
+                    {% else %}
+                        <button type="submit" name="language" value="ar" class="btn btn-sm btn-outline-secondary">العربية</button>
+                    {% endif %}
+                </form>
+            </header>
+
+            <section class="kasim-grid" aria-label="{% trans 'أقسام النظام المحاسبي' %}">
+                <a class="kasim-card" href="{% url 'accounting:financial_summary' %}">
+                    <div class="kasim-card-title">{% trans "ملخص الأرصدة" %}</div>
+                    <p class="kasim-card-desc">{% trans "استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل." %}</p>
                 </a>
-                <a href="{% url 'trial_balance' %}" class="quick-card">
-                    <div class="quick-title">ميزان المراجعة</div>
-                    <div class="quick-desc">التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات.</div>
+                <a class="kasim-card" href="{% url 'accounting:trial_balance' %}">
+                    <div class="kasim-card-title">{% trans "ميزان المراجعة" %}</div>
+                    <p class="kasim-card-desc">{% trans "التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات." %}</p>
                 </a>
-                <a href="{% url 'general_ledger' %}" class="quick-card">
-                    <div class="quick-title">دفتر الأستاذ</div>
-                    <div class="quick-desc">متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب.</div>
+                <a class="kasim-card" href="{% url 'accounting:journal_entries' %}">
+                    <div class="kasim-card-title">{% trans "دفتر الأستاذ" %}</div>
+                    <p class="kasim-card-desc">{% trans "متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب." %}</p>
                 </a>
-                <a href="{% url 'add_journal_entry' %}" class="quick-card">
-                    <div class="quick-title">إضافة قيد يومية</div>
-                    <div class="quick-desc">تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن.</div>
+                <a class="kasim-card" href="{% url 'accounting:journal_entry_add' %}">
+                    <div class="kasim-card-title">{% trans "إضافة قيد يومية" %}</div>
+                    <p class="kasim-card-desc">{% trans "تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن." %}</p>
                 </a>
-                <a href="{% url 'fixed_assets_list' %}" class="quick-card">
-                    <div class="quick-title">الأصول الثابتة</div>
-                    <div class="quick-desc">إدارة الأصول الثابتة وجداول الإهلاك والترحيل المحاسبي.</div>
-                </a>
-                {% if request.user.is_staff or request.user.is_superuser %}
-<a href="{% url 'audit_logs_list' %}" class="quick-card">
-                    <div class="quick-title">سجل التدقيق</div>
-                    <div class="quick-desc">مراجعة العمليات والقيود والتعديلات المنفذة على النظام.</div>
-                </a>
-                {% endif %}
-                <a href="{% url 'income_statement' %}" class="quick-card">
-                    <div class="quick-title">قائمة الدخل</div>
-                    <div class="quick-desc">متابعة الإيرادات والمصروفات وصافي الربح أو الخسارة.</div>
-                </a>
-                <a href="{% url 'balance_sheet' %}" class="quick-card">
-                    <div class="quick-title">الميزانية العمومية</div>
-                    <div class="quick-desc">عرض المركز المالي للأصول والخصوم وحقوق الملكية.</div>
-                </a>
-            </div>
+            </section>
         </main>
     </div>
-<style id="kasim-print-unified">
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
-    aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
-    nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
-    button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
-      display: none !important;
-      visibility: hidden !important;
-      width: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    html, body {
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #111827 !important;
-      overflow: visible !important;
-      display: block !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    .kasim-layout, .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper, .container, .container-fluid, .row, [class*="col-"] {
-      display: block !important;
-      position: static !important;
-      float: none !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      flex: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      box-shadow: none !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    .table-responsive { overflow: visible !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-    a[href]::after { content: none !important; }
-  }
-</style>
-<style id="kasim-center-unified">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar {
-    position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important; left: auto !important;
-    width: 250px !important; min-width: 250px !important; max-width: 250px !important;
-    box-sizing: border-box !important; z-index: 1000 !important;
-  }
-  .kasim-content, .main, .main-content, main,
-  .content, .page-content, .wrapper {
-    margin-right: 250px !important;
-    margin-left: 0 !important;
-    width: calc(100% - 250px) !important;
-    max-width: calc(100% - 250px) !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-  }
-  .kasim-content > *, .main > *, .main-content > *, main > *,
-  .content > *, .page-content > *, .wrapper > *,
-  .container, .container-fluid {
-    width: 100% !important;
-    max-width: 1320px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper {
-      margin-right: 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-    }
-  }
-  @media print {
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper,
-    .container, .container-fluid {
-      display: block !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-    }
-  }
-</style>
-<style id="kasim-print-hide-bars">
-@media print {
-  .kasim-actions-bar,
-  .no-print,
-  .btn-print,
-  .print-btn,
-  .btn-export-excel,
-  .btn-export-pdf,
-  #kasim-excel-export-btn,
-  a[href*="export"],
-  button[onclick*="print"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    position: static !important;
-  }
-}
-</style>
 </body>
 </html>
