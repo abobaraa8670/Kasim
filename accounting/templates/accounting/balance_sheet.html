@@ -1,24 +1,3 @@
-<style id="kasim-unified-sidebar-fix">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar { width: 250px !important; min-width: 250px !important; max-width: 250px !important; overflow-y: auto !important; overflow-x: hidden !important; box-sizing: border-box !important; }
-  .kasim-sidebar nav, .kasim-sidebar ul, .kasim-sidebar-nav { width: 100% !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
-  .kasim-sidebar a, .kasim-sidebar .nav-link, .kasim-sidebar .kasim-sidebar-link, .kasim-sidebar button { width: 100% !important; justify-content: center !important; text-align: center !important; align-items: center !important; white-space: nowrap !important; box-sizing: border-box !important; }
-  .kasim-sidebar-logout, .kasim-sidebar .logout-form, .kasim-sidebar .sidebar-footer { margin-top: auto !important; padding-bottom: 10px !important; }
-  .kasim-content, .main, .main-content, main { margin-right: 250px !important; margin-left: 0 !important; width: calc(100% - 250px) !important; max-width: calc(100% - 250px) !important; box-sizing: border-box !important; }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
-  }
-  @media print {
-    @page { size: A4 portrait; margin: 10mm; }
-    aside, .kasim-sidebar, nav, .sidebar, .no-print, button, .btn { display: none !important; }
-    html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
-    .kasim-content, .main, .main-content, main, .container, .container-fluid { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-    table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
-    thead { display: table-header-group !important; }
-    tr, td, th { break-inside: avoid !important; page-break-inside: avoid !important; }
-  }
-</style>
 {% extends 'accounting/base.html' %}
 
 {% block title %}الميزانية العمومية - Kasim{% endblock %}
@@ -204,120 +183,68 @@
         </div>
     </div>
 </div>
-{% endblock %}
-<style id="kasim-center-unified">
-  html, body { direction: rtl !important; overflow-x: hidden !important; max-width: 100% !important; }
-  .kasim-sidebar, aside.kasim-sidebar {
-    position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important; left: auto !important;
-    width: 250px !important; min-width: 250px !important; max-width: 250px !important;
-    box-sizing: border-box !important; z-index: 1000 !important;
-  }
-  .kasim-content, .main, .main-content, main,
-  .content, .page-content, .wrapper {
-    margin-right: 250px !important;
-    margin-left: 0 !important;
-    width: calc(100% - 250px) !important;
-    max-width: calc(100% - 250px) !important;
-    box-sizing: border-box !important;
+<!-- KASIM_BS_TOP_ROW_FIX -->
+<style id="kasim-bs-top-row-clean">
+  html body main .card > .top {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-  }
-  .kasim-content > *, .main > *, .main-content > *, main > *,
-  .content > *, .page-content > *, .wrapper > *,
-  .container, .container-fluid {
+    justify-content: space-between !important;
+    gap: 16px !important;
     width: 100% !important;
-    max-width: 1320px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
+    flex-wrap: nowrap !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 0 10px 0 !important;
   }
-  @media (max-width: 991.98px) {
-    .kasim-sidebar, aside.kasim-sidebar { position: static !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; }
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper {
-      margin-right: 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-    }
+  html body main .card > .top .brand-title {
+    order: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  html body main .card > .top .kasim-actions-bar,
+  html body main .card > .top .kasim-actions-bar[dir='ltr'] {
+    order: 2 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
+    float: none !important;
+    clear: none !important;
+    position: static !important;
+    margin: 0 auto 0 0 !important;
+    margin-right: auto !important;
+    margin-left: 0 !important;
   }
   @media print {
-    .kasim-content, .main, .main-content, main,
-    .content, .page-content, .wrapper,
-    .container, .container-fluid {
-      display: block !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 0 !important;
-    }
+    html body main .card > .top .kasim-actions-bar { display: none !important; }
   }
 </style>
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-$targets = @{
-}
-foreach ($pair in $targets.GetEnumerator()) {
-  $path = $pair.Key
-  $href = $pair.Value
-  if (Test-Path $path) {
-    $raw = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
-    if ($raw -notmatch "kasim-excel-export-btn") {
-      $btn = "<a id=`"kasim-excel-export-btn`" href=`"$href`" class=`"btn btn-success no-print`" style=`"margin-inline-start:8px;padding:8px 14px;border-radius:8px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;display:inline-block;`">تصدير Excel</a>"
-      $clean = [regex]::Replace($raw, '<a\s+id="kasim-excel-export-btn".*?</a>', '', [System.Text.RegularExpressions.RegexOptions]::Singleline)
-      $bodyMatch = [regex]::Match($clean, '<style id="kasim-print-hide-bars">
-@media print {
-  .kasim-actions-bar,
-  .no-print,
-  .btn-print,
-  .print-btn,
-  .btn-export-excel,
-  .btn-export-pdf,
-  #kasim-excel-export-btn,
-  a[href*="export"],
-  button[onclick*="print"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    position: static !important;
-  }
-}
-</style>
-</body>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
-      if ($bodyMatch.Success) {
-        $clean = $clean.Insert($bodyMatch.Index, "<div class=`"no-print`" style=`"text-align:center;margin:16px 0;`">$btn</div>`r`n")
+<script>
+  (function () {
+    function dockBalanceActions() {
+      var bars = Array.from(document.querySelectorAll('.kasim-actions-bar'));
+      if (!bars.length) return;
+      var bar = bars[0];
+      bars.slice(1).forEach(function (extra) { extra.remove(); });
+      var card = bar.closest('.card') || document.querySelector('main .card');
+      var topBar = card && card.querySelector(':scope > .top');
+      if (topBar && bar.parentElement !== topBar) {
+        topBar.appendChild(bar);
       }
-      [System.IO.File]::WriteAllText($path, $clean, $utf8NoBom)
+      var wrap = topBar && topBar.querySelector('.brand-title');
+      if (wrap) {
+        var imgs = Array.from(wrap.querySelectorAll('img'));
+        imgs.slice(1).forEach(function (el) { el.remove(); });
+      }
     }
-  }
-}
-python manage.py check
-
-
-
-
-
-
-
-
-
-
-
-
-<style id="kasim-print-unified">
-main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
-.kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
-.kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
-.kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
-.kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}
-@media print {
-  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
-  .btn-export-excel, .btn-export-pdf {
-    display: none !important;
-    visibility: hidden !important;
-  }
-}
-</style>
+    dockBalanceActions();
+    window.addEventListener('load', dockBalanceActions);
+  })();
+</script>
+<!-- /KASIM_BS_TOP_ROW_FIX -->
+{% endblock %}
