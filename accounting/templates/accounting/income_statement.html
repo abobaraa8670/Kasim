@@ -725,3 +725,44 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 </style>
 
 
+
+<!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
+<style>
+  .kasim-is-top-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 1rem !important;
+  }
+  .kasim-is-top-row > .kasim-is-heading-wrap {
+    order: 1 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .kasim-is-top-row > .kasim-actions-bar {
+    order: 2 !important;
+    float: none !important;
+    position: static !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: 0 !important;
+  }
+</style>
+<script>
+  (function () {
+    var row = document.querySelector('.kasim-is-top-row');
+    var bar = row && row.querySelector('.kasim-actions-bar');
+    if (!row || !bar) return;
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('justify-content', 'space-between', 'important');
+    row.style.setProperty('width', '100%', 'important');
+    bar.style.setProperty('float', 'none', 'important');
+    bar.style.setProperty('margin-right', 'auto', 'important');
+    bar.style.setProperty('margin-left', '0', 'important');
+  })();
+</script>
+<!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
