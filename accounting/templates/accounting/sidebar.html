@@ -3,15 +3,15 @@
 
 <aside class="kasim-sidebar" aria-label="{% trans 'القائمة الجانبية' %}">
     <div class="kasim-sidebar-brand">
-        <a href="{% url 'accounting:dashboard' %}" class="kasim-sidebar-logo">KASIM</a>
+        <a href="{% url 'dashboard' %}" class="kasim-sidebar-logo">KASIM</a>
     </div>
 
     <nav class="kasim-sidebar-nav">
-        <a href="{% url 'accounting:dashboard' %}" class="kasim-sidebar-link">{% trans "لوحة التحكم" %}</a>
-        <a href="{% url 'accounting:journal_entry_add' %}" class="kasim-sidebar-link">{% trans "إضافة قيد يومية" %}</a>
-        <a href="{% url 'accounting:journal_entries' %}" class="kasim-sidebar-link">{% trans "عرض القيود اليومية" %}</a>
-        <a href="{% url 'accounting:financial_summary' %}" class="kasim-sidebar-link">{% trans "ملخص الأرصدة" %}</a>
-        <a href="{% url 'accounting:trial_balance' %}" class="kasim-sidebar-link">{% trans "ميزان المراجعة" %}</a>
+        <a href="{% url 'dashboard' %}" class="kasim-sidebar-link">{% trans "لوحة التحكم" %}</a>
+        <a href="{% url 'journal_entry_add' %}" class="kasim-sidebar-link">{% trans "إضافة قيد يومية" %}</a>
+        <a href="{% url 'journal_entries' %}" class="kasim-sidebar-link">{% trans "عرض القيود اليومية" %}</a>
+        <a href="{% url 'financial_summary' %}" class="kasim-sidebar-link">{% trans "ملخص الأرصدة" %}</a>
+        <a href="{% url 'trial_balance' %}" class="kasim-sidebar-link">{% trans "ميزان المراجعة" %}</a>
     </nav>
 
     <div class="kasim-sidebar-footer">

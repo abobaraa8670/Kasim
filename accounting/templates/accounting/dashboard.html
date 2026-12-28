@@ -1,4 +1,4 @@
-{% load i18n static %}
+﻿{% load i18n static %}
 {% get_current_language as CURRENT_LANG %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
@@ -150,19 +150,19 @@
             </header>
 
             <section class="kasim-grid" aria-label="{% trans 'أقسام النظام المحاسبي' %}">
-                <a class="kasim-card" href="{% url 'accounting:financial_summary' %}">
+                <a class="kasim-card" href="{% url 'financial_summary' %}">
                     <div class="kasim-card-title">{% trans "ملخص الأرصدة" %}</div>
                     <p class="kasim-card-desc">{% trans "استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل." %}</p>
                 </a>
-                <a class="kasim-card" href="{% url 'accounting:trial_balance' %}">
+                <a class="kasim-card" href="{% url 'trial_balance' %}">
                     <div class="kasim-card-title">{% trans "ميزان المراجعة" %}</div>
                     <p class="kasim-card-desc">{% trans "التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات." %}</p>
                 </a>
-                <a class="kasim-card" href="{% url 'accounting:journal_entries' %}">
+                <a class="kasim-card" href="{% url 'journal_entries' %}">
                     <div class="kasim-card-title">{% trans "دفتر الأستاذ" %}</div>
                     <p class="kasim-card-desc">{% trans "متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب." %}</p>
                 </a>
-                <a class="kasim-card" href="{% url 'accounting:journal_entry_add' %}">
+                <a class="kasim-card" href="{% url 'journal_entry_add' %}">
                     <div class="kasim-card-title">{% trans "إضافة قيد يومية" %}</div>
                     <p class="kasim-card-desc">{% trans "تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن." %}</p>
                 </a>
