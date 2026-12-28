@@ -169,13 +169,22 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
   }
   @media print { .kasim-tb-top-row { display: none !important; } }
 </style>
+<style id="kasim-tb-logo-align-style">
+  .kasim-tb-heading-wrap img {
+    width: 36px !important;
+    height: 36px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+    flex-shrink: 0;
+  }
+</style>
 </head>
 <body>
 <div class="kasim-sidebar no-print">
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="kasim-content main">
-<div class="kasim-tb-top-row" dir="rtl"><div class="kasim-tb-heading-wrap"><h2 style="margin:0;">ميزان المراجعة</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-tb-top-row" dir="rtl"><div class="kasim-tb-heading-wrap"><h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div><div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_trial_balance_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_trial_balance_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
@@ -186,7 +195,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
                     {% include 'accounting/page_header_logo.html' %}
                     
                     {% if is_balanced %}
-                    <span class="badge badge-ok">الميزان متوازن</span>
+                    
                     {% else %}
                     <span class="badge badge-warn">الميزان غير متوازن</span>
                     {% endif %}
