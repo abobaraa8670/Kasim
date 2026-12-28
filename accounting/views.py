@@ -210,7 +210,7 @@ def edit_journal_entry(request, entry_id):
     accounts = Account.objects.order_by('code')
     has_reference = any(f.name == 'reference' for f in JournalEntry._meta.fields)
 
-    def build_context(form_date, form_reference, form_description, rows):
+    def build_context(form_date, form_reference, form_description, rows, errors=None):
         return {
             'entry': entry,
             'accounts': accounts,
@@ -218,11 +218,13 @@ def edit_journal_entry(request, entry_id):
             'form_reference': form_reference,
             'form_description': form_description,
             'rows': rows,
+            'lines_payload': rows,
+            'errors': errors or [],
         }
 
     initial_rows = [
         {
-            'account_id': line.account_id,
+            'account_id': str(line.account_id),
             'debit': f"{_to_decimal(line.debit):.2f}",
             'credit': f"{_to_decimal(line.credit):.2f}",
         }
@@ -248,7 +250,7 @@ def edit_journal_entry(request, entry_id):
             dr_clean = (dr or '').replace(',', '').strip()
             cr_clean = (cr or '').replace(',', '').strip()
             posted_rows.append({
-                'account_id': int(acc_id) if str(acc_id).isdigit() else acc_id,
+                'account_id': str(acc_id),
                 'debit': dr_clean or '0.00',
                 'credit': cr_clean or '0.00',
             })
@@ -271,7 +273,7 @@ def edit_journal_entry(request, entry_id):
             return render(
                 request,
                 'accounting/edit_journal_entry.html',
-                build_context(entry_date, form_reference, description, posted_rows or initial_rows),
+                build_context(entry_date, form_reference, description, posted_rows or initial_rows, ['???? ????? ???????: ???? ?????? ????????? ?? ????? ?????.']),
             )
 
         if len(lines_data) < 2 or total_debit != total_credit:
@@ -279,7 +281,7 @@ def edit_journal_entry(request, entry_id):
             return render(
                 request,
                 'accounting/edit_journal_entry.html',
-                build_context(entry_date, form_reference, description, posted_rows or initial_rows),
+                build_context(entry_date, form_reference, description, posted_rows or initial_rows, ['???? ????? ???????: ???? ?????? ????????? ?? ????? ?????.']),
             )
 
         with transaction.atomic():

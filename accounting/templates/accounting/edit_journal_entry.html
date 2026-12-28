@@ -59,7 +59,7 @@
         <div class="grid3">
             <div>
                 <label for="id_date">التاريخ</label>
-                <input id="id_date" type="date" name="date" value="{{ form_date|kasim_date }}" required>
+                <input id="id_date" type="date" name="date" value="{{ form_date }}" required>
             </div>
             <div>
                 <label for="id_reference">المرجع</label>
@@ -90,8 +90,8 @@
                             {% endfor %}
                         </select>
                     </td>
-                    <td><input type="number" step="0.01" name="debit" value="{{ row.debit|kasim_currency }}"></td>
-                    <td><input type="number" step="0.01" name="credit" value="{{ row.credit|kasim_currency }}"></td>
+                    <td><input type="number" step="0.01" name="debit" value="{{ row.debit }}"></td>
+                    <td><input type="number" step="0.01" name="credit" value="{{ row.credit }}"></td>
                     <td><button type="button" onclick="this.closest('tr').remove()">×</button></td>
                 </tr>
                 {% endfor %}
