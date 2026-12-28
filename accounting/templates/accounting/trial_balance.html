@@ -184,7 +184,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="kasim-content main">
-<div class="kasim-tb-top-row" dir="rtl"><div class="kasim-tb-heading-wrap"><h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div><div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-tb-top-row" dir="rtl"><div class="kasim-tb-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div><div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_trial_balance_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_trial_balance_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
@@ -192,7 +192,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    {% include 'accounting/page_header_logo.html' %}
+                    
                     
                     {% if is_balanced %}
                     
