@@ -246,7 +246,7 @@
   .kasim-content.main > .card > .header {
     display: flex !important;
     flex-direction: row !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     gap: 16px !important;
     width: 100% !important;
@@ -271,22 +271,62 @@
   }
   .kasim-content.main > .card > .header > .kasim-fa-controls-group {
     order: 2 !important;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     gap: 8px !important;
     flex: 0 0 auto !important;
     margin: 0 !important;
     padding: 0 !important;
   }
   .kasim-content.main > .card > .header .kasim-actions-bar,
-  .kasim-content.main > .card > .header .kasim-actions-bar[dir='ltr'],
+  .kasim-content.main > .card > .header .kasim-actions-bar[dir='ltr'] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: fit-content !important;
+    float: none !important;
+    clear: none !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .kasim-actions-bar .kasim-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+  }
+  .kasim-actions-bar .btn-print,
+  .kasim-actions-bar .print-btn {
+    background: #0f3d5e !important;
+    color: #ffffff !important;
+    border-color: #0f3d5e !important;
+  }
+  .kasim-actions-bar .btn-export-excel {
+    background: #eafaf1 !important;
+    color: #157347 !important;
+    border-color: #198754 !important;
+  }
+  .kasim-actions-bar .btn-export-pdf {
+    background: #fdf2f2 !important;
+    color: #b02a37 !important;
+    border-color: #dc3545 !important;
+  }
   .kasim-content.main > .card > .header .actions {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
-    width: auto !important;
+    width: fit-content !important;
     float: none !important;
     clear: none !important;
     position: static !important;
