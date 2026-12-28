@@ -254,37 +254,54 @@
     margin: 0 0 14px 0 !important;
     padding: 0 0 10px 0 !important;
   }
-  .kasim-content.main > .card > .header > div:first-child {
+  .kasim-content.main > .card > .header > .kasim-fa-brand-group {
     order: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 12px !important;
     margin: 0 !important;
     padding: 0 !important;
-    flex-wrap: nowrap !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
   }
   .kasim-content.main > .card > .header h2,
   .kasim-content.main > .card > .header p {
     margin: 0 !important;
     line-height: 1.25 !important;
   }
-  .kasim-content.main > .card > .header .kasim-actions-bar,
-  .kasim-content.main > .card > .header .kasim-actions-bar[dir='ltr'] {
+  .kasim-content.main > .card > .header > .kasim-fa-controls-group {
     order: 2 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
     flex: 0 0 auto !important;
-    width: fit-content !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .kasim-content.main > .card > .header .kasim-actions-bar,
+  .kasim-content.main > .card > .header .kasim-actions-bar[dir='ltr'],
+  .kasim-content.main > .card > .header .actions {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: auto !important;
     float: none !important;
     clear: none !important;
     position: static !important;
-    margin: 0 auto 0 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
   }
+  @media (max-width: 900px) {
+    .kasim-content.main > .card > .header {
+      flex-wrap: wrap !important;
+    }
+  }
   @media print {
-    .kasim-actions-bar { display: none !important; }
+    .kasim-fa-controls-group,
+    .kasim-actions-bar,
+    .actions { display: none !important; }
   }
 </style>
 <script>
@@ -293,13 +310,30 @@
       var mainEl = document.querySelector('.kasim-content.main');
       if (!mainEl) return;
       var header = mainEl.querySelector('.card > .header');
+      if (!header) return;
       var bars = Array.from(mainEl.querySelectorAll('.kasim-actions-bar'));
-      if (!header || !bars.length) return;
-      var bar = bars[0];
+      var bar = bars[0] || null;
       bars.slice(1).forEach(function (extra) { extra.remove(); });
-      if (bar.parentElement !== header) header.appendChild(bar);
-      var extraRows = mainEl.querySelectorAll('.kasim-fa-top-row');
-      extraRows.forEach(function (r) { if (!r.querySelector('.card')) r.remove(); });
+      var addActions = header.querySelector('.actions');
+      var brandGroup = header.querySelector('.kasim-fa-brand-group');
+      if (!brandGroup) {
+        brandGroup = document.createElement('div');
+        brandGroup.className = 'kasim-fa-brand-group';
+        Array.from(header.children).forEach(function (child) {
+          if (child !== bar && child !== addActions && !child.classList.contains('kasim-fa-controls-group')) {
+            brandGroup.appendChild(child);
+          }
+        });
+        header.insertBefore(brandGroup, header.firstChild);
+      }
+      var controlsGroup = header.querySelector('.kasim-fa-controls-group');
+      if (!controlsGroup) {
+        controlsGroup = document.createElement('div');
+        controlsGroup.className = 'kasim-fa-controls-group no-print';
+        header.appendChild(controlsGroup);
+      }
+      if (bar && bar.parentElement !== controlsGroup) controlsGroup.appendChild(bar);
+      if (addActions && addActions.parentElement !== controlsGroup) controlsGroup.appendChild(addActions);
     }
     dockFixedAssetsHeader();
     window.addEventListener('load', dockFixedAssetsHeader);
