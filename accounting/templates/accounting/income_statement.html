@@ -452,6 +452,69 @@
 
 </div>
 
+<!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
+<style>
+  .kasim-is-top-row, .kasim-is-top-row[dir='rtl'] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 1rem !important;
+    flex-wrap: nowrap !important;
+    margin: 0 0 12px 0 !important;
+  }
+  .kasim-is-top-row > .kasim-is-heading-wrap {
+    order: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+  .kasim-is-top-row > .kasim-actions-bar,
+  .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    float: none !important;
+    position: static !important;
+    margin: 0 auto 0 0 !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: 0 !important;
+  }
+  @media print { .kasim-is-top-row { display: none !important; } }
+</style>
+<script>
+  (function () {
+    var row = document.querySelector('.kasim-is-top-row');
+    if (!row) return;
+    var bar = row.querySelector('.kasim-actions-bar');
+    if (bar && bar.parentElement !== row) {
+      row.appendChild(bar);
+    }
+    var parent = row.parentElement;
+    if (parent && getComputedStyle(parent).display === 'flex') {
+      parent.style.setProperty('flex-wrap', 'wrap', 'important');
+      row.style.setProperty('flex', '0 0 100%', 'important');
+    }
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('flex-direction', 'row', 'important');
+    row.style.setProperty('justify-content', 'space-between', 'important');
+    row.style.setProperty('align-items', 'center', 'important');
+    row.style.setProperty('width', '100%', 'important');
+    if (bar) {
+      bar.style.setProperty('float', 'none', 'important');
+      bar.style.setProperty('margin-right', 'auto', 'important');
+      bar.style.setProperty('margin-left', '0', 'important');
+    }
+  })();
+</script>
+<!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
 {% endblock %}
 
 <style id="kasim-center-unified">
@@ -726,43 +789,4 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 
 
 
-<!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
-<style>
-  .kasim-is-top-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    gap: 1rem !important;
-  }
-  .kasim-is-top-row > .kasim-is-heading-wrap {
-    order: 1 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-  }
-  .kasim-is-top-row > .kasim-actions-bar {
-    order: 2 !important;
-    float: none !important;
-    position: static !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    margin-inline-start: auto !important;
-    margin-inline-end: 0 !important;
-  }
-</style>
-<script>
-  (function () {
-    var row = document.querySelector('.kasim-is-top-row');
-    var bar = row && row.querySelector('.kasim-actions-bar');
-    if (!row || !bar) return;
-    row.style.setProperty('display', 'flex', 'important');
-    row.style.setProperty('justify-content', 'space-between', 'important');
-    row.style.setProperty('width', '100%', 'important');
-    bar.style.setProperty('float', 'none', 'important');
-    bar.style.setProperty('margin-right', 'auto', 'important');
-    bar.style.setProperty('margin-left', '0', 'important');
-  })();
-</script>
-<!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
+
