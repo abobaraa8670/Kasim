@@ -460,12 +460,14 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
   html body .kasim-content,
   html body .main-content,
   html body main {
-    padding-top: 12px !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
   }
   html body .kasim-is-top-row,
   html body .kasim-is-top-row[dir='rtl'] {
@@ -477,7 +479,7 @@
     width: 100% !important;
     max-width: 100% !important;
     flex-wrap: nowrap !important;
-    margin: 0 0 12px 0 !important;
+    margin: 0 0 10px 0 !important;
     padding-top: 0 !important;
   }
   html body .kasim-is-top-row > .kasim-is-heading-wrap {
@@ -527,21 +529,43 @@
 </style>
 <script>
   (function () {
-    function liftTopRow() {
+    function purgeExtraLogosAndLift() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
+      var wrap = row.querySelector('.kasim-is-heading-wrap');
+      var bar = row.querySelector('.kasim-actions-bar');
+      if (wrap) {
+        var wrapImgs = Array.from(wrap.querySelectorAll('img'));
+        wrapImgs.slice(1).forEach(function (el) { el.remove(); });
+      }
+      document.querySelectorAll('img[src*="kasim_logo"]').forEach(function (img) {
+        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
+        var box = img.closest('div, a, span, figure');
+        if (box && box !== row && !box.contains(row) && box.children.length === 1 && box.textContent.trim() === '') {
+          box.remove();
+        } else {
+          img.remove();
+        }
+      });
+      var prev = row.previousElementSibling;
+      while (prev) {
+        var target = prev;
+        prev = prev.previousElementSibling;
+        if (!target.querySelector('h1, h2, h3, .kasim-actions-bar, form, table') && target.querySelector('img')) {
+          target.remove();
+        }
+      }
+      if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
       row.style.setProperty('margin-top', '0', 'important');
       row.style.setProperty('padding-top', '0', 'important');
       if (row.parentElement) {
-        row.parentElement.style.setProperty('padding-top', '12px', 'important');
         row.parentElement.style.setProperty('margin-top', '0', 'important');
+        row.parentElement.style.setProperty('padding-top', '0', 'important');
       }
-      var bar = row.querySelector('.kasim-actions-bar');
-      if (bar && bar.parentElement !== row) row.appendChild(bar);
     }
-    liftTopRow();
-    document.addEventListener('DOMContentLoaded', liftTopRow);
-    window.addEventListener('load', liftTopRow);
+    purgeExtraLogosAndLift();
+    document.addEventListener('DOMContentLoaded', purgeExtraLogosAndLift);
+    window.addEventListener('load', purgeExtraLogosAndLift);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
