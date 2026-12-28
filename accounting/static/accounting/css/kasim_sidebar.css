@@ -307,3 +307,28 @@ html[dir="ltr"] main.kasim-content {
     max-width: 100% !important;
   }
 }
+
+.kasim-layout {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+.kasim-layout > .kasim-sidebar,
+.kasim-layout > aside.kasim-sidebar {
+  flex: 0 0 var(--kasim-sidebar-width, 250px) !important;
+  width: var(--kasim-sidebar-width, 250px) !important;
+  min-width: var(--kasim-sidebar-width, 250px) !important;
+  max-width: var(--kasim-sidebar-width, 250px) !important;
+  flex-direction: column !important;
+}
+
+.kasim-layout > .kasim-content,
+.kasim-layout > main.kasim-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
