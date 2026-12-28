@@ -158,11 +158,11 @@
                     <div class="kasim-card-title">{% trans "ميزان المراجعة" %}</div>
                     <p class="kasim-card-desc">{% trans "التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات." %}</p>
                 </a>
-                <a class="kasim-card" href="{% url 'journal_entries' %}">
+                <a class="kasim-card" href="{% url 'journal_entries_list' %}">
                     <div class="kasim-card-title">{% trans "دفتر الأستاذ" %}</div>
                     <p class="kasim-card-desc">{% trans "متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب." %}</p>
                 </a>
-                <a class="kasim-card" href="{% url 'journal_entry_add' %}">
+                <a class="kasim-card" href="{% url 'add_journal_entry' %}">
                     <div class="kasim-card-title">{% trans "إضافة قيد يومية" %}</div>
                     <p class="kasim-card-desc">{% trans "تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن." %}</p>
                 </a>
@@ -171,3 +171,4 @@
     </div>
 </body>
 </html>
+
