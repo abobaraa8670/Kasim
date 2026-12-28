@@ -1,4 +1,10 @@
-﻿
+﻿<div class="kasim-layout">
+  <aside class="kasim-sidebar no-print">
+    {% include "accounting/sidebar.html" %}
+  </aside>
+  <main class="kasim-content">
+{% load static %}
+
 
 <style id="kasim-print-unified">
   @media print {
@@ -72,3 +78,7 @@
 }
 </style>
 
+
+
+  </main>
+</div>
