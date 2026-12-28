@@ -208,31 +208,54 @@ def add_journal_entry(request):
 def edit_journal_entry(request, entry_id):
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     accounts = Account.objects.order_by('code')
+    has_reference = any(f.name == 'reference' for f in JournalEntry._meta.fields)
+
+    def build_context(form_date, form_reference, form_description, rows):
+        return {
+            'entry': entry,
+            'accounts': accounts,
+            'form_date': form_date,
+            'form_reference': form_reference,
+            'form_description': form_description,
+            'rows': rows,
+        }
+
+    initial_rows = [
+        {
+            'account_id': line.account_id,
+            'debit': f"{_to_decimal(line.debit):.2f}",
+            'credit': f"{_to_decimal(line.credit):.2f}",
+        }
+        for line in entry.lines.all().order_by('id')
+    ]
+    initial_reference = getattr(entry, 'reference', '') or ''
 
     if request.method == 'POST':
-        entry_date = request.POST.get('date') or entry.date.isoformat()
+        entry_date = (request.POST.get('date') or '').strip() or entry.date.isoformat()
+        form_reference = (request.POST.get('reference') or '').strip()
         description = (request.POST.get('description') or '').strip()
-
-        lock_msg = _locked_period_message(entry.date, 'تعديل القيد') or _locked_period_message(
-            entry_date, 'تعديل القيد'
-        )
-        if lock_msg:
-            messages.error(request, lock_msg)
-            return redirect('journal_entries_list')
 
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
         credits = request.POST.getlist('credit')
 
+        posted_rows = []
         lines_data = []
         total_debit = Decimal('0.00')
         total_credit = Decimal('0.00')
 
         for acc_id, dr, cr in zip(account_ids, debits, credits):
+            dr_clean = (dr or '').replace(',', '').strip()
+            cr_clean = (cr or '').replace(',', '').strip()
+            posted_rows.append({
+                'account_id': int(acc_id) if str(acc_id).isdigit() else acc_id,
+                'debit': dr_clean or '0.00',
+                'credit': cr_clean or '0.00',
+            })
             if not acc_id:
                 continue
-            dr_val = _to_decimal(dr)
-            cr_val = _to_decimal(cr)
+            dr_val = _to_decimal(dr_clean)
+            cr_val = _to_decimal(cr_clean)
             if dr_val == Decimal('0.00') and cr_val == Decimal('0.00'):
                 continue
             account = get_object_or_404(Account, pk=acc_id)
@@ -240,44 +263,65 @@ def edit_journal_entry(request, entry_id):
             total_debit += dr_val
             total_credit += cr_val
 
-        if len(lines_data) < 2 or total_debit != total_credit:
-            messages.error(request, 'تأكد من وجود سطرين على الأقل وتوازن المدين مع الدائن.')
+        lock_msg = _locked_period_message(entry.date, '????? ?????') or _locked_period_message(
+            entry_date, '????? ?????'
+        )
+        if lock_msg:
+            messages.error(request, lock_msg)
             return render(
                 request,
                 'accounting/edit_journal_entry.html',
-                {'entry': entry, 'accounts': accounts},
+                build_context(entry_date, form_reference, description, posted_rows or initial_rows),
             )
 
-        entry.date = entry_date
-        entry.description = description
-        entry.save()
-
-        entry.lines.all().delete()
-        for account, dr_val, cr_val in lines_data:
-            JournalEntryLine.objects.create(
-                entry=entry,
-                account=account,
-                debit=dr_val,
-                credit=cr_val,
+        if len(lines_data) < 2 or total_debit != total_credit:
+            messages.error(request, '???? ?? ???? ????? ??? ????? ?????? ?????? ?? ??????.')
+            return render(
+                request,
+                'accounting/edit_journal_entry.html',
+                build_context(entry_date, form_reference, description, posted_rows or initial_rows),
             )
 
-        _log_audit(
-            request.user,
-            'update',
-            f'تعديل قيد رقم #{entry.id}',
-            model_name='JournalEntry',
-            object_id=entry.id,
-        )
-        messages.success(request, 'تم تحديث القيد اليومي.')
+        with transaction.atomic():
+            entry.date = entry_date
+            entry.description = description
+            if has_reference:
+                entry.reference = form_reference
+                entry.save(update_fields=['date', 'description', 'reference'])
+            else:
+                entry.save(update_fields=['date', 'description'])
+
+            entry.lines.all().delete()
+            for account, dr_val, cr_val in lines_data:
+                JournalEntryLine.objects.create(
+                    entry=entry,
+                    account=account,
+                    debit=dr_val,
+                    credit=cr_val,
+                )
+
+            _log_audit(
+                request.user,
+                'update',
+                f'????? ??? ??? #{entry.id}',
+                model_name='JournalEntry',
+                object_id=entry.id,
+                reference=form_reference or initial_reference,
+            )
+
+        messages.success(request, '?? ????? ????? ??????.')
         return redirect('journal_entries_list')
 
     return render(
         request,
         'accounting/edit_journal_entry.html',
-        {'entry': entry, 'accounts': accounts},
+        build_context(
+            entry.date.isoformat(),
+            initial_reference,
+            entry.description or '',
+            initial_rows,
+        ),
     )
-
-
 @login_required
 @transaction.atomic
 def delete_journal_entry(request, entry_id):
