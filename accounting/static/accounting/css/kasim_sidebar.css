@@ -1,4 +1,4 @@
-.print-header {
+﻿.print-header {
   display: none;
 }
 
@@ -8,7 +8,6 @@
 
 html,
 body {
-  direction: rtl !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow-x: hidden !important;
@@ -28,9 +27,7 @@ body {
 aside.kasim-sidebar {
   position: fixed !important;
   top: 0 !important;
-  right: 0 !important;
   bottom: 0 !important;
-  left: auto !important;
   width: 250px !important;
   min-width: 250px !important;
   max-width: 250px !important;
@@ -115,8 +112,8 @@ main.main {
   .main-content,
   main.kasim-content,
   main.main {
-    margin-right: 0 !important;
-    width: 100% !important;
+    margin-
+  width: 100% !important;
     max-width: 100% !important;
   }
 }
@@ -159,8 +156,7 @@ main.main {
     padding: 0 !important;
     background: #ffffff !important;
     color: #111827 !important;
-    direction: rtl !important;
-    overflow: visible !important;
+  overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -237,4 +233,48 @@ main.main {
   a[href]::after {
     content: none !important;
   }
+}
+/* Dynamic RTL / LTR support for Kasim sidebar */
+html[dir="rtl"],
+html[dir="rtl"] body {
+  direction: rtl !important;
+}
+
+html[dir="ltr"],
+html[dir="ltr"] body {
+  direction: ltr !important;
+}
+
+html[dir="rtl"] .kasim-sidebar,
+html[dir="rtl"] aside.kasim-sidebar {
+  right: 0 !important;
+  left: auto !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+html[dir="ltr"] .kasim-sidebar,
+html[dir="ltr"] aside.kasim-sidebar {
+  left: 0 !important;
+  right: auto !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+.kasim-sidebar a,
+.kasim-sidebar .kasim-sidebar-link,
+.kasim-sidebar button {
+  color: #e2e8f0 !important;
+  text-decoration: none !important;
+}
+
+.kasim-sidebar .kasim-sidebar-link:hover,
+.kasim-sidebar button:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.kasim-sidebar .kasim-sidebar-footer button {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
