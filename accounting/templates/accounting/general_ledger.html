@@ -142,6 +142,37 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
   }
 }
 </style>
+<style id="kasim-ledger-top-row-style">
+  .kasim-ledger-top-row {
+    display: flex;
+    align-items: center;
+    justify<div class="kasim-ledger-top-row" dir="rtl"><div class="kasim-ledger-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">
+                        دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
+                    </h2></div>-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .kasim-ledger-top-row .kasim-actions-bar {
+    float: none !important;
+    clear: none !important;
+    margin: 0 !important;
+  }
+  .kasim-ledger-heading-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .kasim-ledger-heading-wrap img {
+    width: 36px !important;
+    height: 36px !important;
+    object-fit: cover !important;
+    border</div>-radius: 8px !important;
+    flex-shrink: 0;
+  }
+  @media print { .kasim-ledger-top-row { display: none !important; } }
+</style>
 </head>
 <body>
 <div class="no-print">
@@ -156,10 +187,8 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    {% include 'accounting/page_header_logo.html' %}
-                    <h2 style="margin:0;">
-                        دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
-                    </h2>
+                    
+                    
                 </div>
                 </div>
 
