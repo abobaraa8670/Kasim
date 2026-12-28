@@ -459,8 +459,14 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
+  html body .kasim-content,
+  html body .main-content,
+  html body main {
+    padding-top: 12px !important;
+  }
   html body .kasim-is-top-row,
   html body .kasim-is-top-row[dir='rtl'] {
     display: flex !important;
@@ -471,7 +477,8 @@
     width: 100% !important;
     max-width: 100% !important;
     flex-wrap: nowrap !important;
-    margin: 0 0 14px 0 !important;
+    margin: 0 0 12px 0 !important;
+    padding-top: 0 !important;
   }
   html body .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
@@ -520,35 +527,21 @@
 </style>
 <script>
   (function () {
-    function cleanHeader() {
+    function liftTopRow() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
-      var wrap = row.querySelector('.kasim-is-heading-wrap');
+      row.style.setProperty('margin-top', '0', 'important');
+      row.style.setProperty('padding-top', '0', 'important');
+      if (row.parentElement) {
+        row.parentElement.style.setProperty('padding-top', '12px', 'important');
+        row.parentElement.style.setProperty('margin-top', '0', 'important');
+      }
       var bar = row.querySelector('.kasim-actions-bar');
-      if (wrap) {
-        var imgs = Array.from(wrap.querySelectorAll('img'));
-        imgs.slice(1).forEach(function (el) { el.remove(); });
-      }
-      document.querySelectorAll('img[src*="kasim_logo"]').forEach(function (img) {
-        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
-        var box = img.closest('div, a, span');
-        if (box && box !== row && box.children.length === 1 && box.textContent.trim() === '') {
-          box.remove();
-        } else {
-          img.remove();
-        }
-      });
-      if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
-      if (bar) {
-        bar.style.setProperty('float', 'none', 'important');
-        bar.style.setProperty('clear', 'none', 'important');
-        bar.style.setProperty('margin-right', 'auto', 'important');
-        bar.style.setProperty('margin-left', '0', 'important');
-      }
+      if (bar && bar.parentElement !== row) row.appendChild(bar);
     }
-    cleanHeader();
-    document.addEventListener('DOMContentLoaded', cleanHeader);
-    window.addEventListener('load', cleanHeader);
+    liftTopRow();
+    document.addEventListener('DOMContentLoaded', liftTopRow);
+    window.addEventListener('load', liftTopRow);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
