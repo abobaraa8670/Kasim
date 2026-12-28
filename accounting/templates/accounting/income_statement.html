@@ -46,7 +46,7 @@
 
 {% block title %}قائمة الدخل - Kasim{% endblock %}
 
-{% block page_heading %}قائمة الدخل{% endblock %}
+{% block page_heading %}{% endblock %}
 
 
 
@@ -452,6 +452,7 @@
 
 </div>
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
   .kasim-is-top-row, .kasim-is-top-row[dir='rtl'] {
@@ -476,39 +477,27 @@
   .kasim-is-top-row > .kasim-actions-bar,
   .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
     order: 2 !important;
-    display: flex !important;
+    display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     flex: 0 0 auto !important;
-    width: auto !important;
+    width: fit-content !important;
     float: none !important;
     position: static !important;
     margin: 0 auto 0 0 !important;
     margin-inline-start: auto !important;
     margin-inline-end: 0 !important;
   }
-  @media print { .kasim-is-top-row { display: none !important; } }
 </style>
 <script>
   (function () {
     var row = document.querySelector('.kasim-is-top-row');
     if (!row) return;
     var bar = row.querySelector('.kasim-actions-bar');
-    if (bar && bar.parentElement !== row) {
-      row.appendChild(bar);
-    }
-    var parent = row.parentElement;
-    if (parent && getComputedStyle(parent).display === 'flex') {
-      parent.style.setProperty('flex-wrap', 'wrap', 'important');
-      row.style.setProperty('flex', '0 0 100%', 'important');
-    }
-    row.style.setProperty('display', 'flex', 'important');
-    row.style.setProperty('flex-direction', 'row', 'important');
-    row.style.setProperty('justify-content', 'space-between', 'important');
-    row.style.setProperty('align-items', 'center', 'important');
-    row.style.setProperty('width', '100%', 'important');
+    if (bar && bar.parentElement !== row) row.appendChild(bar);
     if (bar) {
       bar.style.setProperty('float', 'none', 'important');
+      bar.style.setProperty('margin-top', '0', 'important');
       bar.style.setProperty('margin-right', 'auto', 'important');
       bar.style.setProperty('margin-left', '0', 'important');
     }
