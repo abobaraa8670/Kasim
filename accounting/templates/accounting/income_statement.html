@@ -462,10 +462,13 @@
 
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
   html body .kasim-is-top-row,
   html body .kasim-is-top-row[dir='rtl'] {
+    position: relative !important;
+    top: -24px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -474,8 +477,8 @@
     width: 100% !important;
     max-width: 100% !important;
     flex-wrap: nowrap !important;
-    margin: -18px 0 10px 0 !important;
-    padding-top: 0 !important;
+    margin: 0 0 -14px 0 !important;
+    padding: 0 !important;
   }
   html body .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
@@ -516,7 +519,6 @@
     max-width: none !important;
     float: none !important;
     clear: none !important;
-    position: static !important;
     margin: 0 auto 0 0 !important;
     margin-right: auto !important;
     margin-left: 0 !important;
@@ -524,18 +526,24 @@
 </style>
 <script>
   (function () {
-    function liftRow() {
+    function stabilizeTopRow() {
       var row = document.querySelector('.kasim-is-top-row');
       if (!row) return;
-      row.style.setProperty('margin-top', '-18px', 'important');
-      row.style.setProperty('padding-top', '0', 'important');
-      if (row.parentElement) {
-        row.parentElement.style.setProperty('padding-top', '0', 'important');
-      }
+      var wrap = row.querySelector('.kasim-is-heading-wrap');
+      var bar = row.querySelector('.kasim-actions-bar');
+      if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
+      document.querySelectorAll('img[src*="kasim_logo"]').forEach(function (img) {
+        if (img.closest('aside, nav, .sidebar, .kasim-is-heading-wrap')) return;
+        var box = img.closest('div, a, span, figure');
+        if (box && box !== row && !box.contains(row) && box.children.length === 1 && box.textContent.trim() === '') {
+          box.remove();
+        } else {
+          img.remove();
+        }
+      });
     }
-    liftRow();
-    document.addEventListener('DOMContentLoaded', liftRow);
-    window.addEventListener('load', liftRow);
+    stabilizeTopRow();
+    window.addEventListener('load', stabilizeTopRow);
   })();
 </script>
 <!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
