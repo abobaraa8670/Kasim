@@ -112,8 +112,10 @@ main.main {
   .main-content,
   main.kasim-content,
   main.main {
-    margin-
-  width: 100% !important;
+    margin: 0 !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    width: 100% !important;
     max-width: 100% !important;
   }
 }
@@ -277,4 +279,31 @@ html[dir="ltr"] aside.kasim-sidebar {
 .kasim-sidebar .kasim-sidebar-footer button {
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+html[dir="rtl"] .kasim-content,
+html[dir="rtl"] main.kasim-content {
+  margin-right: 250px !important;
+  margin-left: 0 !important;
+  width: calc(100% - 250px) !important;
+  max-width: calc(100% - 250px) !important;
+}
+
+html[dir="ltr"] .kasim-content,
+html[dir="ltr"] main.kasim-content {
+  margin-left: 250px !important;
+  margin-right: 0 !important;
+  width: calc(100% - 250px) !important;
+  max-width: calc(100% - 250px) !important;
+}
+
+@media (max-width: 991.98px) {
+  html[dir="rtl"] .kasim-content,
+  html[dir="ltr"] .kasim-content,
+  html[dir="rtl"] main.kasim-content,
+  html[dir="ltr"] main.kasim-content {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }
