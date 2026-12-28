@@ -453,6 +453,7 @@
 </div>
 
 
+
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style>
   .kasim-is-top-row, .kasim-is-top-row[dir='rtl'] {
@@ -468,11 +469,25 @@
   }
   .kasim-is-top-row > .kasim-is-heading-wrap {
     order: 1 !important;
-    display: flex !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
     flex: 0 0 auto !important;
     margin: 0 !important;
+  }
+  .kasim-is-top-row > .kasim-is-heading-wrap img {
+    width: 36px !important;
+    height: 36px !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .kasim-is-top-row > .kasim-is-heading-wrap h1,
+  .kasim-is-top-row > .kasim-is-heading-wrap h2,
+  .kasim-is-top-row > .kasim-is-heading-wrap h3 {
+    margin: 0 !important;
+    white-space: nowrap !important;
   }
   .kasim-is-top-row > .kasim-actions-bar,
   .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
@@ -480,6 +495,8 @@
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
     flex: 0 0 auto !important;
     width: fit-content !important;
     float: none !important;
@@ -493,11 +510,33 @@
   (function () {
     var row = document.querySelector('.kasim-is-top-row');
     if (!row) return;
-    var bar = row.querySelector('.kasim-actions-bar');
-    if (bar && bar.parentElement !== row) row.appendChild(bar);
+    var wrap = row.querySelector('.kasim-is-heading-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'kasim-is-heading-wrap';
+      row.prepend(wrap);
+    }
+    var heading = row.querySelector('h1, h2, h3') || document.querySelector('main h1, main h2, .kasim-content h1, .kasim-content h2');
+    if (heading && !wrap.contains(heading)) {
+      wrap.appendChild(heading);
+    }
+    var logo = document.querySelector('.kasim-page-logo, img[src*="kasim_logo"]');
+    if (logo && !wrap.contains(logo) && !logo.closest('aside, nav, .sidebar')) {
+      wrap.prepend(logo);
+    }
+    var bar = row.querySelector('.kasim-actions-bar') || document.querySelector('.kasim-actions-bar');
+    if (bar && bar.parentElement !== row) {
+      row.appendChild(bar);
+    }
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('flex-direction', 'row', 'important');
+    row.style.setProperty('justify-content', 'space-between', 'important');
+    row.style.setProperty('align-items', 'center', 'important');
+    row.style.setProperty('flex-wrap', 'nowrap', 'important');
     if (bar) {
+      bar.style.setProperty('display', 'inline-flex', 'important');
+      bar.style.setProperty('flex-direction', 'row', 'important');
       bar.style.setProperty('float', 'none', 'important');
-      bar.style.setProperty('margin-top', '0', 'important');
       bar.style.setProperty('margin-right', 'auto', 'important');
       bar.style.setProperty('margin-left', '0', 'important');
     }
