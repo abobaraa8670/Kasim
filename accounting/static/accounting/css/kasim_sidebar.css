@@ -100,3 +100,4 @@ html[dir="ltr"] .kasim-sidebar {
     padding-inline-start: 0;
   }
 }
+.kasim-brand-logo { max-width: 140px !important; max-height: 40px !important; width: auto !important; height: auto !important; object-fit: contain !important; }
