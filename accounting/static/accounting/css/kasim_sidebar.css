@@ -1,3 +1,16 @@
+.kasim-layout {
+  display: flex;
+  min-height: 100vh;
+  align-items: stretch;
+  width: 100%;
+}
+.kasim-layout > .kasim-content,
+.kasim-layout > .kasim-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  order: 1;
+}
+
 .kasim-sidebar {
   width: 260px;
   min-width: 260px;
