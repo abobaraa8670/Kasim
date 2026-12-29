@@ -21,8 +21,8 @@
       <ul id="kasim-menu-entry" class="kasim-dropdown-menu">
         <li><a href="{% url 'add_journal_entry' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'add_journal_entry' %}is-active{% endif %}">{% trans "Journal Entries" %}</a></li>
         <li><a href="{% url 'journal_entries_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'journal_entries_list' %}is-active{% endif %}">{% trans "View Journal Entries" %}</a></li>
-        <li><a href="{% url 'fixed_assets' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'fixed_assets' %}is-active{% endif %}">{% trans "Fixed Assets" %}</a></li>
-        <li><a href="{% url 'chart_of_accounts' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'chart_of_accounts' %}is-active{% endif %}">{% trans "Chart of Accounts" %}</a></li>
+        <li><a href="{% url 'fixed_assets_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'fixed_assets_list' %}is-active{% endif %}">{% trans "Fixed Assets" %}</a></li>
+        <li><a href="#chart-of-accounts" class="kasim-sublink">{% trans "Chart of Accounts" %}</a></li>
       </ul>
     </li>
 
@@ -36,7 +36,7 @@
         <li><a href="{% url 'income_statement' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'income_statement' %}is-active{% endif %}">{% trans "Income Statement" %}</a></li>
         <li><a href="{% url 'trial_balance' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'trial_balance' %}is-active{% endif %}">{% trans "Trial Balance" %}</a></li>
         <li><a href="{% url 'balance_sheet' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'balance_sheet' %}is-active{% endif %}">{% trans "Balance Sheet" %}</a></li>
-        <li><a href="{% url 'balances_summary' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'balances_summary' %}is-active{% endif %}">{% trans "Balances Summary" %}</a></li>
+        <li><a href="{% url 'financial_summary' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'financial_summary' %}is-active{% endif %}">{% trans "Balances Summary" %}</a></li>
       </ul>
     </li>
 
@@ -46,9 +46,15 @@
         <span aria-hidden="true">▾</span>
       </button>
       <ul id="kasim-menu-settings" class="kasim-dropdown-menu">
-        <li><a href="{% url 'user_management' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'user_management' %}is-active{% endif %}">{% trans "User Management" %}</a></li>
-        <li><a href="{% url 'user_account' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'user_account' %}is-active{% endif %}">{% trans "User Account" %}</a></li>
-        <li><a href="{% url 'dashboard' %}?lang=ar" class="kasim-sublink">{% trans "Language" %}</a></li>
+        <li><a href="{% url 'users_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'users_list' %}is-active{% endif %}">{% trans "User Management" %}</a></li>
+        <li><a href="{% url 'profile' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">{% trans "User Account" %}</a></li>
+        <li>
+          <form method="post" action="{% url 'set_language' %}" class="kasim-lang-form">
+            {% csrf_token %}
+            <input type="hidden" name="language" value="ar">
+            <button type="submit" class="kasim-sublink kasim-lang-btn">{% trans "Language" %}</button>
+          </form>
+        </li>
       </ul>
     </li>
   </ul>

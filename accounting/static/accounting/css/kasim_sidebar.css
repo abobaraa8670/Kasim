@@ -128,3 +128,12 @@ html[dir="ltr"] .kasim-sidebar {
     position: relative;
   }
 }
+
+.kasim-lang-form { margin: 0; }
+.kasim-lang-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: inherit;
+  cursor: pointer;
+}
