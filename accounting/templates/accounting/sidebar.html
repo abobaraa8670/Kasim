@@ -1,34 +1,173 @@
 ﻿{% load i18n static %}
-{% get_current_language as CURRENT_LANG %}
 
-<aside class="kasim-sidebar" aria-label="{% trans 'القائمة الجانبية' %}">
-    <div class="kasim-sidebar-brand">
-        <a href="{% url 'dashboard' %}" class="kasim-sidebar-logo">KASIM</a>
-    </div>
+<nav class="kasim-nav" aria-label="{% trans 'Main Navigation' %}">
+  <div class="kasim-nav-brand">
+    <a href="{% url 'dashboard' %}" class="kasim-brand-link">
+      <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="kasim-brand-logo">
+      <span class="kasim-brand-name">KASIM</span>
+    </a>
+  </div>
 
-    <nav class="kasim-sidebar-nav">
-        <a href="{% url 'dashboard' %}" class="kasim-sidebar-link">{% trans "لوحة التحكم" %}</a>
-        <a href="{% url 'add_journal_entry' %}" class="kasim-sidebar-link">{% trans "إضافة قيد يومية" %}</a>
-        <a href="{% url 'journal_entries_list' %}" class="kasim-sidebar-link">{% trans "عرض القيود اليومية" %}</a>
-        <a href="{% url 'financial_summary' %}" class="kasim-sidebar-link">{% trans "ملخص الأرصدة" %}</a>
-        <a href="{% url 'trial_balance' %}" class="kasim-sidebar-link">{% trans "ميزان المراجعة" %}</a>
-    </nav>
+  <ul class="kasim-nav-list">
+    <!-- 1. لوحة التحكم -->
+    <li class="kasim-nav-item">
+      <a href="{% url 'dashboard' %}"
+         class="kasim-nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+        <span class="kasim-nav-label">{% trans "Dashboard" %}</span>
+      </a>
+    </li>
 
-    <div class="kasim-sidebar-footer">
-        <form action="{% url 'set_language' %}" method="post" class="kasim-sidebar-lang-form">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            {% if CURRENT_LANG == 'ar' %}
-                <button type="submit" name="language" value="en" class="kasim-sidebar-link w-100 text-start">English</button>
-            {% else %}
-                <button type="submit" name="language" value="ar" class="kasim-sidebar-link w-100 text-start">العربية</button>
-            {% endif %}
-        </form>
+    <!-- 2. الإدخال -->
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="entry">
+      <button type="button"
+              class="kasim-dropdown-toggle"
+              aria-expanded="false"
+              aria-controls="kasim-menu-entry">
+        <span class="kasim-nav-label">{% trans "Entry" %}</span>
+        <span class="kasim-chevron" aria-hidden="true">▾</span>
+      </button>
+      <ul id="kasim-menu-entry" class="kasim-dropdown-menu">
+        <li>
+          <a href="{% url 'add_journal_entry' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'add_journal_entry' %}is-active{% endif %}">
+            {% trans "Journal Entries" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'journal_entries_list' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'journal_entries_list' %}is-active{% endif %}">
+            {% trans "View Journal Entries" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'fixed_assets_list' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'fixed_assets_list' %}is-active{% endif %}">
+            {% trans "Fixed Assets" %}
+          </a>
+        </li>
+        <li>
+          <!-- ملاحظة: مسار شجرة الحسابات غير ظاهر في accounting/urls.py حالياً؛ حدّثه عند إضافته -->
+          <a href="#" class="kasim-sublink">
+            {% trans "Chart of Accounts" %}
+          </a>
+        </li>
+      </ul>
+    </li>
 
-        <form action="{% url 'logout' %}" method="post" class="mt-2">
-            {% csrf_token %}
-            <button type="submit" class="kasim-sidebar-link w-100 text-start">{% trans "تسجيل الخروج" %}</button>
-        </form>
-    </div>
-</aside>
+    <!-- 3. التقارير -->
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="reports">
+      <button type="button"
+              class="kasim-dropdown-toggle"
+              aria-expanded="false"
+              aria-controls="kasim-menu-reports">
+        <span class="kasim-nav-label">{% trans "Reports" %}</span>
+        <span class="kasim-chevron" aria-hidden="true">▾</span>
+      </button>
+      <ul id="kasim-menu-reports" class="kasim-dropdown-menu">
+        <li>
+          <a href="{% url 'financial_summary' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'financial_summary' %}is-active{% endif %}">
+            {% trans "Balances Summary" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'general_ledger' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'general_ledger' %}is-active{% endif %}">
+            {% trans "General Ledger" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'income_statement' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'income_statement' %}is-active{% endif %}">
+            {% trans "Income Statement" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'trial_balance' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'trial_balance' %}is-active{% endif %}">
+            {% trans "Trial Balance" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'balance_sheet' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'balance_sheet' %}is-active{% endif %}">
+            {% trans "Balance Sheet" %}
+          </a>
+        </li>
+      </ul>
+    </li>
 
+    <!-- 4. الإعدادات -->
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="settings">
+      <button type="button"
+              class="kasim-dropdown-toggle"
+              aria-expanded="false"
+              aria-controls="kasim-menu-settings">
+        <span class="kasim-nav-label">{% trans "Settings" %}</span>
+        <span class="kasim-chevron" aria-hidden="true">▾</span>
+      </button>
+      <ul id="kasim-menu-settings" class="kasim-dropdown-menu">
+        <li>
+          <a href="{% url 'users_list' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'users_list' %}is-active{% endif %}">
+            {% trans "User Management" %}
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'profile' %}"
+             class="kasim-sublink {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">
+            {% trans "User Account" %}
+          </a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+
+  <!-- 5. الخروج من البرنامج -->
+  <div class="kasim-nav-footer">
+    <form method="post" action="{% url 'logout' %}" class="kasim-logout-form">
+      {% csrf_token %}
+      <button type="submit" class="kasim-logout-btn">
+        {% trans "Exit Application" %}
+      </button>
+    </form>
+  </div>
+</nav>
+
+<script>
+(function () {
+  const STORAGE_KEY = "kasim_sidebar_open_v1";
+  const nav = document.querySelector(".kasim-nav");
+  if (!nav) return;
+
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (e) {
+    saved = {};
+  }
+
+  nav.querySelectorAll(".kasim-dropdown").forEach((dropdown) => {
+    const key = dropdown.getAttribute("data-kasim-nav");
+    const btn = dropdown.querySelector(".kasim-dropdown-toggle");
+    const menu = dropdown.querySelector(".kasim-dropdown-menu");
+    if (!btn || !menu) return;
+
+    const hasActiveChild = Boolean(menu.querySelector(".is-active"));
+    const isOpen = hasActiveChild || Boolean(saved[key]);
+
+    dropdown.classList.toggle("is-open", isOpen);
+    btn.setAttribute("aria-expanded", String(isOpen));
+
+    btn.addEventListener("click", () => {
+      const next = !dropdown.classList.contains("is-open");
+      dropdown.classList.toggle("is-open", next);
+      btn.setAttribute("aria-expanded", String(next));
+      saved[key] = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    });
+  });
+})();
+</script>
