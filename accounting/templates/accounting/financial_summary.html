@@ -260,6 +260,36 @@
   .kasim-exact-tb-row .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
   .kasim-exact-tb-row .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
 </style>
+
+<style id="kasim-fix-offset-v7">
+  .kasim-exact-tb-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    position: relative !important;
+    z-index: 5 !important;
+  }
+  .kasim-exact-tb-row ~ * {
+    margin-top: 0 !important;
+  }
+  .kasim-layout,
+  .kasim-content,
+  main,
+  .card {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .kasim-exact-tb-row .kasim-actions-bar {
+    float: none !important;
+    clear: none !important;
+    margin: 0 !important;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
