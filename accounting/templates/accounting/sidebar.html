@@ -1,5 +1,10 @@
 {% load i18n static %}
-<aside class="kasim-sidebar" aria-label="{% trans 'Main Navigation' %}">
+{% get_current_language as CURRENT_LANG %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% with is_ar=CURRENT_LANG|slice:":2"|lower %}
+<aside class="kasim-sidebar"
+       dir="{% if LANGUAGE_BIDI or is_ar == 'ar' %}rtl{% else %}ltr{% endif %}"
+       aria-label="{% if is_ar == 'ar' %}القائمة الرئيسية{% else %}{% trans 'Main Navigation' %}{% endif %}">
   <a href="{% url 'dashboard' %}" class="kasim-brand-link">
     <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="kasim-brand-logo">
     <span>KASIM</span>
@@ -9,50 +14,52 @@
     <li class="kasim-nav-item">
       <a href="{% url 'dashboard' %}"
          class="kasim-nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
-        <span>{% trans "Dashboard" %}</span>
+        <span>{% if is_ar == 'ar' %}لوحة التحكم{% else %}{% trans "Dashboard" %}{% endif %}</span>
       </a>
     </li>
 
     <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="entry">
       <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-entry">
-        <span>{% trans "Entry" %}</span>
+        <span>{% if is_ar == 'ar' %}الإدخال{% else %}{% trans "Entry" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>
       <ul id="kasim-menu-entry" class="kasim-dropdown-menu">
-        <li><a href="{% url 'add_journal_entry' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'add_journal_entry' %}is-active{% endif %}">{% trans "Journal Entries" %}</a></li>
-        <li><a href="{% url 'journal_entries_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'journal_entries_list' %}is-active{% endif %}">{% trans "View Journal Entries" %}</a></li>
-        <li><a href="{% url 'fixed_assets_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'fixed_assets_list' %}is-active{% endif %}">{% trans "Fixed Assets" %}</a></li>
-        <li><a href="#chart-of-accounts" class="kasim-sublink">{% trans "Chart of Accounts" %}</a></li>
+        <li><a href="{% url 'add_journal_entry' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'add_journal_entry' %}is-active{% endif %}">{% if is_ar == 'ar' %}قيود اليومية{% else %}{% trans "Journal Entries" %}{% endif %}</a></li>
+        <li><a href="{% url 'journal_entries_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'journal_entries_list' %}is-active{% endif %}">{% if is_ar == 'ar' %}عرض قيود اليومية{% else %}{% trans "View Journal Entries" %}{% endif %}</a></li>
+        <li><a href="{% url 'fixed_assets_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'fixed_assets_list' %}is-active{% endif %}">{% if is_ar == 'ar' %}الأصول الثابتة{% else %}{% trans "Fixed Assets" %}{% endif %}</a></li>
+        <li><a href="#chart-of-accounts" class="kasim-sublink">{% if is_ar == 'ar' %}شجرة الحسابات{% else %}{% trans "Chart of Accounts" %}{% endif %}</a></li>
       </ul>
     </li>
 
     <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="reports">
       <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-reports">
-        <span>{% trans "Reports" %}</span>
+        <span>{% if is_ar == 'ar' %}التقارير{% else %}{% trans "Reports" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>
       <ul id="kasim-menu-reports" class="kasim-dropdown-menu">
-        <li><a href="{% url 'general_ledger' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'general_ledger' %}is-active{% endif %}">{% trans "General Ledger" %}</a></li>
-        <li><a href="{% url 'income_statement' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'income_statement' %}is-active{% endif %}">{% trans "Income Statement" %}</a></li>
-        <li><a href="{% url 'trial_balance' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'trial_balance' %}is-active{% endif %}">{% trans "Trial Balance" %}</a></li>
-        <li><a href="{% url 'balance_sheet' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'balance_sheet' %}is-active{% endif %}">{% trans "Balance Sheet" %}</a></li>
-        <li><a href="{% url 'financial_summary' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'financial_summary' %}is-active{% endif %}">{% trans "Balances Summary" %}</a></li>
+        <li><a href="{% url 'general_ledger' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'general_ledger' %}is-active{% endif %}">{% if is_ar == 'ar' %}دفتر الأستاذ{% else %}{% trans "General Ledger" %}{% endif %}</a></li>
+        <li><a href="{% url 'income_statement' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'income_statement' %}is-active{% endif %}">{% if is_ar == 'ar' %}قائمة الدخل{% else %}{% trans "Income Statement" %}{% endif %}</a></li>
+        <li><a href="{% url 'trial_balance' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'trial_balance' %}is-active{% endif %}">{% if is_ar == 'ar' %}ميزان المراجعة{% else %}{% trans "Trial Balance" %}{% endif %}</a></li>
+        <li><a href="{% url 'balance_sheet' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'balance_sheet' %}is-active{% endif %}">{% if is_ar == 'ar' %}الميزانية العمومية{% else %}{% trans "Balance Sheet" %}{% endif %}</a></li>
+        <li><a href="{% url 'financial_summary' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'financial_summary' %}is-active{% endif %}">{% if is_ar == 'ar' %}ملخص الأرصدة{% else %}{% trans "Balances Summary" %}{% endif %}</a></li>
       </ul>
     </li>
 
     <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="settings">
       <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-settings">
-        <span>{% trans "Settings" %}</span>
+        <span>{% if is_ar == 'ar' %}الإعدادات{% else %}{% trans "Settings" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>
       <ul id="kasim-menu-settings" class="kasim-dropdown-menu">
-        <li><a href="{% url 'users_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'users_list' %}is-active{% endif %}">{% trans "User Management" %}</a></li>
-        <li><a href="{% url 'profile' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">{% trans "User Account" %}</a></li>
+        <li><a href="{% url 'users_list' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'users_list' %}is-active{% endif %}">{% if is_ar == 'ar' %}إدارة المستخدمين{% else %}{% trans "User Management" %}{% endif %}</a></li>
+        <li><a href="{% url 'profile' %}" class="kasim-sublink {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">{% if is_ar == 'ar' %}حساب المستخدم{% else %}{% trans "User Account" %}{% endif %}</a></li>
         <li>
           <form method="post" action="{% url 'set_language' %}" class="kasim-lang-form">
             {% csrf_token %}
-            <input type="hidden" name="language" value="ar">
-            <button type="submit" class="kasim-sublink kasim-lang-btn">{% trans "Language" %}</button>
+            <input type="hidden" name="language" value="{% if is_ar == 'ar' %}en{% else %}ar{% endif %}">
+            <button type="submit" class="kasim-sublink kasim-lang-btn">
+              {% if is_ar == 'ar' %}English{% else %}العربية{% endif %}
+            </button>
           </form>
         </li>
       </ul>
@@ -61,7 +68,9 @@
 
   <form method="post" action="{% url 'logout' %}">
     {% csrf_token %}
-    <button type="submit" class="kasim-logout-btn">{% trans "Exit Application" %}</button>
+    <button type="submit" class="kasim-logout-btn">
+      {% if is_ar == 'ar' %}الخروج من البرنامج{% else %}{% trans "Exit Application" %}{% endif %}
+    </button>
   </form>
 </aside>
 
@@ -77,3 +86,4 @@
   });
 })();
 </script>
+{% endwith %}
