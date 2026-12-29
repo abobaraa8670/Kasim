@@ -1,3 +1,78 @@
+<style id="kasim-tb-parity-lock">
+  .kasim-report-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    direction: rtl !important;
+  }
+  .kasim-report-shell > .no-print,
+  .kasim-report-shell > .kasim-sidebar-wrap {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+  }
+  .kasim-report-shell > main,
+  .kasim-report-shell > .main,
+  .kasim-report-shell > .kasim-content {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 16px !important;
+  }
+  .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100% !important;
+    margin: 0 0 16px 0 !important;
+    direction: rtl !important;
+  }
+  .kasim-tb-parity-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    order: 1 !important;
+  }
+  .kasim-tb-parity-brand h1,
+  .kasim-tb-parity-brand h2 {
+    margin: 0 !important;
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    order: 2 !important;
+    margin: 0 auto 0 0 !important;
+    direction: ltr !important;
+  }
+  .kasim-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
+  .btn-export-excel { background: #eafaf1 !important; color: #157347 !important; border: 1px solid #198754 !important; }
+  .btn-export-pdf { background: #fdf2f2 !important; color: #b02a37 !important; border: 1px solid #dc3545 !important; }
+  @media print {
+    .kasim-tb-parity-row, .kasim-actions-bar, .no-print { display: none !important; }
+  }
+</style>
+
 {% extends 'accounting/base.html' %}
 
 {% block title %}الميزانية العمومية - Kasim{% endblock %}
