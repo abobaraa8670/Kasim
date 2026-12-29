@@ -127,6 +127,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 <style id="kasim-tb-parity-lock">
   .kasim-gl-shell {
     display: flex !important;
+    flex-direction: row !important;
     align-items: flex-start !important;
     min-height: 100vh !important;
     width: 100% !important;
@@ -135,11 +136,16 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
   .kasim-gl-shell > .no-print {
     order: 2 !important;
     flex: 0 0 auto !important;
+    display: block !important;
+    visibility: visible !important;
   }
   .kasim-gl-shell > main.main {
     order: 1 !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
     margin-top: 0 !important;
     padding-top: 16px !important;
   }
