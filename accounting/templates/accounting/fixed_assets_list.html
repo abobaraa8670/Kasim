@@ -43,17 +43,7 @@
             .sidebar {
                 display: none !important;
             }
-            html, body {
-                display: block !important;
-                width: 100% !important;
-                min-height: auto !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #fff !important;
-                color: #0f172a !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
+            html, body { margin: 0; background: #f1f5f9; color: #0f172a; min-height: 100vh; overflow-x: hidden; }
             .kasim-content,
             .main {
                 width: 100% !important;
@@ -116,6 +106,13 @@
         }
     </style>
   <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+
+<style id="kasim-fixed-assets-layout-fix">
+  body.kasim-fixed-assets-body,
+  .kasim-layout { display: flex !important; min-height: 100vh !important; align-items: stretch !important; }
+  .kasim-content, .kasim-main { flex: 1 1 auto !important; min-width: 0 !important; max-width: 100% !important; overflow-x: auto !important; margin-top: 0 !important; }
+</style>
+
 </head>
 <body>
 <div class="kasim-layout">
