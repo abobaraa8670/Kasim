@@ -158,11 +158,11 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     <main class="main">
 <div class="kasim-ledger-top-row" dir="rtl"><div class="kasim-ledger-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">
                         دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}
-                    </h2></div><div class="kasim-exact-tb-row"><div class="kasim-exact-brand"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM"><h2 style="margin:0;">دفتر الأستاذ العام</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
+                    </h2></div><div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div></div></div>
+</div></div>
 <style id="kasim-ledger-top-row-style">
   .kasim-ledger-top-row {
     display: flex !important;
@@ -335,8 +335,13 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 
 
 
-<style id="kasim-report-header-unified">
-  .kasim-report-header,
+
+<style id="kasim-single-header-v8">
+  .kasim-exact-tb-row .kasim-exact-brand {
+    display: none !important;
+  }
+  .kasim-exact-tb-row,
+  .kasim-tb-top-row,
   .kasim-is-top-row,
   .kasim-ledger-top-row,
   main .card > .top {
@@ -344,165 +349,33 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 16px !important;
-    flex-wrap: wrap !important;
+    gap: 12px !important;
     width: 100% !important;
-  }
-  .kasim-report-brand,
-  .kasim-is-heading-wrap {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    order: 1 !important;
-    margin: 0 !important;
+    min-height: 0 !important;
+    margin: 0 0 12px 0 !important;
+    padding: 0 !important;
+    position: static !important;
     float: none !important;
+    clear: both !important;
   }
-  .kasim-report-brand img,
-  .kasim-is-heading-wrap img,
-  .kasim-page-logo {
-    width: 34px !important;
-    height: 34px !important;
-    object-fit: contain !important;
-    border-radius: 6px !important;
-  }
-  .kasim-actions-bar,
-  .kasim-report-header > .kasim-actions-bar,
-  .kasim-is-top-row > .kasim-actions-bar,
-  .kasim-ledger-top-row > .kasim-actions-bar,
-  main .card > .top .kasim-actions-bar {
+  .kasim-exact-tb-row .kasim-actions-bar,
+  .kasim-tb-top-row .kasim-actions-bar,
+  .kasim-is-top-row .kasim-actions-bar,
+  .kasim-ledger-top-row .kasim-actions-bar {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
-    flex-wrap: nowrap !important;
-    order: 2 !important;
     margin: 0 auto 0 0 !important;
     float: none !important;
-    width: auto !important;
-  }
-</style>
-<style id="kasim-tb-header-match">
-  .kasim-tb-header,
-  .kasim-is-top-row,
-  .kasim-ledger-top-row,
-  main .card > .top {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    width: 100% !important;
-    flex-wrap: nowrap !important;
-  }
-  .kasim-tb-brand,
-  .kasim-report-brand,
-  .kasim-is-heading-wrap {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    flex: 0 0 auto !important;
-    order: 1 !important;
-    margin: 0 !important;
-    float: none !important;
-  }
-  .kasim-tb-brand img,
-  .kasim-report-brand img,
-  .kasim-is-heading-wrap img,
-  .kasim-page-logo {
-    width: 34px !important;
-    height: 34px !important;
-    object-fit: contain !important;
-    border-radius: 6px !important;
-  }
-  .kasim-actions-bar,
-  .kasim-tb-header > .kasim-actions-bar,
-  .kasim-is-top-row > .kasim-actions-bar,
-  .kasim-ledger-top-row > .kasim-actions-bar,
-  main .card > .top .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 8px !important;
-    flex: 0 0 auto !important;
+    clear: none !important;
     order: 2 !important;
-    margin: 0 !important;
-    margin-left: auto !important;
-    margin-right: 0 !important;
-    float: none !important;
-    width: auto !important;
   }
-  .kasim-actions-bar .kasim-btn,
-  .kasim-actions-bar a[href*="export/excel"],
-  .kasim-actions-bar a[href*="export/pdf"],
-  .kasim-actions-bar .btn-print {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 7px 14px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    line-height: 1.2 !important;
+  .kasim-layout,
+  .kasim-content,
+  main,
+  .card {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
-  .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
-  .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
-  .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
-</style>
-<style id="kasim-clone-tb-exact">
-  .kasim-exact-tb-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    gap: 16px !important;
-    margin: 0 0 14px 0 !important;
-    padding: 0 !important;
-    direction: rtl !important;
-  }
-  .kasim-exact-tb-row .kasim-exact-brand {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    margin: 0 !important;
-    order: 1 !important;
-    float: none !important;
-  }
-  .kasim-exact-tb-row .kasim-exact-brand img {
-    width: 34px !important;
-    height: 34px !important;
-    object-fit: contain !important;
-    border-radius: 6px !important;
-  }
-  .kasim-exact-tb-row .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin: 0 !important;
-    order: 2 !important;
-    float: none !important;
-    direction: ltr !important;
-  }
-  .kasim-exact-tb-row .kasim-actions-bar .kasim-btn,
-  .kasim-exact-tb-row .kasim-actions-bar a[href*="export/excel"],
-  .kasim-exact-tb-row .kasim-actions-bar a[href*="export/pdf"],
-  .kasim-exact-tb-row .kasim-actions-bar .btn-print {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 7px 14px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    line-height: 1.2 !important;
-  }
-  .kasim-exact-tb-row .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
-  .kasim-exact-tb-row .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
-  .kasim-exact-tb-row .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
 </style>
