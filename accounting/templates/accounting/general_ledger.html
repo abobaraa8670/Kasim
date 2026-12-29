@@ -1,8 +1,3 @@
-<style id="kasim-ledger-top-fix">
-  .kasim-layout { align-items: flex-start !important; }
-  .kasim-content, .main { margin-top: 0 !important; padding-top: 16px !important; }
-  .kasim-actions-bar { float: none !important; }
-</style>
 {% load i18n static %}
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -311,3 +306,22 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 
 
 
+
+<style id="kasim-ledger-top-fix-v2">
+  html, body { margin-top: 0 !important; padding-top: 0 !important; }
+  .layout-wrapper, .kasim-layout {
+    display: flex !important;
+    align-items: flex-start !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .kasim-content, .main-content, .main {
+    margin-top: 0 !important;
+    padding-top: 16px !important;
+    align-self: flex-start !important;
+  }
+  .kasim-ledger-top-row, .card, .header {
+    margin-top: 0 !important;
+  }
+  .kasim-actions-bar { float: none !important; margin-top: 0 !important; }
+</style>

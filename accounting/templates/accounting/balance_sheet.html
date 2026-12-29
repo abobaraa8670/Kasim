@@ -4,6 +4,38 @@
 {% block page_heading %}الميزانية العمومية{% endblock %}
 
 {% block extra_head %}
+<style id="kasim-export-btns-style">
+  .kasim-export-actions, .export-actions, .report-actions, .kasim-actions-bar {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    float: none !important;
+  }
+  a[href*="export/excel"], a[href*="export/pdf"], button.btn-print, a.btn-print {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    border: 1px solid transparent !important;
+    line-height: 1.2 !important;
+  }
+  a[href*="export/excel"] {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border-color: #15803d !important;
+  }
+  a[href*="export/pdf"] {
+    background: #b91c1c !important;
+    color: #ffffff !important;
+    border-color: #b91c1c !important;
+  }
+</style>
 <style>
     .header {
         display: flex;
