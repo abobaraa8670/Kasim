@@ -3,3 +3,55 @@ msgstr ""
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "Main Navigation"
+msgstr "القائمة الرئيسية"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+msgid "Entry"
+msgstr "القيود"
+
+msgid "Journal Entries"
+msgstr "إضافة قيد يومي"
+
+msgid "View Journal Entries"
+msgstr "عرض القيود اليومية"
+
+msgid "Fixed Assets"
+msgstr "الأصول الثابتة"
+
+msgid "Chart of Accounts"
+msgstr "دليل الحسابات"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Balances Summary"
+msgstr "ملخص الأرصدة"
+
+msgid "General Ledger"
+msgstr "دفتر الأستاذ العام"
+
+msgid "Income Statement"
+msgstr "قائمة الدخل"
+
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
+
+msgid "Balance Sheet"
+msgstr "الميزانية العمومية"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "User Management"
+msgstr "إدارة المستخدمين"
+
+msgid "User Account"
+msgstr "حساب المستخدم"
+
+msgid "Exit Application"
+msgstr "الخروج من النظام"
