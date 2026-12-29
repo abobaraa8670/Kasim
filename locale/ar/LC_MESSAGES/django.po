@@ -12,28 +12,25 @@ msgid "Dashboard"
 msgstr "لوحة التحكم"
 
 msgid "Entry"
-msgstr "القيود"
+msgstr "الإدخال"
 
 msgid "Journal Entries"
-msgstr "إضافة قيد يومي"
+msgstr "قيود اليومية"
 
 msgid "View Journal Entries"
-msgstr "عرض القيود اليومية"
+msgstr "عرض قيود اليومية"
 
 msgid "Fixed Assets"
 msgstr "الأصول الثابتة"
 
 msgid "Chart of Accounts"
-msgstr "دليل الحسابات"
+msgstr "شجرة الحسابات"
 
 msgid "Reports"
 msgstr "التقارير"
 
-msgid "Balances Summary"
-msgstr "ملخص الأرصدة"
-
 msgid "General Ledger"
-msgstr "دفتر الأستاذ العام"
+msgstr "دفتر الأستاذ"
 
 msgid "Income Statement"
 msgstr "قائمة الدخل"
@@ -44,6 +41,9 @@ msgstr "ميزان المراجعة"
 msgid "Balance Sheet"
 msgstr "الميزانية العمومية"
 
+msgid "Balances Summary"
+msgstr "ملخص الأرصدة"
+
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -53,5 +53,8 @@ msgstr "إدارة المستخدمين"
 msgid "User Account"
 msgstr "حساب المستخدم"
 
+msgid "Language"
+msgstr "اللغة"
+
 msgid "Exit Application"
-msgstr "الخروج من النظام"
+msgstr "الخروج من البرنامج"

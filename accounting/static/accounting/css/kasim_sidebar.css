@@ -1,103 +1,130 @@
-﻿/* Kasim Fixed Sidebar & RTL/LTR Standard */
-.kasim-layout {
-  min-height: 100vh;
-  overflow-x: clip;
-}
-
 .kasim-sidebar {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  width: 250px;
-  background: #0f172a;
-  color: #f8fafc;
+  width: 260px;
+  min-width: 260px;
+  background: linear-gradient(180deg, #0f2438 0%, #16344f 100%);
+  color: #f4f7fa;
+  min-height: 100vh;
+  padding: 18px 14px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 14px;
-  z-index: 1030;
-  overflow-y: auto;
-  overflow-x: hidden;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  box-shadow: 0 8px 24px rgba(15, 36, 56, 0.16);
 }
-
 html[dir="rtl"] .kasim-sidebar {
-  right: 0;
-  left: auto;
+  order: 2;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: right;
 }
-
 html[dir="ltr"] .kasim-sidebar {
-  left: 0;
-  right: auto;
+  order: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
 }
-
-.kasim-content {
-  min-width: 0;
-  overflow-x: clip;
-  padding-inline-start: 250px;
-}
-
-.kasim-sidebar a,
-.kasim-sidebar button {
-  color: #e2e8f0;
+.kasim-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   text-decoration: none;
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: block;
+  color: #ffffff;
+  font-weight: 700;
 }
-
-.kasim-sidebar .kasim-dropdown-toggle {
+.kasim-brand-logo,
+.kasim-dash-logo,
+.kasim-brand-badge,
+.kasim-brand-badge img {
+  max-width: 140px !important;
+  max-height: 40px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 8px;
+}
+.kasim-nav-list,
+.kasim-dropdown-menu {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.kasim-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.kasim-nav-link,
+.kasim-dropdown-toggle {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #e6eef6;
   background: transparent;
   border: 0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  text-align: start;
-  font: inherit;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
-
-.kasim-sidebar .kasim-dropdown-menu {
-  list-style: none;
-  margin: 4px 0 6px;
-  padding-inline-start: 14px;
+.kasim-nav-link:hover,
+.kasim-dropdown-toggle:hover,
+.kasim-nav-link.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.kasim-dropdown-menu {
   display: none;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px !important;
+  padding-inline-start: 14px !important;
+  border-inline-start: 2px solid rgba(255, 255, 255, 0.18);
 }
-
-.kasim-sidebar .kasim-dropdown.is-open .kasim-dropdown-menu {
+.kasim-dropdown.is-open .kasim-dropdown-menu {
+  display: flex;
+}
+.kasim-sublink {
   display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #cfe0ef;
+  text-decoration: none;
+  font-size: 0.89rem;
 }
-
-.kasim-sidebar .kasim-sidebar-footer button,
-.kasim-sidebar .kasim-logout-btn {
+.kasim-sublink:hover,
+.kasim-sublink.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.kasim-logout-btn {
   width: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #f8fafc;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(220, 53, 69, 0.18);
+  color: #ffe5e8;
+  font-weight: 700;
   cursor: pointer;
+  text-align: center;
 }
-
+.kasim-logout-btn:hover {
+  background: rgba(220, 53, 69, 0.34);
+  color: #ffffff;
+}
 @media (max-width: 991.98px) {
   .kasim-sidebar {
-    position: static;
     width: 100%;
-    height: auto;
-  }
-
-  .kasim-content {
-    padding-inline-start: 0;
+    min-width: 100%;
+    min-height: auto;
+    position: relative;
   }
 }
-
-@media print {
-  .kasim-sidebar,
-  .no-print {
-    display: none !important;
-  }
-
-  .kasim-content {
-    padding-inline-start: 0;
-  }
-}
-.kasim-brand-logo { max-width: 140px !important; max-height: 40px !important; width: auto !important; height: auto !important; object-fit: contain !important; }
