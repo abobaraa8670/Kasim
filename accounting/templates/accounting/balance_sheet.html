@@ -118,14 +118,85 @@
     width: auto !important;
   }
 </style>
+
+<style id="kasim-tb-header-match">
+  .kasim-tb-header,
+  .kasim-is-top-row,
+  .kasim-ledger-top-row,
+  main .card > .top {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+  }
+  .kasim-tb-brand,
+  .kasim-report-brand,
+  .kasim-is-heading-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex: 0 0 auto !important;
+    order: 1 !important;
+    margin: 0 !important;
+    float: none !important;
+  }
+  .kasim-tb-brand img,
+  .kasim-report-brand img,
+  .kasim-is-heading-wrap img,
+  .kasim-page-logo {
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    border-radius: 6px !important;
+  }
+  .kasim-actions-bar,
+  .kasim-tb-header > .kasim-actions-bar,
+  .kasim-is-top-row > .kasim-actions-bar,
+  .kasim-ledger-top-row > .kasim-actions-bar,
+  main .card > .top .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    order: 2 !important;
+    margin: 0 !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    float: none !important;
+    width: auto !important;
+  }
+  .kasim-actions-bar .kasim-btn,
+  .kasim-actions-bar a[href*="export/excel"],
+  .kasim-actions-bar a[href*="export/pdf"],
+  .kasim-actions-bar .btn-print {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
+  .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
+  .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-tb-header mb-3" dir="rtl"><div class="kasim-tb-brand"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">الميزانية العمومية</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_balance_sheet_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_balance_sheet_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div>
+</div></div>
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
   <div>{% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>{% else %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>{% endif %}</div>
   </div>
