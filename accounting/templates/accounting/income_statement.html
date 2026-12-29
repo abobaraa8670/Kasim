@@ -336,7 +336,7 @@
 </style>
 
 
-<div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
+<div class="kasim-is-top-row" dir="ltr" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:16px !important;"><div class="kasim-is-heading-wrap" style="order:2 !important;display:inline-flex !important;flex-direction:row-reverse !important;align-items:center !important;gap:10px !important;margin-left:auto !important;flex:0 0 auto !important;"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;">
 
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
 
@@ -645,36 +645,3 @@
   </main>
 </div>
 
-
-<style id="kasim-is-top-row-final">
-  html body .kasim-is-top-row,
-  html body .kasim-is-top-row[dir="rtl"],
-  html body .kasim-is-top-row[dir="ltr"] {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    gap: 16px !important;
-    direction: ltr !important;
-  }
-  html body .kasim-is-top-row > .kasim-is-heading-wrap {
-    order: 2 !important;
-    display: inline-flex !important;
-    flex-direction: row-reverse !important;
-    align-items: center !important;
-    gap: 10px !important;
-    margin: 0 0 0 auto !important;
-    flex: 0 0 auto !important;
-  }
-  html body .kasim-is-top-row > .kasim-actions-bar,
-  html body .kasim-is-top-row > .kasim-actions-bar[dir="ltr"] {
-    order: 1 !important;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin: 0 auto 0 0 !important;
-    flex: 0 0 auto !important;
-  }
-</style>
