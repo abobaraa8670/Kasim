@@ -195,6 +195,26 @@
   .main-content, .main-content > .card, .page-shell-wrapper { margin-top: 0 !important; padding-top: 16px !important; }
 </style>
 
+<style id="kasim-accounts-layout-fix">
+  .layout-wrapper {
+    display: flex !important;
+    align-items: flex-start !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .layout-wrapper > .main-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    order: 1 !important;
+    margin-top: 0 !important;
+    padding-top: 20px !important;
+  }
+  .layout-wrapper > .main-content > .card {
+    margin-top: 0 !important;
+  }
+</style>
 </head>
 <body>
 <div class="layout-wrapper">
