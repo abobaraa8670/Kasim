@@ -645,3 +645,36 @@
   </main>
 </div>
 
+
+<style id="kasim-is-top-row-final">
+  html body .kasim-is-top-row,
+  html body .kasim-is-top-row[dir="rtl"],
+  html body .kasim-is-top-row[dir="ltr"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 16px !important;
+    direction: ltr !important;
+  }
+  html body .kasim-is-top-row > .kasim-is-heading-wrap {
+    order: 2 !important;
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 0 0 auto !important;
+    flex: 0 0 auto !important;
+  }
+  html body .kasim-is-top-row > .kasim-actions-bar,
+  html body .kasim-is-top-row > .kasim-actions-bar[dir="ltr"] {
+    order: 1 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 auto 0 0 !important;
+    flex: 0 0 auto !important;
+  }
+</style>
