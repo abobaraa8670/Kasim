@@ -1,0 +1,63 @@
+﻿{% load i18n static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if mode == 'edit' %}تعديل حساب{% else %}إضافة حساب جديد{% endif %} - Kasim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+    <style>
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { margin: 0; background: #eef2f6; color: #0f172a; }
+        .main-content { flex: 1; min-width: 0; padding: 24px; }
+        .card { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+        h1 { margin: 0 0 18px; font-size: 22px; font-weight: 800; }
+        .field { margin-bottom: 14px; }
+        label { display: block; margin-bottom: 6px; font-weight: 700; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+        .actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-save { background: #0f2438; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-cancel { background: #e2e8f0; color: #0f172a; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; }
+        .msg { padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #991b1b; margin-bottom: 14px; }
+    </style>
+</head>
+<body>
+    <div class="kasim-layout">
+        {% include 'accounting/sidebar.html' %}
+        <main class="main-content">
+            <div class="card">
+                <h1>{% if mode == 'edit' %}تعديل حساب{% else %}إضافة حساب جديد{% endif %}</h1>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="msg">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="code">رقم الحساب</label>
+                        <input id="code" name="code" type="text" required value="{{ account.code|default:'' }}">
+                    </div>
+                    <div class="field">
+                        <label for="name">اسم الحساب</label>
+                        <input id="name" name="name" type="text" required value="{{ account.name|default:'' }}">
+                    </div>
+                    <div class="field">
+                        <label for="account_type">نوع الحساب</label>
+                        <select id="account_type" name="account_type">
+                            {% for key, label in account_types.items %}
+                                <option value="{{ key }}" {% if account.account_type == key %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn-save">حفظ</button>
+                        <a href="{% url 'accounts_list' %}" class="btn-cancel">رجوع</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

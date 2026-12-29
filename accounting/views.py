@@ -977,3 +977,92 @@ def profile_view(request):
             messages.error(request, "يرجى التحقق من بيانات كلمة المرور.")
 
     return render(request, 'accounting/profile.html', {'password_form': password_form})
+
+
+# --- Chart of Accounts (Kasim) ---
+@login_required
+def accounts_list(request):
+    q = (request.GET.get("q") or "").strip()
+    account_type = (request.GET.get("account_type") or "").strip()
+    type_labels = dict(Account.ACCOUNT_TYPES)
+
+    qs = Account.objects.order_by("code", "id")
+    if q:
+        qs = qs.filter(Q(code__icontains=q) | Q(name__icontains=q))
+    if account_type in type_labels:
+        qs = qs.filter(account_type=account_type)
+
+    accounts = list(qs)
+    for acc in accounts:
+        raw_type = (acc.account_type or "").lower()
+        acc.normalized_type = raw_type
+        acc.display_type = type_labels.get(raw_type, acc.account_type)
+
+    return render(
+        request,
+        "accounting/accounts_list.html",
+        {
+            "accounts": accounts,
+            "q": q,
+            "account_type": account_type,
+        },
+    )
+
+
+@login_required
+def add_account(request):
+    type_labels = dict(Account.ACCOUNT_TYPES)
+    if request.method == "POST":
+        code = (request.POST.get("code") or "").strip()
+        name = (request.POST.get("name") or "").strip()
+        account_type = (request.POST.get("account_type") or "asset").strip()
+        expense_category = (request.POST.get("expense_category") or "").strip()
+        if not code or not name:
+            messages.error(request, "يرجى إدخال رقم الحساب واسم الحساب.")
+        elif Account.objects.filter(code=code).exists():
+            messages.error(request, "رقم الحساب مستخدم بالفعل.")
+        else:
+            kwargs = {"code": code, "name": name, "account_type": account_type}
+            if account_type == "expense" and expense_category:
+                kwargs["expense_category"] = expense_category
+            acc = Account.objects.create(**kwargs)
+            _log_audit(request.user, "create", f"إضافة حساب {acc.code} - {acc.name}", "Account", acc.id, acc.code)
+            messages.success(request, "تمت إضافة الحساب بنجاح.")
+            return redirect("accounts_list")
+    return render(request, "accounting/account_form.html", {"account_types": type_labels, "mode": "add"})
+
+
+@login_required
+def edit_account(request, account_id):
+    acc = get_object_or_404(Account, pk=account_id)
+    type_labels = dict(Account.ACCOUNT_TYPES)
+    if request.method == "POST":
+        code = (request.POST.get("code") or "").strip()
+        name = (request.POST.get("name") or "").strip()
+        account_type = (request.POST.get("account_type") or acc.account_type).strip()
+        if not code or not name:
+            messages.error(request, "يرجى إدخال رقم الحساب واسم الحساب.")
+        elif Account.objects.filter(code=code).exclude(pk=acc.pk).exists():
+            messages.error(request, "رقم الحساب مستخدم بالفعل.")
+        else:
+            acc.code = code
+            acc.name = name
+            acc.account_type = account_type
+            acc.save()
+            _log_audit(request.user, "update", f"تعديل حساب {acc.code} - {acc.name}", "Account", acc.id, acc.code)
+            messages.success(request, "تم تحديث الحساب بنجاح.")
+            return redirect("accounts_list")
+    return render(request, "accounting/account_form.html", {"account": acc, "account_types": type_labels, "mode": "edit"})
+
+
+@login_required
+def delete_account(request, account_id):
+    acc = get_object_or_404(Account, pk=account_id)
+    if request.method == "POST":
+        summary = f"حذف حساب {acc.code} - {acc.name}"
+        acc_id = acc.id
+        acc_code = acc.code
+        acc.delete()
+        _log_audit(request.user, "delete", summary, "Account", acc_id, acc_code)
+        messages.success(request, "تم حذف الحساب.")
+    return redirect("accounts_list")
