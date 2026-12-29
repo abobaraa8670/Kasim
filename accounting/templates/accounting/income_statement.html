@@ -1,551 +1,101 @@
-{% extends 'accounting/base.html' %}
-
-
-
-{% block title %}قائمة الدخل - Kasim<style id="kasim-reports-header-final">
-  .kasim-tb-top-row,
-  .kasim-ledger-top-row,
-  .kasim-is-top-row,
-  .kasim-report-header,
-  .kasim-exact-tb-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 14px !important;
-    width: 100% !important;
-    margin: 0 0 14px 0 !important;
-    padding: 0 !important;
-    float: none !important;
-    clear: both !important;
-  }
-  .kasim-actions-bar,
-  .kasim-actions-bar[dir="ltr"] {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    flex-wrap: nowrap !important;
-    margin: 0 auto 0 0 !important;
-    float: none !important;
-    clear: none !important;
-    order: 2 !important;
-  }
-</style>
-{% endblock %}
-
-{% block page_heading %}{% endblock %}
-
-
-
-{% block extra_head %}
-<style id="kasim-is-top-row-style">
-  .kasim-is-top-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 1rem !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 0 0.75rem 0 !important;
-    flex-wrap: nowrap !important;
-  }
-  .kasim-is-heading-wrap {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.6rem !important;
-    flex: 0 0 auto !important;
-    order: 1 !important;
-  }
-  .kasim-is-heading-wrap img {
-    width: 36px !important;
-    height: 36px !important;
-    object-fit: cover !important;
-    border-radius: 8px !important;
-    flex-shrink: 0 !important;
-  }
-  .kasim-is-top-row .kasim-actions-bar,
-  .kasim-is-top-row .kasim-actions-bar[dir='ltr'],
-  .kasim-is-top-row > .kasim-actions-bar {
-    float: none !important;
-    clear: none !important;
-    order: 0 !important;
-    flex: 0 0 auto !important;
-    width: fit-content !important;
-    max-width: none !important;
-    margin: 0 auto 0 0 !important;
-    margin-right: auto !important;
-    margin-left: 0 !important;
-  }
-  @media (max-width: 768px) {
-    .kasim-is-top-row { flex-wrap: wrap !important; }
-    .kasim-is-top-row .kasim-actions-bar { flex: 0 0 100% !important; margin-right: 0 !important; }
-  }
-  @media print { .kasim-is-top-row { display: none !important; } }
-</style>
-
-
-<style>
-
-    .header {
-
-        display: flex;
-
-        justify-content: space-between;
-
-        align-items: center;
-
-        gap: 12px;
-
-        flex-wrap: wrap;
-
-        margin-bottom: 18px;
-
-    }
-
-    .print-btn {
-
-        background: #0f2942;
-
-        color: #ffffff;
-
-        border: none;
-
-        padding: 8px 18px;
-
-        border-radius: 6px;
-
-        cursor: pointer;
-
-        font-size: 14px;
-
-        font-weight: 600;
-
-    }
-
-    .print-btn:hover { background: #1a3b5c; }
-
-    .is-card {
-
-        background: #ffffff;
-
-        border: 1px solid #e2e8f0;
-
-        border-radius: 10px;
-
-        overflow: hidden;
-
-        margin-bottom: 16px;
-
-    }
-
-    .is-title {
-
-        background: #0f2942;
-
-        color: #ffffff;
-
-        padding: 10px 14px;
-
-        font-weight: 700;
-
-    }
-
-    table.is-table {
-
-        width: 100%;
-
-        border-collapse: collapse;
-
-    }
-
-    table.is-table th,
-
-    table.is-table td {
-
-        padding: 8px 12px;
-
-        border-bottom: 1px solid #e2e8f0;
-
-        font-size: 14px;
-
-    }
-
-    table.is-table th {
-
-        background: #f8fafc;
-
-        color: #334155;
-
-        text-align: right;
-
-    }
-
-    .num {
-
-        direction: ltr;
-
-        unicode-bidi: isolate;
-
-        text-align: left;
-
-        white-space: nowrap;
-
-    }
-
-    .total-row td {
-
-        background: #f1f5f9;
-
-        font-weight: 800;
-
-    }
-
-    @media print {
-
-        .no-print, .print-btn { display: none !important; }
-
-    }
-
-</style>
-
-
-
-{% endblock %}
-
-
-
-{% block content %}
-
-<div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
-
-  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-
-  <a href="{% url 'export_income_statement_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-
-  <a href="{% url 'export_income_statement_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-
-</div></div>
-
-<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-
-  <div>{% if net_income > 0 %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي ربح: {{ net_income|floatformat:2 }}</span>{% elif net_income < 0 %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">صافي خسارة: {{ net_income|floatformat:2 }}</span>{% else %}<span style="background:#e2e8f0;color:#334155;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">متعادل: 0.00</span>{% endif %}</div>
-
-  </div>
-
-
-
-<form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-
-    <label for="date_from">من تاريخ:</label>
-
-    <input id="date_from" type="date" name="date_from" value="{{ date_from }}">
-
-    <label for="date_to">إلى تاريخ:</label>
-
-    <input id="date_to" type="date" name="date_to" value="{{ date_to }}">
-
-    <button type="submit" class="print-btn">تطبيق</button>
-
-</form>
-
-
-
-<div class="is-card">
-
-    <div class="is-title">الإيرادات</div>
-
-    <table class="is-table">
-
-        <thead>
-
-            <tr>
-
-                <th>رمز الحساب</th>
-
-                <th>الحساب</th>
-
-                <th>المبلغ</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for row in revenues %}
-
-            <tr>
-
-                <td>{{ row.code }}</td>
-
-                <td>{{ row.account_name }}</td>
-
-                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            {% empty %}
-
-            <tr><td colspan="3" style="text-align:center;">لا توجد بنود إيرادات.</td></tr>
-
-            {% endfor %}
-
-            <tr class="total-row">
-
-                <td colspan="2">إجمالي الإيرادات</td>
-
-                <td class="num">{{ total_revenue|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-        </tbody>
-
-    </table>
-
-</div>
-
-
-
-<div class="is-card">
-
-    <div class="is-title">تكلفة الإيرادات / المبيعات</div>
-
-    <table class="is-table">
-
-        <thead>
-
-            <tr>
-
-                <th>رمز الحساب</th>
-
-                <th>الحساب</th>
-
-                <th>المبلغ</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for row in cogs_rows %}
-
-            <tr>
-
-                <td>{{ row.code }}</td>
-
-                <td>{{ row.account_name }}</td>
-
-                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            {% empty %}
-
-            <tr><td colspan="3" style="text-align:center;">لا توجد بنود لتكلفة إيرادات.</td></tr>
-
-            {% endfor %}
-
-            <tr class="total-row">
-
-                <td colspan="2">إجمالي تكلفة الإيرادات</td>
-
-                <td class="num">{{ total_cogs|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            <tr class="total-row">
-
-                <td colspan="2">مجمل الربح / الخسارة</td>
-
-                <td class="num">{{ gross_profit|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-        </tbody>
-
-    </table>
-
-</div>
-
-
-
-<div class="is-card">
-
-    <div class="is-title">المصروفات التشغيلية</div>
-
-    <table class="is-table">
-
-        <thead>
-
-            <tr>
-
-                <th>رمز الحساب</th>
-
-                <th>الحساب</th>
-
-                <th>المبلغ</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for row in operating_expense_rows %}
-
-            <tr>
-
-                <td>{{ row.code }}</td>
-
-                <td>{{ row.account_name }}</td>
-
-                <td class="num">{{ row.balance|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            {% empty %}
-
-            <tr><td colspan="3" style="text-align:center;">لا توجد مصروفات تشغيلية.</td></tr>
-
-            {% endfor %}
-
-            <tr class="total-row">
-
-                <td colspan="2">إجمالي المصروفات التشغيلية</td>
-
-                <td class="num">{{ total_operating_expense|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            <tr class="total-row">
-
-                <td colspan="2">إجمالي المصروفات والتكاليف</td>
-
-                <td class="num">{{ total_expense|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-            <tr class="total-row">
-
-                <td colspan="2">صافي الدخل (الربح / الخسارة)</td>
-
-                <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
-
-            </tr>
-
-        </tbody>
-
-    </table>
-
-</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
-<style id="kasim-is-top-row-clean">
-  html body .kasim-content,
-  html body .main-content,
-  html body main {
-    padding-top: 12px !important;
-    overflow-y: visible !important;
-  }
-  html body main .card {
-    padding-top: 12px !important;
-  }
-  html body main .card > .table-wrap {
-    padding-top: 0 !important;
-    margin-top: 0 !important;
-  }
-  html body main .card:has(.kasim-is-top-row) > .top {
-    display: none !important;
-  }
-  html body .kasim-is-top-row,
-  html body .kasim-is-top-row[dir='rtl'] {
+<style id="kasim-tb-parity-lock">
+  .kasim-tb-parity-row {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 16px !important;
     width: 100% !important;
-    max-width: 100% !important;
-    flex-wrap: nowrap !important;
-    margin: 0 0 14px 0 !important;
+    margin: 0 0 16px 0 !important;
     padding: 0 !important;
-    position: static !important;
-    transform: none !important;
+    direction: rtl !important;
+    float: none !important;
+    clear: both !important;
   }
-  html body .kasim-is-top-row > .kasim-is-heading-wrap {
-    order: 1 !important;
+  .kasim-tb-parity-brand {
     display: inline-flex !important;
+    flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
-    flex: 0 0 auto !important;
     margin: 0 !important;
+    order: 1 !important;
+    flex: 0 1 auto !important;
   }
-  html body .kasim-is-top-row .kasim-is-heading-wrap img {
-    width: 38px !important;
-    height: 38px !important;
-    max-width: 38px !important;
-    max-height: 38px !important;
-    object-fit: cover !important;
-    border-radius: 8px !important;
-    display: block !important;
-  }
-  html body .kasim-is-top-row .kasim-is-heading-wrap h2 {
+  .kasim-tb-parity-brand h2,
+  .kasim-tb-parity-brand h1 {
     margin: 0 !important;
-    white-space: nowrap !important;
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.25 !important;
   }
-  html body .kasim-is-top-row > .kasim-actions-bar,
-  html body .kasim-is-top-row > .kasim-actions-bar[dir='ltr'] {
-    order: 0 !important;
+  .kasim-tb-parity-row .kasim-actions-bar {
     display: inline-flex !important;
+    flex-direction: row !important;
     align-items: center !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
+    flex-wrap: nowrap !important;
+    margin: 0 auto 0 0 !important;
+    order: 2 !important;
     flex: 0 0 auto !important;
     width: fit-content !important;
     float: none !important;
     clear: none !important;
-    margin: 0 auto 0 0 !important;
+    position: static !important;
+    direction: ltr !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar .kasim-btn,
+  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
+  .kasim-tb-parity-row .kasim-actions-bar .print-btn,
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
+  .kasim-tb-parity-row .kasim-actions-bar .print-btn {
+    background: #0f3d5e !important;
+    color: #ffffff !important;
+    border: 1px solid #0f3d5e !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
+  .kasim-tb-parity-row .kasim-actions-bar .btn-export-excel {
+    background: #eafaf1 !important;
+    color: #157347 !important;
+    border: 1px solid #198754 !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"],
+  .kasim-tb-parity-row .kasim-actions-bar .btn-export-pdf {
+    background: #fdf2f2 !important;
+    color: #b02a37 !important;
+    border: 1px solid #dc3545 !important;
+  }
+  @media (max-width: 768px) {
+    .kasim-tb-parity-row {
+      flex-wrap: wrap !important;
+    }
+    .kasim-tb-parity-row .kasim-actions-bar {
+      margin-right: 0 !important;
+    }
+  }
+  @media print {
+    .kasim-tb-parity-row {
+      display: none !important;
+    }
   }
 </style>
-<script>
-  (function () {
-    function normalizeHeader() {
-      var row = document.querySelector('.kasim-is-top-row');
-      if (!row) return;
-      var card = row.closest('.card');
-      var topBar = card && card.querySelector(':scope > .top');
-      if (topBar) topBar.style.setProperty('display', 'none', 'important');
-      var wrap = row.querySelector('.kasim-is-heading-wrap');
-      var bar = row.querySelector('.kasim-actions-bar');
-      if (wrap && bar && bar.parentElement !== row) row.appendChild(bar);
-      if (wrap) {
-        var imgs = Array.from(wrap.querySelectorAll('img'));
-        imgs.slice(1).forEach(function (el) { el.remove(); });
-      }
-    }
-    normalizeHeader();
-    window.addEventListener('load', normalizeHeader);
-  })();
-</script>
-<!-- /KASIM_IS_TOP_ROW_FINAL_FIX -->
-{% endblock %}
+{% extends 'accounting/base.html' %}
 
-  </main>
-</div>
 
+
+{% block title %}قائمة الدخل - Kasim{% endblock %}

@@ -1,254 +1,102 @@
+<style id="kasim-tb-parity-lock">
+  .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100% !important;
+    margin: 0 0 16px 0 !important;
+    padding: 0 !important;
+    direction: rtl !important;
+    float: none !important;
+    clear: both !important;
+  }
+  .kasim-tb-parity-brand {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    order: 1 !important;
+    flex: 0 1 auto !important;
+  }
+  .kasim-tb-parity-brand h2,
+  .kasim-tb-parity-brand h1 {
+    margin: 0 !important;
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.25 !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    margin: 0 auto 0 0 !important;
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    width: fit-content !important;
+    float: none !important;
+    clear: none !important;
+    position: static !important;
+    direction: ltr !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar .kasim-btn,
+  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
+  .kasim-tb-parity-row .kasim-actions-bar .print-btn,
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
+  .kasim-tb-parity-row .kasim-actions-bar .print-btn {
+    background: #0f3d5e !important;
+    color: #ffffff !important;
+    border: 1px solid #0f3d5e !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
+  .kasim-tb-parity-row .kasim-actions-bar .btn-export-excel {
+    background: #eafaf1 !important;
+    color: #157347 !important;
+    border: 1px solid #198754 !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"],
+  .kasim-tb-parity-row .kasim-actions-bar .btn-export-pdf {
+    background: #fdf2f2 !important;
+    color: #b02a37 !important;
+    border: 1px solid #dc3545 !important;
+  }
+  @media (max-width: 768px) {
+    .kasim-tb-parity-row {
+      flex-wrap: wrap !important;
+    }
+    .kasim-tb-parity-row .kasim-actions-bar {
+      margin-right: 0 !important;
+    }
+  }
+  @media print {
+    .kasim-tb-parity-row {
+      display: none !important;
+    }
+  }
+</style>
 {% extends 'accounting/base.html' %}
 
 
 
 
-{% block title %}ملخص الأرصدة المالية - Kasim<style id="kasim-reports-header-final">
-  .kasim-tb-top-row,
-  .kasim-ledger-top-row,
-  .kasim-is-top-row,
-  .kasim-report-header,
-  .kasim-exact-tb-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 14px !important;
-    width: 100% !important;
-    margin: 0 0 14px 0 !important;
-    padding: 0 !important;
-    float: none !important;
-    clear: both !important;
-  }
-  .kasim-actions-bar,
-  .kasim-actions-bar[dir="ltr"] {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    flex-wrap: nowrap !important;
-    margin: 0 auto 0 0 !important;
-    float: none !important;
-    clear: none !important;
-    order: 2 !important;
-  }
-</style>
-{% endblock %}
-{% block page_heading %}ملخص الأرصدة المالية{% endblock %}
-
-{% block extra_head %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<style>
-    .summary-toolbar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 12px;
-    }
-    .print-btn {
-        background: #0f2942;
-        color: #ffffff;
-        border: none;
-        padding: 8px 18px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-    }
-    .print-btn:hover { background: #1a3b5c; }
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-    .summary-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 12px 14px;
-    }
-    .summary-label {
-        color: #64748b;
-        font-size: 13px;
-        margin-bottom: 4px;
-    }
-    .summary-value {
-        font-size: 19px;
-        font-weight: 800;
-        color: #0f172a;
-        direction: ltr;
-        unicode-bidi: isolate;
-        text-align: left;
-    }
-    .chart-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 14px;
-        height: 360px;
-    }
-    @media print {
-        @page {
-            size: A4 landscape;
-            margin: 10mm;
-        }
-        .kasim-sidebar,
-        .sidebar,
-        nav,
-        aside,
-        .no-print,
-        .print-btn,
-        button {
-            display: none !important;
-        }
-        .summary-grid {
-            grid-template-columns: repeat(3, 1fr) !important;
-        }
-        .summary-box,
-        .chart-box {
-            box-shadow: none !important;
-            border: 1px solid #cbd5e1 !important;
-            break-inside: avoid;
-            page-break-inside: avoid;
-        }
-        .chart-box {
-            height: 290px !important;
-        }
-    }
-</style>
-
-
-{% endblock %}
-
-{% block content %}
-<div class="no-print kasim-actions-bar mb-3" dir="ltr"><button type="button" class="kasim-btn btn-print" onclick="window.print()">طباعة</button><a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير Excel</a><a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير PDF</a></div></div>
-
-
-
-<div class="summary-grid">
-    <div class="summary-box">
-        <div class="summary-label">إجمالي الأصول</div>
-        <div class="summary-value" style="color:#0369a1;">{{ total_assets|default:"0.00"|floatformat:2 }}</div>
-    </div>
-    <div class="summary-box">
-        <div class="summary-label">إجمالي الخصوم</div>
-        <div class="summary-value" style="color:#b45309;">{{ total_liabilities|default:"0.00"|floatformat:2 }}</div>
-    </div>
-    <div class="summary-box">
-        <div class="summary-label">حقوق الملكية</div>
-        <div class="summary-value" style="color:#4338ca;">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</div>
-    </div>
-    <div class="summary-box">
-        <div class="summary-label">إجمالي الإيرادات</div>
-        <div class="summary-value" style="color:#15803d;">{{ total_revenue|default:"0.00"|floatformat:2 }}</div>
-    </div>
-    <div class="summary-box">
-        <div class="summary-label">إجمالي المصروفات</div>
-        <div class="summary-value" style="color:#b91c1c;">{{ total_expense|default:"0.00"|floatformat:2 }}</div>
-    </div>
-    <div class="summary-box">
-        <div class="summary-label">صافي الدخل</div>
-        <div class="summary-value">{{ net_income|default:"0.00"|floatformat:2 }}</div>
-    </div>
-</div>
-
-<div class="chart-box">
-    <canvas id="financialSummaryChart"></canvas>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-(function () {
-    const canvas = document.getElementById('financialSummaryChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    const toNum = (txt) => {
-        const cleaned = String(txt || '0')
-            .replace(/\s+/g, '')
-            .replace(/,/g, '')
-            .replace(/[^\d.-]/g, '');
-        const val = parseFloat(cleaned);
-        return Number.isFinite(val) ? val : 0;
-    };
-
-    const cards = Array.from(document.querySelectorAll('.summary-value'));
-    const totals = [
-        toNum(cards[0]?.textContent),
-        toNum(cards[1]?.textContent),
-        toNum(cards[2]?.textContent),
-        toNum(cards[3]?.textContent),
-        toNum(cards[4]?.textContent),
-        toNum(cards[5]?.textContent),
-    ];
-
-    new Chart(canvas, {
-        type: 'bar',
-        data: {
-            labels: ['الأصول', 'الخصوم', 'حقوق الملكية', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
-            datasets: [{
-                label: 'القيمة',
-                data: totals,
-                backgroundColor: ['#0284c7', '#d97706', '#4f46e5', '#16a34a', '#dc2626', '#0f172a'],
-                borderRadius: 6,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } },
-        },
-    });
-})();
-</script>
-{% endblock %}
-
-
-
-
-
-
-
-
-<style id="kasim-print-unified">
-main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
-.kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
-.kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
-.kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
-.kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}
-@media print {
-  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
-  .btn-export-excel, .btn-export-pdf {
-    display: none !important;
-    visibility: hidden !important;
-  }
-}
-</style>
-
-<style id="kasim-print-hide-bars">
-@media print {
-  .kasim-actions-bar,
-  .no-print,
-  .btn-print,
-  .print-btn,
-  .btn-export-excel,
-  .btn-export-pdf,
-  #kasim-excel-export-btn,
-  a[href*="export"],
-  button[onclick*="print"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    position: static !important;
-  }
-}
-</style>
-
-
-﻿
+{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
