@@ -7,7 +7,7 @@
 {% block page_heading %}ملخص الأرصدة المالية{% endblock %}
 
 {% block extra_head %}
-<style id="kasim-actions-right-default">
+<style id="kasim-actions-left-locked">
   .kasim-is-top-row,
   .kasim-ledger-top-row,
   main .card > .top {
@@ -21,18 +21,21 @@
   .kasim-actions-bar,
   .kasim-is-top-row > .kasim-actions-bar,
   .kasim-ledger-top-row > .kasim-actions-bar,
-  main .card > .top .kasim-actions-bar {
+  main .card > .top .kasim-actions-bar,
+  html body .kasim-actions-bar {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
     flex-wrap: nowrap !important;
-    float: right !important;
-    margin-left: auto !important;
-    margin-right: 0 !important;
-    margin-inline-start: auto !important;
-    margin-inline-end: 0 !important;
-    order: 2 !important;
+    float: none !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: auto !important;
+    order: 99 !important;
+    align-self: flex-start !important;
   }
   .kasim-actions-bar .kasim-btn {
     display: inline-flex !important;
