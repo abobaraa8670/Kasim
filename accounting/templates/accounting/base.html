@@ -15,6 +15,36 @@
     {% endif %}
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     {% block extra_head %}{% endblock %}
+<style id="kasim-base-parity-lock">
+  .kasim-shell,
+  .kasim-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+  }
+  html[dir="rtl"] .kasim-shell > .kasim-sidebar,
+  html[dir="rtl"] .kasim-shell > aside,
+  html[dir="rtl"] .kasim-shell > .no-print:first-child {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+  }
+  html[dir="rtl"] .kasim-shell > main.kasim-content,
+  html[dir="rtl"] .kasim-layout > main.kasim-content {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  @media print {
+    .kasim-shell > .kasim-sidebar,
+    .kasim-shell > aside,
+    .kasim-actions-bar,
+    .no-print { display: none !important; }
+    main.kasim-content { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  }
+</style>
+
 </head>
 <body class="kasim-body">
     {% block page_shell %}

@@ -85,13 +85,9 @@
 
 {% extends 'accounting/base.html' %}
 
-
-
 {% block title %}قائمة الدخل - Kasim{% endblock %}
 
 {% block page_heading %}{% endblock %}
-
-
 
 {% block extra_head %}
 <style id="kasim-is-top-row-style">
@@ -139,7 +135,6 @@
   }
   @media print { .kasim-is-top-row { display: none !important; } }
 </style>
-
 
 <style>
 
@@ -265,10 +260,6 @@
 
 </style>
 
-
-
-
-
 <style id="kasim-reports-header-final">
   .kasim-layout,
   .kasim-content,
@@ -315,8 +306,6 @@
 </style>
 {% endblock %}
 
-
-
 {% block content %}
 
 <div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
@@ -335,8 +324,6 @@
 
   </div>
 
-
-
 <form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
 
     <label for="date_from">من تاريخ:</label>
@@ -350,8 +337,6 @@
     <button type="submit" class="print-btn">تطبيق</button>
 
 </form>
-
-
 
 <div class="is-card">
 
@@ -406,8 +391,6 @@
     </table>
 
 </div>
-
-
 
 <div class="is-card">
 
@@ -470,8 +453,6 @@
     </table>
 
 </div>
-
-
 
 <div class="is-card">
 
@@ -542,20 +523,6 @@
     </table>
 
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- KASIM_IS_TOP_ROW_FINAL_FIX -->
 <style id="kasim-is-top-row-clean">

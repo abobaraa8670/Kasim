@@ -85,9 +85,6 @@
 
 {% extends 'accounting/base.html' %}
 
-
-
-
 {% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
 {% block page_heading %}ملخص الأرصدة المالية{% endblock %}
 
@@ -172,9 +169,6 @@
     }
 </style>
 
-
-
-
 <style id="kasim-reports-header-final">
   .kasim-layout,
   .kasim-content,
@@ -223,8 +217,6 @@
 
 {% block content %}
 <div class="no-print kasim-actions-bar mb-3" dir="ltr"><button type="button" class="kasim-btn btn-print" onclick="window.print()">طباعة</button><a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير Excel</a><a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير PDF</a></div></div>
-
-
 
 <div class="summary-grid">
     <div class="summary-box">
@@ -305,13 +297,6 @@
 </script>
 {% endblock %}
 
-
-
-
-
-
-
-
 <style id="kasim-print-unified">
 main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
 .kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
@@ -350,6 +335,5 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
   }
 }
 </style>
-
 
 ﻿
