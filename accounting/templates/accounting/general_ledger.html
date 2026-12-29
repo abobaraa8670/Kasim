@@ -1,3 +1,62 @@
+<style id="kasim-left-actions-final">
+  .kasim-actions-bar,
+  .kasim-is-top-row .kasim-actions-bar,
+  .kasim-ledger-top-row .kasim-actions-bar,
+  html body .kasim-actions-bar,
+  html body .kasim-is-top-row > .kasim-actions-bar,
+  html body main .card > .top .kasim-actions-bar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    float: none !important;
+    order: -1 !important;
+    margin-right: auto !important;
+    margin-left: 0 !important;
+  }
+  .kasim-actions-bar .kasim-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
+  .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
+  .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
+</style>
+<style id="kasim-ledger-top-fix-v4">
+  html, body, .kasim-layout, .kasim-content, .main, .page-shell {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .kasim-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    min-height: auto !important;
+  }
+  .kasim-layout > .kasim-sidebar,
+  .kasim-layout > aside {
+    order: 0 !important;
+    flex: 0 0 260px !important;
+    width: 260px !important;
+  }
+  .kasim-layout > .kasim-content,
+  .kasim-layout > .main {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-top: 12px !important;
+  }
+  .kasim-ledger-top-row, .card, .header { margin-top: 0 !important; }
+</style>
 <style id="kasim-left-actions-guard">
   .kasim-actions-bar,
   .kasim-is-top-row .kasim-actions-bar,
@@ -32,37 +91,6 @@
   .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
   .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
   .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
-</style>
-<style id="kasim-ledger-top-fix-v3">
-  html, body { margin-top: 0 !important; padding-top: 0 !important; }
-  html[dir="rtl"] .kasim-layout,
-  html[dir="ltr"] .kasim-layout,
-  .kasim-layout {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-  html[dir="rtl"] .kasim-layout > aside.kasim-sidebar,
-  .kasim-layout > aside.kasim-sidebar {
-    order: 0 !important;
-    flex: 0 0 260px !important;
-    width: 260px !important;
-    max-width: 260px !important;
-  }
-  html[dir="rtl"] .kasim-layout > .kasim-content,
-  html[dir="rtl"] .kasim-layout > .main,
-  .kasim-layout > .kasim-content,
-  .kasim-layout > .main {
-    order: 1 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    margin-top: 0 !important;
-    padding-top: 16px !important;
-    align-self: flex-start !important;
-  }
-  .kasim-ledger-top-row, .card, .header { margin-top: 0 !important; }
 </style>
 {% load i18n static %}
 ﻿<!DOCTYPE html>

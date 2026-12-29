@@ -1,16 +1,45 @@
 {% extends 'accounting/base.html' %}
 
-{% block header_actions %}<div class="no-print kasim-actions-bar" dir="ltr">
-  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div>{% endblock %}
+
 
 
 {% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
 {% block page_heading %}ملخص الأرصدة المالية{% endblock %}
 
 {% block extra_head %}
+<style id="kasim-left-actions-final">
+  .kasim-actions-bar,
+  .kasim-is-top-row .kasim-actions-bar,
+  .kasim-ledger-top-row .kasim-actions-bar,
+  html body .kasim-actions-bar,
+  html body .kasim-is-top-row > .kasim-actions-bar,
+  html body main .card > .top .kasim-actions-bar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    float: none !important;
+    order: -1 !important;
+    margin-right: auto !important;
+    margin-left: 0 !important;
+  }
+  .kasim-actions-bar .kasim-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 14px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  .kasim-actions-bar .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
+  .kasim-actions-bar a[href*="export/excel"] { background: #15803d !important; color: #fff !important; border: 1px solid #15803d !important; }
+  .kasim-actions-bar a[href*="export/pdf"] { background: #b91c1c !important; color: #fff !important; border: 1px solid #b91c1c !important; }
+</style>
 <style id="kasim-left-actions-guard">
   .kasim-actions-bar,
   .kasim-is-top-row .kasim-actions-bar,
@@ -128,6 +157,7 @@
 {% endblock %}
 
 {% block content %}
+<div class="no-print kasim-actions-bar mb-3" dir="ltr"><button type="button" class="kasim-btn btn-print" onclick="window.print()">طباعة</button><a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير Excel</a><a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير PDF</a></div>
 
 
 
