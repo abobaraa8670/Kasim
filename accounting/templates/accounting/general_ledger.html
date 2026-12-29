@@ -125,6 +125,24 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 
   <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
 <style id="kasim-tb-parity-lock">
+  .kasim-gl-shell {
+    display: flex !important;
+    align-items: flex-start !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    direction: rtl !important;
+  }
+  .kasim-gl-shell > .no-print {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+  }
+  .kasim-gl-shell > main.main {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin-top: 0 !important;
+    padding-top: 16px !important;
+  }
   .kasim-tb-parity-row {
     display: flex !important;
     flex-direction: row !important;
@@ -133,97 +151,24 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     gap: 16px !important;
     width: 100% !important;
     margin: 0 0 16px 0 !important;
-    padding: 0 !important;
     direction: rtl !important;
-    float: none !important;
-    clear: both !important;
   }
   .kasim-tb-parity-brand {
     display: inline-flex !important;
-    flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
-    margin: 0 !important;
     order: 1 !important;
-    flex: 0 1 auto !important;
-  }
-  .kasim-tb-parity-brand h2,
-  .kasim-tb-parity-brand h1 {
-    margin: 0 !important;
-    font-size: 1.5rem !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
-    line-height: 1.25 !important;
   }
   .kasim-tb-parity-row .kasim-actions-bar {
     display: inline-flex !important;
-    flex-direction: row !important;
     align-items: center !important;
-    justify-content: flex-start !important;
     gap: 8px !important;
-    flex-wrap: nowrap !important;
-    margin: 0 auto 0 0 !important;
     order: 2 !important;
-    flex: 0 0 auto !important;
-    width: fit-content !important;
-    float: none !important;
-    clear: none !important;
-    position: static !important;
+    margin: 0 auto 0 0 !important;
     direction: ltr !important;
   }
-  .kasim-tb-parity-row .kasim-actions-bar .kasim-btn,
-  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
-  .kasim-tb-parity-row .kasim-actions-bar .print-btn,
-  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
-  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"] {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 7px 14px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    line-height: 1.2 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    cursor: pointer !important;
-  }
-  .kasim-tb-parity-row .kasim-actions-bar .btn-print,
-  .kasim-tb-parity-row .kasim-actions-bar .print-btn {
-    background: #0f3d5e !important;
-    color: #ffffff !important;
-    border: 1px solid #0f3d5e !important;
-  }
-  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/excel"],
-  .kasim-tb-parity-row .kasim-actions-bar .btn-export-excel {
-    background: #eafaf1 !important;
-    color: #157347 !important;
-    border: 1px solid #198754 !important;
-  }
-  .kasim-tb-parity-row .kasim-actions-bar a[href*="export/pdf"],
-  .kasim-tb-parity-row .kasim-actions-bar .btn-export-pdf {
-    background: #fdf2f2 !important;
-    color: #b02a37 !important;
-    border: 1px solid #dc3545 !important;
-  }
-  @media (max-width: 768px) {
-    .kasim-tb-parity-row {
-      flex-wrap: wrap !important;
-    }
-    .kasim-tb-parity-row .kasim-actions-bar {
-      margin-right: 0 !important;
-    }
-  }
-  @media print {
-    .kasim-tb-parity-row {
-      display: none !important;
-    }
-  }
-
-  .kasim-gl-shell { direction: rtl !important; display: flex !important; align-items: flex-start !important; width: 100% !important; }
-  .kasim-gl-shell > .no-print { order: 2 !important; flex: 0 0 auto !important; }
-  .kasim-gl-shell > main.main { order: 1 !important; flex: 1 1 auto !important; min-width: 0 !important; }
 </style>
+
 </head>
 <body>
 <div class="kasim-gl-shell" style="display:flex;align-items:flex-start;min-height:100vh;width:100%;">
