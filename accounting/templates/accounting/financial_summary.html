@@ -1,5 +1,9 @@
 <style id="kasim-tb-parity-lock">
-  .kasim-report-shell {
+  .kasim-report-shell,
+  body > .layout,
+  body > .wrapper,
+  body > .container-fluid,
+  body > .d-flex {
     display: flex !important;
     flex-direction: row !important;
     align-items: flex-start !important;
@@ -8,13 +12,19 @@
     direction: rtl !important;
   }
   .kasim-report-shell > .no-print,
-  .kasim-report-shell > .kasim-sidebar-wrap {
+  .kasim-report-shell > .kasim-sidebar-wrap,
+  .kasim-report-shell > aside,
+  .kasim-report-shell > nav,
+  body > .layout > .sidebar,
+  body > .layout > aside {
     order: 2 !important;
     flex: 0 0 auto !important;
   }
   .kasim-report-shell > main,
   .kasim-report-shell > .main,
-  .kasim-report-shell > .kasim-content {
+  .kasim-report-shell > .kasim-content,
+  body > .layout > main,
+  body > .layout > .main {
     order: 1 !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
