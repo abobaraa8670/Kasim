@@ -124,6 +124,36 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 </style>
 
   <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
+<style id="kasim-reports-header-final">
+  .kasim-tb-top-row,
+  .kasim-ledger-top-row,
+  .kasim-is-top-row,
+  .kasim-report-header,
+  .kasim-exact-tb-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    width: 100% !important;
+    margin: 0 0 14px 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    clear: both !important;
+  }
+  .kasim-actions-bar,
+  .kasim-actions-bar[dir="ltr"] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    margin: 0 auto 0 0 !important;
+    float: none !important;
+    clear: none !important;
+    order: 2 !important;
+  }
+</style>
 </head>
 <body>
 <div class="no-print">

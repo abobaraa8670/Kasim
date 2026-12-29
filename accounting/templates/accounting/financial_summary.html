@@ -3,7 +3,37 @@
 
 
 
-{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
+{% block title %}ملخص الأرصدة المالية - Kasim<style id="kasim-reports-header-final">
+  .kasim-tb-top-row,
+  .kasim-ledger-top-row,
+  .kasim-is-top-row,
+  .kasim-report-header,
+  .kasim-exact-tb-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    width: 100% !important;
+    margin: 0 0 14px 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    clear: both !important;
+  }
+  .kasim-actions-bar,
+  .kasim-actions-bar[dir="ltr"] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    margin: 0 auto 0 0 !important;
+    float: none !important;
+    clear: none !important;
+    order: 2 !important;
+  }
+</style>
+{% endblock %}
 {% block page_heading %}ملخص الأرصدة المالية{% endblock %}
 
 {% block extra_head %}
@@ -88,49 +118,6 @@
 </style>
 
 
-<style id="kasim-single-header-v8">
-  .kasim-exact-tb-row .kasim-exact-brand {
-    display: none !important;
-  }
-  .kasim-exact-tb-row,
-  .kasim-tb-top-row,
-  .kasim-is-top-row,
-  .kasim-ledger-top-row,
-  main .card > .top {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    width: 100% !important;
-    min-height: 0 !important;
-    margin: 0 0 12px 0 !important;
-    padding: 0 !important;
-    position: static !important;
-    float: none !important;
-    clear: both !important;
-  }
-  .kasim-exact-tb-row .kasim-actions-bar,
-  .kasim-tb-top-row .kasim-actions-bar,
-  .kasim-is-top-row .kasim-actions-bar,
-  .kasim-ledger-top-row .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin: 0 auto 0 0 !important;
-    float: none !important;
-    clear: none !important;
-    order: 2 !important;
-  }
-  .kasim-layout,
-  .kasim-content,
-  main,
-  .card {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-</style>
 {% endblock %}
 
 {% block content %}
