@@ -1,34 +1,27 @@
-<style id="kasim-force-left-v6">
-  .kasim-actions-bar,
-  html body .kasim-actions-bar,
-  html body .kasim-is-top-row .kasim-actions-bar,
-  html body .kasim-ledger-top-row .kasim-actions-bar,
-  html body main .card > .top .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    flex-wrap: nowrap !important;
-    float: left !important;
-    clear: both !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    margin-inline-start: 0 !important;
-    margin-inline-end: auto !important;
-    order: -99 !important;
-    width: fit-content !important;
-    max-width: 100% !important;
-  }
+<style id="kasim-actions-left-clean">
   .kasim-is-top-row,
   .kasim-ledger-top-row,
   main .card > .top {
     display: flex !important;
-    flex-direction: row-reverse !important;
+    flex-direction: row !important;
     justify-content: space-between !important;
     align-items: center !important;
     flex-wrap: wrap !important;
     gap: 12px !important;
+  }
+  .kasim-actions-bar,
+  .kasim-is-top-row > .kasim-actions-bar,
+  .kasim-ledger-top-row > .kasim-actions-bar,
+  main .card > .top .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    float: none !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    order: -1 !important;
   }
   .kasim-actions-bar .kasim-btn {
     display: inline-flex !important;
