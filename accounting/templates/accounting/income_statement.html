@@ -85,7 +85,36 @@
 
 {% extends 'accounting/base.html' %}
 
-{% block title %}قائمة الدخل - Kasim{% endblock %}
+{% block title %}قائمة الدخل - Kasim<style id="kasim-income-header-lock">
+  .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 16px !important;
+    direction: rtl !important;
+  }
+  .kasim-tb-parity-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: auto !important;
+    flex-shrink: 0 !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+
+{% endblock %}
 
 {% block page_heading %}{% endblock %}
 
