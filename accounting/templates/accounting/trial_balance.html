@@ -1,34 +1,54 @@
-<style id="kasim-actions-left-locked">
+<style id="kasim-report-header-unified">
+  .kasim-report-header,
   .kasim-is-top-row,
   .kasim-ledger-top-row,
   main .card > .top {
     display: flex !important;
     flex-direction: row !important;
-    justify-content: space-between !important;
     align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
     flex-wrap: wrap !important;
-    gap: 12px !important;
+    width: 100% !important;
+  }
+  .kasim-report-brand,
+  .kasim-is-heading-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    order: 1 !important;
+    margin: 0 !important;
+    float: none !important;
+  }
+  .kasim-report-brand img,
+  .kasim-is-heading-wrap img,
+  .kasim-page-logo {
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    border-radius: 6px !important;
   }
   .kasim-actions-bar,
+  .kasim-report-header > .kasim-actions-bar,
   .kasim-is-top-row > .kasim-actions-bar,
   .kasim-ledger-top-row > .kasim-actions-bar,
-  main .card > .top .kasim-actions-bar,
-  html body .kasim-actions-bar {
+  main .card > .top .kasim-actions-bar {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
     gap: 8px !important;
     flex-wrap: nowrap !important;
+    order: 2 !important;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
     float: none !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    margin-inline-start: 0 !important;
-    margin-inline-end: auto !important;
-    order: 99 !important;
-    align-self: flex-start !important;
+    width: auto !important;
   }
-  .kasim-actions-bar .kasim-btn {
+  .kasim-actions-bar .kasim-btn,
+  .kasim-actions-bar a[href*="export/excel"],
+  .kasim-actions-bar a[href*="export/pdf"],
+  .kasim-actions-bar .btn-print {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
