@@ -9,7 +9,7 @@
 
 
 {% block extra_head %}
-<style id="kasim-actions-left-clean">
+<style id="kasim-actions-right-default">
   .kasim-is-top-row,
   .kasim-ledger-top-row,
   main .card > .top {
@@ -29,10 +29,12 @@
     align-items: center !important;
     gap: 8px !important;
     flex-wrap: nowrap !important;
-    float: none !important;
-    margin-left: 0 !important;
-    margin-right: auto !important;
-    order: -1 !important;
+    float: right !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: 0 !important;
+    order: 2 !important;
   }
   .kasim-actions-bar .kasim-btn {
     display: inline-flex !important;
