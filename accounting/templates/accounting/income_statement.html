@@ -85,36 +85,7 @@
 
 {% extends 'accounting/base.html' %}
 
-{% block title %}قائمة الدخل - Kasim<style id="kasim-income-header-lock">
-  .kasim-tb-parity-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    gap: 16px !important;
-    direction: rtl !important;
-  }
-  .kasim-tb-parity-brand {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    margin-inline-start: 0 !important;
-    margin-inline-end: auto !important;
-    flex-shrink: 0 !important;
-  }
-  .kasim-tb-parity-row .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin: 0 !important;
-    margin-inline-start: auto !important;
-    flex-shrink: 0 !important;
-  }
-</style>
-
-{% endblock %}
+{% block title %}قائمة الدخل - Kasim{% endblock %}
 
 {% block page_heading %}{% endblock %}
 
@@ -336,6 +307,34 @@
 {% endblock %}
 
 {% block content %}
+<style id="kasim-income-header-lock">
+  .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 16px !important;
+    direction: ltr !important;
+  }
+  .kasim-tb-parity-row .kasim-tb-parity-brand {
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    order: 1 !important;
+  }
+  .kasim-tb-parity-row .kasim-actions-bar {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    order: 2 !important;
+  }
+</style>
+
 
 <div class="kasim-is-top-row" dir="rtl"><div class="kasim-is-heading-wrap"><img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo"><h2 style="margin:0;">قائمة الدخل</h2></div><div class="no-print kasim-actions-bar" dir="ltr">
 
