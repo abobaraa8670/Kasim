@@ -219,6 +219,10 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
       display: none !important;
     }
   }
+
+  .kasim-gl-shell { direction: rtl !important; display: flex !important; align-items: flex-start !important; width: 100% !important; }
+  .kasim-gl-shell > .no-print { order: 1 !important; flex: 0 0 auto !important; }
+  .kasim-gl-shell > main.main { order: 2 !important; flex: 1 1 auto !important; min-width: 0 !important; }
 </style>
 </head>
 <body>
@@ -227,92 +231,7 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="main" style="flex:1 1 auto;min-width:0;margin-top:0;padding-top:16px;">
-<div class="kasim-tb-parity-row" dir="rtl"><div class="kasim-tb-parity-brand"><div class="card">
-            
-
-            <div class="print-meta">
-                <span><strong>النظام:</strong> KASIM المحاسبي</span>
-                <span><strong>الفترة:</strong> {% if date_from or date_to %}{{ date_from|default:"البداية" }} إلى {{ date_to|default:"النهاية" }}{% else %}كامل الفترة{% endif %}</span>
-                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
-            </div>
-
-            {% if messages %}
-            <div class="alerts no-print">
-                {% for message in messages %}
-                <div class="alert">{{ message }}</div>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <form method="get" class="filters no-print">
-                <div>
-                    <label for="account">الحساب</label>
-                    <select id="account" name="account">
-                        <option value="">كل الحسابات</option>
-                        {% for acc in accounts %}
-                        <option value="{{ acc.id }}" {% if selected_account and acc.id == selected_account.id %}selected{% endif %}>
-                            {{ acc.code }} - {{ acc.name }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label for="date_from">من تاريخ</label>
-                    <input id="date_from" type="date" name="date_from" value="{{ date_from|default:'' }}">
-                </div>
-                <div>
-                    <label for="date_to">إلى تاريخ</label>
-                    <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
-                </div>
-                <button type="submit" class="btn">عرض</button>
-                <a href="{% url 'general_ledger' %}" class="btn btn-outline">إعادة تعيين</a>
-            </form>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width:13%;">التاريخ</th>
-                        <th style="width:12%;">المرجع</th>
-                        <th style="width:33%;">البيان</th>
-                        <th style="width:14%;">مدين</th>
-                        <th style="width:14%;">دائن</th>
-                        <th style="width:14%;">الرصيد التراكمي</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in ledger_rows %}
-                    <tr>
-                        <td class="num">{{ row.line.entry.date|date:"Y-m-d"|default:row.line.entry.date }}</td>
-                        <td>{{ row.line.entry.reference|default:"-" }}</td>
-                        <td>{{ row.line.entry.description|default:"-" }}</td>
-                        <td class="num">{{ row.line.debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.line.credit|default:"0.00" }}</td>
-                        <td class="num">{{ row.balance|default:"0.00" }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">
-                            {% if selected_account %}لا توجد حركات لهذا الحساب.{% else %}اختر حساباً ثم اضغط عرض لاستعراض الحركات.{% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="3">الإجمالي / الرصيد الختامي</td>
-                        <td class="num">{{ total_debit|default:"0.00" }}</td>
-                        <td class="num">{{ total_credit|default:"0.00" }}</td>
-                        <td class="num">{{ ending_balance|default:"0.00" }}</td>
-                    </tr>
-                </tfoot>
-            </table>
-
-            <div class="print-footer">
-                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
-                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
-            </div>
-        </div>
-    </main>
+</main>
     </div>
 <style id="kasim-print-hide-bars">
 @media print {
