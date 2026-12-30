@@ -227,4 +227,63 @@
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
   <div>
     {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
-      <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:
+      <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>
+    {% else %}
+      <span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <label for="as_of">كما في تاريخ:</label>
+  <input id="as_of" type="date" name="as_of" value="{{ as_of }}">
+  <button type="submit" class="print-btn">تطبيق</button>
+</form>
+
+<div class="bs-grid">
+  <div class="bs-card">
+    <div class="bs-card-title">الأصول</div>
+    <table class="bs-table">
+      <thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
+      <tbody>
+        {% for item in assets %}
+        <tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;">لا توجد أصول مسجلة.</td></tr>
+        {% endfor %}
+        <tr class="total-row"><td colspan="2">إجمالي الأصول</td><td class="num">{{ total_assets|default:"0.00"|floatformat:2 }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div class="bs-card">
+      <div class="bs-card-title">الخصوم</div>
+      <table class="bs-table">
+        <thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
+        <tbody>
+          {% for item in liabilities %}
+          <tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" style="text-align:center;">لا توجد خصوم مسجلة.</td></tr>
+          {% endfor %}
+          <tr class="total-row"><td colspan="2">إجمالي الخصوم</td><td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="bs-card">
+      <div class="bs-card-title">حقوق الملكية</div>
+      <table class="bs-table">
+        <thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>الرصيد</th></tr></thead>
+        <tbody>
+          {% for item in equity %}
+          <tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td></tr>
+          {% endfor %}
+          <tr><td>—</td><td>صافي الدخل / نتيجة الفترة الحالية</td><td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td></tr>
+          <tr class="total-row"><td colspan="2">إجمالي حقوق الملكية (شامل النتيجة)</td><td class="num">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</td></tr>
+          <tr class="total-row"><td colspan="2">إجمالي الخصوم وحقوق الملكية</td><td class="num">{{ total_liabilities_and_equity|default:"0.00"|floatformat:2 }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
