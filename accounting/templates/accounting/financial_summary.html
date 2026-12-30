@@ -1,3 +1,4 @@
+{% load static %}
 <style id="kasim-tb-parity-lock">
   .kasim-report-shell,
   body > .layout,
@@ -89,7 +90,7 @@
 {% block page_heading %}{% endblock %}
 
 {% block extra_head %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'accounting/vendor/chart.4.4.3.umd.min.js' %}"></script>
 <style>
     .summary-toolbar {
         display: flex;
