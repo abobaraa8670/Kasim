@@ -48,7 +48,7 @@
 
             <div class="card page-card border-0">
                 <div class="card-body p-4">
-                    <form method="post" class="row g-3">
+                    <form method="post" class="row g-3" id="fixed-asset-form">
                         {% csrf_token %}
 
                         <div class="col-md-4">
@@ -213,6 +213,40 @@
     display: block !important;
     height: auto !important;
     min-height: 0 !important;
+  }
+</style>
+
+<style id="kasim-asset-form-grid-fix">
+  #fixed-asset-form.row,
+  form[method="post"]:has([name="cost"]) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #fixed-asset-form > [class*="col-"],
+  form[method="post"]:has([name="cost"]) > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+  #fixed-asset-form > .col-md-6 {
+    grid-column: span 2;
+  }
+  #fixed-asset-form > .col-12 {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 900px) {
+    #fixed-asset-form.row,
+    form[method="post"]:has([name="cost"]) {
+      grid-template-columns: 1fr !important;
+    }
+    #fixed-asset-form > .col-md-6,
+    #fixed-asset-form > .col-12 {
+      grid-column: auto;
+    }
   }
 </style>
 
