@@ -90,6 +90,37 @@
 {% block page_heading %}{% endblock %}
 
 {% block extra_head %}
+
+<style id="kasim-global-print-fix">
+  @media print {
+    .sidebar, .kasim-sidebar, .kasim-sidebar-wrap,
+    .top-navbar, .navbar, .lang-switcher, .no-print,
+    aside, nav, header, footer {
+      display: none !important;
+    }
+    html, body, .kasim-report-shell, .kasim-layout,
+    .kasim-content, .main-content, .content-wrapper,
+    main, .main, .container, .container-fluid {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      height: auto !important;
+      background: #ffffff !important;
+    }
+    table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    tr, .total-row, .card, .bs-card {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+  }
+</style>
+
 <style id="kasim-is-top-row-style">
   .kasim-is-top-row {
     display: flex !important;
