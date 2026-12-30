@@ -1,38 +1,6 @@
 {% extends 'accounting/base.html' %}
 
 {% block title %}الميزانية العمومية - Kasim
-<style id="kasim-bs-print-hard">
-  @media print {
-    body * { visibility: hidden; }
-    .bs-grid, .bs-grid *, .kasim-bs-heading-wrap, .kasim-bs-heading-wrap * {
-      visibility: visible;
-    }
-    .no-print, .kasim-actions-bar, aside, nav, header, footer, .sidebar, .kasim-sidebar {
-      display: none !important;
-    }
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      width: 100% !important;
-      background: #fff !important;
-      overflow: visible !important;
-    }
-    .kasim-bs-heading-wrap {
-      position: static !important;
-      margin-bottom: 12px !important;
-    }
-    .bs-grid {
-      position: static !important;
-      display: block !important;
-      width: 100% !important;
-    }
-    .bs-card {
-      break-inside: avoid !important;
-      page-break-inside: avoid !important;
-      margin-bottom: 14px !important;
-    }
-  }
-</style>
 {% endblock %}
 {% block page_heading %}{% endblock %}
 
@@ -319,4 +287,58 @@
     </div>
   </div>
 </div>
+
+<style id="kasim-bs-official-footer">
+  .kasim-print-footer {
+    display: none;
+  }
+  @media print {
+    .sidebar, .kasim-sidebar, .kasim-sidebar-wrap,
+    .top-navbar, .navbar, .lang-switcher, .language-switcher,
+    .language-toggle, .lang-btn, .no-print, .kasim-actions-bar,
+    form[action*="set_language"], form[action*="set_language"] *,
+    button[name="language"], input[name="language"], select[name="language"],
+    a[href*="export"], a[href*="excel"], a[href*="pdf"],
+    [data-lang], [class*="lang"], [class*="export"],
+    aside, nav, header, footer {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    html, body, .kasim-report-shell, .kasim-layout,
+    .kasim-content, .main-content, .content-wrapper,
+    main, .main, .container, .container-fluid, .bs-grid {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      height: auto !important;
+      background: #ffffff !important;
+    }
+    .bs-card, table, tr, .total-row {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .kasim-print-footer {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 12px;
+      color: #334155;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="kasim-print-footer" dir="rtl">
+  <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
+  <span>المستخدم: {{ request.user.get_full_name|default:request.user.username|default:"mmm" }}</span>
+</div>
+
 {% endblock %}
