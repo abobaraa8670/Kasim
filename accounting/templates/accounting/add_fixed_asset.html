@@ -250,6 +250,44 @@
   }
 </style>
 
+<style id="kasim-layout-wrapper-sync">
+  .layout-wrapper {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+  }
+  .layout-wrapper > .kasim-sidebar {
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    align-self: stretch !important;
+  }
+  .layout-wrapper > .main-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    order: 1 !important;
+    align-self: flex-start !important;
+    margin-top: 0 !important;
+    padding-top: 24px !important;
+  }
+  html[dir="rtl"] .layout-wrapper > .kasim-sidebar {
+    order: 2 !important;
+  }
+  @media (max-width: 900px) {
+    .layout-wrapper {
+      flex-wrap: wrap !important;
+    }
+    .layout-wrapper > .kasim-sidebar,
+    .layout-wrapper > .main-content {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      order: initial !important;
+    }
+  }
+</style>
+
 </body>
 </html>
 
