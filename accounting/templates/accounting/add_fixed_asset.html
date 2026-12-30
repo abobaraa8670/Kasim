@@ -196,6 +196,26 @@
   }
 }
 </style>
+<style id="kasim-asset-form-visible-fix">
+  form[method="post"],
+  form[method="post"] .row,
+  form[method="post"] .card,
+  form[method="post"] .card-body {
+    height: auto !important;
+    min-height: fit-content !important;
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  form[method="post"] > [class*="col-"],
+  form[method="post"] .row > [class*="col-"] {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+</style>
+
 </body>
 </html>
 
