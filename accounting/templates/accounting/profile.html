@@ -37,9 +37,9 @@
 <div class="container py-4" dir="rtl" style="max-width: 980px;">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-      <div class="d-flex align-items-center gap-3">{% include 'accounting/page_header_logo.html' %}<div><h4 class="mb-1 fw-bold">الملف الشخصي</h4><div class="text-muted small">إدارة البيانات الأساسية وكلمة المرور لحساب {{ request.user.username }}</div></div></div>
+      <div class="d-flex align-items-center gap-3">{% include 'accounting/page_header_logo.html' %}<div><h4 class="mb-1 fw-bold">الملف الشخصي</h4><div class="text-muted small">{% trans "Manage basic details and password for" %} {{ request.user.username }}</div></div></div>
     </div>
-    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">رجوع إلى لوحة التحكم</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">{% trans "رجوع إلى لوحة التحكم" %}</a>
   </div>
 
   {% if messages %}
@@ -53,32 +53,32 @@
 
   <div class="kasim-profile-grid">
     <div class="kasim-profile-card">
-      <h5 class="fw-bold mb-3">البيانات الأساسية</h5>
+      <h5 class="fw-bold mb-3">{% trans "البيانات الأساسية" %}</h5>
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="update_profile">
         <div class="mb-3">
-          <label class="form-label fw-semibold">اسم المستخدم</label>
+          <label class="form-label fw-semibold">{% trans "اسم المستخدم" %}</label>
           <input type="text" class="form-control bg-light" value="{{ request.user.username }}" disabled>
         </div>
         <div class="mb-3">
-          <label class="form-label fw-semibold" for="id_first_name">الاسم الأول</label>
+          <label class="form-label fw-semibold" for="id_first_name">{% trans "الاسم الأول" %}</label>
           <input type="text" name="first_name" id="id_first_name" class="form-control" value="{{ request.user.first_name }}">
         </div>
         <div class="mb-3">
-          <label class="form-label fw-semibold" for="id_last_name">الاسم الأخير</label>
+          <label class="form-label fw-semibold" for="id_last_name">{% trans "الاسم الأخير" %}</label>
           <input type="text" name="last_name" id="id_last_name" class="form-control" value="{{ request.user.last_name }}">
         </div>
         <div class="mb-4">
-          <label class="form-label fw-semibold" for="id_email">البريد الإلكتروني</label>
+          <label class="form-label fw-semibold" for="id_email">{% trans "البريد الإلكتروني" %}</label>
           <input type="email" name="email" id="id_email" class="form-control" value="{{ request.user.email }}">
         </div>
-        <button type="submit" class="btn btn-primary px-4">حفظ البيانات</button>
+        <button type="submit" class="btn btn-primary px-4">{% trans "حفظ البيانات" %}</button>
       </form>
     </div>
 
     <div class="kasim-profile-card">
-      <h5 class="fw-bold mb-3">تغيير كلمة المرور</h5>
+      <h5 class="fw-bold mb-3">{% trans "تغيير كلمة المرور" %}</h5>
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="change_password">
@@ -94,7 +94,7 @@
             {% endif %}
           </div>
         {% endfor %}
-        <button type="submit" class="btn btn-warning px-4">تحديث كلمة المرور</button>
+        <button type="submit" class="btn btn-warning px-4">{% trans "تحديث كلمة المرور" %}</button>
       </form>
     </div>
   </div>

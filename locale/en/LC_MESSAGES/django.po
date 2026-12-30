@@ -3,3 +3,130 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+msgid "لوحة التحكم"
+msgstr "Dashboard"
+
+msgid "مرحباً بك في نظام KASIM المحاسبي"
+msgstr "Welcome to KASIM Accounting System"
+
+msgid "واجهة تشغيل هادئة تحفظ خصوصية الأرقام وتوجّهك مباشرة إلى مسارات العمل والتقارير."
+msgstr "A calm operational hub that protects financial privacy and guides you straight to workflows and reports."
+
+msgid "إضافة قيد يومي"
+msgstr "Add Journal Entry"
+
+msgid "ملخص الأرصدة"
+msgstr "Balances Summary"
+
+msgid "المستخدم"
+msgstr "User"
+
+msgid "وضع الخصوصية: بدون أرقام في الواجهة"
+msgstr "Privacy Mode: No figures on dashboard"
+
+msgid "العملة المعتمدة"
+msgstr "Base Currency"
+
+msgid "الدورة اليومية والأصول"
+msgstr "Journal Cycle & Assets"
+
+msgid "تسجيل القيود اليومية، مراجعة السجلات، ومتابعة الأصول الثابتة وشجرة الحسابات."
+msgstr "Record journal entries, review postings, and manage fixed assets and chart of accounts."
+
+msgid "تشغيل"
+msgstr "Operations"
+
+msgid "إضافة قيد"
+msgstr "New Entry"
+
+msgid "عرض القيود"
+msgstr "View Entries"
+
+msgid "الأصول الثابتة"
+msgstr "Fixed Assets"
+
+msgid "شجرة الحسابات"
+msgstr "Chart of Accounts"
+
+msgid "دفتر الأستاذ وميزان المراجعة"
+msgstr "General Ledger & Trial Balance"
+
+msgid "تدقيق الحركات التفصيلية لكل حساب والتحقق من التوازن المحاسبي قبل الإقفال."
+msgstr "Audit account-level movements and verify trial balance before closing."
+
+msgid "تدقيق"
+msgstr "Audit"
+
+msgid "دفتر الأستاذ"
+msgstr "General Ledger"
+
+msgid "ميزان المراجعة"
+msgstr "Trial Balance"
+
+msgid "ملخص الأرصدة (معزول)"
+msgstr "Balances Summary (Isolated)"
+
+msgid "صفحة مستقلة مخصصة للإجماليات والأرصدة بعيداً عن العرض الافتراضي للواجهة."
+msgstr "Dedicated view for totals and balances, separated from the default hub."
+
+msgid "خصوصية"
+msgstr "Privacy"
+
+msgid "فتح ملخص الأرصدة"
+msgstr "Open Balances Summary"
+
+msgid "القوائم المالية والإدارة"
+msgstr "Financial Statements & Admin"
+
+msgid "الانتقال السريع إلى قائمة الدخل، الميزانية العمومية، وإدارة الحسابات والصلاحيات."
+msgstr "Quick access to income statement, balance sheet, and user permissions."
+
+msgid "تقارير"
+msgstr "Reports"
+
+msgid "قائمة الدخل"
+msgstr "Income Statement"
+
+msgid "الميزانية العمومية"
+msgstr "Balance Sheet"
+
+msgid "إدارة المستخدمين"
+msgstr "User Management"
+
+msgid "حساب المستخدم"
+msgstr "User Account"
+
+msgid "Manage basic details and password for"
+msgstr "Manage basic details and password for"
+
+msgid "Back to Dashboard"
+msgstr "Back to Dashboard"
+
+msgid "Close"
+msgstr "Close"
+
+msgid "Basic Information"
+msgstr "Basic Information"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "First Name"
+msgstr "First Name"
+
+msgid "Last Name"
+msgstr "Last Name"
+
+msgid "Email Address"
+msgstr "Email Address"
+
+msgid "Save Changes"
+msgstr "Save Changes"
+
+msgid "Change Password"
+msgstr "Change Password"
+
+msgid "Update Password"
+msgstr "Update Password"
+
