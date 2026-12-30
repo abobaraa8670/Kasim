@@ -666,6 +666,21 @@
     }
   }
 
+
+  @media print {
+    form[action*="set_language"],
+    form[action*="set_language"] *,
+    button[name="language"],
+    input[name="language"],
+    select[name="language"],
+    [data-lang],
+    .lang-btn,
+    .language-toggle {
+      display: none !important;
+      visibility: hidden !important;
+    }
+  }
+
 </style>
 <script>
   (function () {
