@@ -16,13 +16,17 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.environ.get('DJANGO_DEBUG', '0').lower() in ('1', 'true', 'yes') if os.environ.get('DJANGO_DEBUG') is not None else False
 
 ALLOWED_HOSTS = [
     'kasim-fie0.onrender.com',
     'localhost',
     '127.0.0.1',
 ]
+_extra_hosts = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+for _host in _extra_hosts:
+    if _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
 
 # Application definition
 
@@ -87,7 +91,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 LANGUAGE_CODE = 'ar'
 LANGUAGES = [
-    ('ar', '???????'),
+    ('ar', 'العربية'),
     ('en', 'English'),
 ]
 LOCALE_PATHS = [BASE_DIR / 'locale']
@@ -108,9 +112,28 @@ LOGIN_URL = '/accounting/login/'
 LOGIN_REDIRECT_URL = '/accounting/dashboard/'
 LOGOUT_REDIRECT_URL = '/accounting/login/'
 CSRF_TRUSTED_ORIGINS = ['https://kasim-fie0.onrender.com']
+_extra_origins = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+for _origin in _extra_origins:
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
+SECURE_SSL_REDIRECT = (
+    os.environ.get('DJANGO_SECURE_SSL_REDIRECT', '1').lower() in ('1', 'true', 'yes')
+    if not DEBUG
+    else False
+)
+
+# HSTS (ابدأ بقيمة محافظة ثم ارفعها بعد التحقق من استقرار HTTPS على النطاق)
+SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '3600' if not DEBUG else '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+    os.environ.get('DJANGO_HSTS_INCLUDE_SUBDOMAINS', '0').lower() in ('1', 'true', 'yes')
+    if not DEBUG
+    else False
+)
+SECURE_HSTS_PRELOAD = False
+
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
@@ -118,7 +141,6 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_SAVE_EVERY_REQUEST = True
 
-# إظهار Traceback لأخطاء 500 في سجلات Render
 # إظهار Traceback لأخطاء 500 في سجلات Render
 LOGGING = {
     'version': 1,

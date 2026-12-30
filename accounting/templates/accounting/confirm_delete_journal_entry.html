@@ -1,10 +1,11 @@
 ﻿{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تأكيد حذف قيد يومية - Kasim</title>
+    <title>{% trans "تأكيد حذف قيد يومية - Kasim" %}</title>
     <style>
         body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:#eef2f6; color:#0f172a; display:flex; align-items:center; justify-content:center; min-height:100vh; }
         .card { background:#fff; border-radius:12px; padding:28px; max-width:520px; width:100%; box-shadow:0 8px 24px rgba(15,23,42,0.08); }
@@ -23,20 +24,20 @@
   </aside>
   <main class="kasim-content">
     <div class="card">
-        <h1>تأكيد حذف القيد اليومي</h1>
-        <p>هل أنت متأكد من حذف القيد رقم <strong>{{ entry.pk|default:object.pk }}</strong>؟ هذا الإجراء لا يمكن التراجع عنه.</p>
+        <h1>{% trans "تأكيد حذف القيد اليومي" %}</h1>
+        <p>{% blocktrans with pk=entry.pk|default:object.pk %}هل أنت متأكد من حذف القيد رقم <strong>{{ pk }}</strong>؟ هذا الإجراء لا يمكن التراجع عنه.{% endblocktrans %}</p>
         <form method="post">
             {% csrf_token %}
             <div class="actions">
-                <button type="submit" class="btn-del">تأكيد الحذف</button>
-                <a class="btn-cancel" href="/accounting/journal-entries/">إلغاء</a>
+                <button type="submit" class="btn-del">{% trans "تأكيد الحذف" %}</button>
+                <a class="btn-cancel" href="{% url 'journal_entries_list' %}">{% trans "إلغاء" %}</a>
             </div>
         </form>
     </div>
 <style id="kasim-print-unified">
   @media print {
     @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
+    html, body, body * { direction: {% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %} !important; }
     aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
     nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
     button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
@@ -109,4 +110,3 @@
 </div>
 </body>
 </html>
-

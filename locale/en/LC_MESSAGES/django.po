@@ -130,3 +130,311 @@ msgstr "Change Password"
 msgid "Update Password"
 msgstr "Update Password"
 
+
+msgid "قيود اليومية - KASIM"
+msgstr "Journal Entries - KASIM"
+
+msgid "قيود اليومية"
+msgstr "Journal Entries"
+
+msgid "استعراض القيود المحاسبية وتعديلها أو حذفها"
+msgstr "Browse, edit, or delete accounting journal entries"
+
+msgid "+ إضافة قيد جديد"
+msgstr "+ Add New Entry"
+
+msgid "إغلاق"
+msgstr "Close"
+
+msgid "بحث بالبيان أو المرجع"
+msgstr "Search by description or reference"
+
+msgid "اكتب كلمة من البيان أو رقم المرجع..."
+msgstr "Type a keyword from description or reference..."
+
+msgid "من تاريخ"
+msgstr "From Date"
+
+msgid "إلى تاريخ"
+msgstr "To Date"
+
+msgid "بحث"
+msgstr "Search"
+
+msgid "إعادة"
+msgstr "Reset"
+
+msgid "التاريخ"
+msgstr "Date"
+
+msgid "المرجع"
+msgstr "Reference"
+
+msgid "البيان"
+msgstr "Description"
+
+msgid "تفاصيل السطور"
+msgstr "Line Details"
+
+msgid "الإجراءات"
+msgstr "Actions"
+
+msgid "مدين"
+msgstr "Debit"
+
+msgid "دائن"
+msgstr "Credit"
+
+msgid "تعديل"
+msgstr "Edit"
+
+msgid "هل أنت متأكد من حذف هذا القيد؟"
+msgstr "Are you sure you want to delete this journal entry?"
+
+msgid "حذف"
+msgstr "Delete"
+
+msgid "لا توجد قيود يومية مطابقة."
+msgstr "No matching journal entries found."
+
+msgid "تأكيد حذف قيد يومية - Kasim"
+msgstr "Confirm Delete Journal Entry - Kasim"
+
+msgid "تأكيد حذف القيد اليومي"
+msgstr "Confirm Journal Entry Deletion"
+
+#, python-format
+msgid "هل أنت متأكد من حذف القيد رقم <strong>%(pk)s</strong>؟ هذا الإجراء لا يمكن التراجع عنه."
+msgstr "Are you sure you want to delete entry #<strong>%(pk)s</strong>? This action cannot be undone."
+
+msgid "تأكيد الحذف"
+msgstr "Confirm Delete"
+
+msgid "إلغاء"
+msgstr "Cancel"
+
+msgid "تعديل قيد يومية - Kasim"
+msgstr "Edit Journal Entry - Kasim"
+
+#, python-format
+msgid "تعديل القيد #%(id)s"
+msgstr "Edit Entry #%(id)s"
+
+msgid "العودة للقيود"
+msgstr "Back to Entries"
+
+msgid "الحساب"
+msgstr "Account"
+
+msgid "-- اختر الحساب --"
+msgstr "-- Select Account --"
+
+msgid "+ إضافة سطر"
+msgstr "+ Add Line"
+
+msgid "حفظ التعديلات"
+msgstr "Save Changes"
+
+msgid "إضافة قيد يومية - Kasim"
+msgstr "Add Journal Entry - Kasim"
+
+msgid "إضافة قيد يومية جديد"
+msgstr "Add New Journal Entry"
+
+msgid "العودة إلى القيود"
+msgstr "Back to Entries"
+
+msgid "معاينة الشجرة"
+msgstr "Tree Preview"
+
+msgid "محيط الحساب"
+msgstr "Account Scope"
+
+msgid "محيط الحساب (السطر {n})"
+msgstr "Account Scope (Line {n})"
+
+msgid "الشجرة: {label}"
+msgstr "Tree: {label}"
+
+msgid "اختر حساباً في السطر لعرض محيطه"
+msgstr "Select an account on the line to preview its scope"
+
+msgid "لا يوجد حساب محدد حالياً."
+msgstr "No account selected yet."
+
+msgid "محدد"
+msgstr "Selected"
+
+msgid "الحساب:"
+msgstr "Account:"
+
+msgid "مدين:"
+msgstr "Debit:"
+
+msgid "دائن:"
+msgstr "Credit:"
+
+msgid "الصافي:"
+msgstr "Net:"
+
+msgid "اضغط لعرض أو إخفاء معاينة الشجرة"
+msgstr "Click to show or hide the tree preview"
+
+msgid "معاينة الشجرة الفورية"
+msgstr "Live Tree Preview"
+
+msgid "معاينة محيط الحساب في الشجرة"
+msgstr "Account scope preview in the chart of accounts"
+
+msgid "رقم المرجع"
+msgstr "Reference Number"
+
+msgid "مثال: JV-001"
+msgstr "e.g. JV-001"
+
+msgid "البيان / الوصف"
+msgstr "Description / Narration"
+
+msgid "شرح القيد المحاسبي"
+msgstr "Journal entry explanation"
+
+msgid "سطور القيد (مدين / دائن)"
+msgstr "Journal Lines (Debit / Credit)"
+
+msgid "الحساب الأول"
+msgstr "First Account"
+
+msgid "الحساب الثاني"
+msgstr "Second Account"
+
+msgid "الحساب {n}"
+msgstr "Account {n}"
+
+msgid "إجمالي المدين:"
+msgstr "Total Debit:"
+
+msgid "إجمالي الدائن:"
+msgstr "Total Credit:"
+
+msgid "الفرق:"
+msgstr "Difference:"
+
+msgid "أدخل المبالغ"
+msgstr "Enter Amounts"
+
+msgid "متوازن"
+msgstr "Balanced"
+
+msgid "غير متوازن"
+msgstr "Unbalanced"
+
+msgid "حفظ القيد"
+msgstr "Save Entry"
+
+msgid "دفتر الأستاذ - KASIM"
+msgstr "General Ledger - KASIM"
+
+msgid "دفتر الأستاذ العام"
+msgstr "General Ledger"
+
+#, python-format
+msgid "دفتر الأستاذ العام - %(code)s %(name)s"
+msgstr "General Ledger - %(code)s %(name)s"
+
+msgid "طباعة"
+msgstr "Print"
+
+msgid "تصدير Excel"
+msgstr "Export Excel"
+
+msgid "تصدير PDF"
+msgstr "Export PDF"
+
+msgid "النظام:"
+msgstr "System:"
+
+msgid "KASIM المحاسبي"
+msgstr "KASIM Accounting"
+
+msgid "الفترة:"
+msgstr "Period:"
+
+msgid "البداية"
+msgstr "Start"
+
+msgid "النهاية"
+msgstr "End"
+
+#, python-format
+msgid "%(start)s إلى %(end)s"
+msgstr "%(start)s to %(end)s"
+
+msgid "كامل الفترة"
+msgstr "Full Period"
+
+msgid "تاريخ الطباعة:"
+msgstr "Printed At:"
+
+msgid "كل الحسابات"
+msgstr "All Accounts"
+
+msgid "عرض"
+msgstr "View"
+
+msgid "إعادة تعيين"
+msgstr "Reset"
+
+msgid "الرصيد التراكمي"
+msgstr "Running Balance"
+
+msgid "لا توجد حركات لهذا الحساب."
+msgstr "No transactions recorded for this account."
+
+msgid "اختر حساباً ثم اضغط عرض لاستعراض الحركات."
+msgstr "Select an account and click View to inspect transactions."
+
+msgid "الإجمالي / الرصيد الختامي"
+msgstr "Total / Closing Balance"
+
+msgid "مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة"
+msgstr "Official document issued by KASIM Accounting — approved for audit and review"
+
+#, python-format
+msgid "المستخدم: %(user)s"
+msgstr "User: %(user)s"
+
+msgid "ميزان المراجعة - KASIM"
+msgstr "Trial Balance - KASIM"
+
+msgid "الميزان متوازن"
+msgstr "Balanced"
+
+msgid "الميزان غير متوازن"
+msgstr "Unbalanced"
+
+msgid "رقم الحساب"
+msgstr "Account Code"
+
+msgid "اسم الحساب"
+msgstr "Account Name"
+
+msgid "النوع"
+msgstr "Type"
+
+msgid "إجمالي مدين"
+msgstr "Total Debit"
+
+msgid "إجمالي دائن"
+msgstr "Total Credit"
+
+msgid "رصيد مدين"
+msgstr "Debit Balance"
+
+msgid "رصيد دائن"
+msgstr "Credit Balance"
+
+msgid "لا توجد بيانات لعرضها."
+msgstr "No data available to display."
+
+msgid "الإجمالي"
+msgstr "Total"

@@ -1,9 +1,10 @@
 {% load i18n static %}
-﻿<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
 <head>
     <meta charset="UTF-8">
-    <title>ميزان المراجعة - KASIM</title>
+    <title>{% trans "ميزان المراجعة - KASIM" %}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { margin: 0; background: #f1f5f9; color: #0f172a; min-height: 100vh; overflow-x: hidden; }
@@ -22,16 +23,16 @@
         .print-meta { display: none; }
         .print-footer { display: none; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: {% if LANGUAGE_CODE == 'en' %}left{% else %}right{% endif %}; vertical-align: top; }
         th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
         .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
         tfoot td { background: #f8fafc; font-weight: 700; }
 
+        @page {
+            size: A4 portrait;
+            margin: 12mm 12mm 22mm 12mm;
+        }
         @media print {
-            @page {
-                size: A4 portrait;
-                margin: 12mm 12mm 22mm 12mm;
-            }
             .kasim-sidebar,
             .no-print,
             aside,
@@ -166,56 +167,62 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="kasim-content main">
-<div class="kasim-tb-top-row" dir="rtl">
-  <div class="kasim-tb-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div>
+<div class="kasim-tb-top-row" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
+  <div class="kasim-tb-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">{% trans "ميزان المراجعة" %}</h2><span class="badge badge-ok">{% trans "الميزان متوازن" %}</span></div>
   <div class="no-print kasim-actions-bar">
-  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-  <a href="{% url 'export_trial_balance_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-  <a href="{% url 'export_trial_balance_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+  <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">{% trans "طباعة" %}</button>
+  <a href="{% url 'export_trial_balance_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">{% trans "تصدير Excel" %}</a>
+  <a href="{% url 'export_trial_balance_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">{% trans "تصدير PDF" %}</a>
 </div>
 </div>
 <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                    
-                    
                     {% if is_balanced %}
-                    
                     {% else %}
-                    <span class="badge badge-warn">الميزان غير متوازن</span>
+                    <span class="badge badge-warn">{% trans "الميزان غير متوازن" %}</span>
                     {% endif %}
                 </div>
-                </div>
+            </div>
 
             <div class="print-meta">
-                <span><strong>النظام:</strong> KASIM المحاسبي</span>
-                <span><strong>الفترة:</strong> {% if date_from or date_to %}{{ date_from|default:"البداية" }} إلى {{ date_to|default:"النهاية" }}{% else %}كامل الفترة{% endif %}</span>
-                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
+                <span><strong>{% trans "النظام:" %}</strong> {% trans "KASIM المحاسبي" %}</span>
+                <span>
+                    <strong>{% trans "الفترة:" %}</strong>
+                    {% if date_from or date_to %}
+                        {% trans "البداية" as default_start %}
+                        {% trans "النهاية" as default_end %}
+                        {% blocktrans with start=date_from|default:default_start end=date_to|default:default_end %}{{ start }} إلى {{ end }}{% endblocktrans %}
+                    {% else %}
+                        {% trans "كامل الفترة" %}
+                    {% endif %}
+                </span>
+                <span><strong>{% trans "تاريخ الطباعة:" %}</strong> {% now "Y-m-d H:i" %}</span>
             </div>
 
             <form method="get" class="filters no-print">
                 <div>
-                    <label for="date_from">من تاريخ</label>
+                    <label for="date_from">{% trans "من تاريخ" %}</label>
                     <input id="date_from" type="date" name="date_from" value="{{ date_from|default:'' }}">
                 </div>
                 <div>
-                    <label for="date_to">إلى تاريخ</label>
+                    <label for="date_to">{% trans "إلى تاريخ" %}</label>
                     <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
                 </div>
-                <button type="submit" class="btn">عرض</button>
-                <a href="{% url 'trial_balance' %}" class="btn btn-outline">إعادة تعيين</a>
+                <button type="submit" class="btn">{% trans "عرض" %}</button>
+                <a href="{% url 'trial_balance' %}" class="btn btn-outline">{% trans "إعادة تعيين" %}</a>
             </form>
 
             <table>
                 <thead>
                     <tr>
-                        <th style="width:12%;">رقم الحساب</th>
-                        <th style="width:32%;">اسم الحساب</th>
-                        <th style="width:12%;">النوع</th>
-                        <th style="width:11%;">إجمالي مدين</th>
-                        <th style="width:11%;">إجمالي دائن</th>
-                        <th style="width:11%;">رصيد مدين</th>
-                        <th style="width:11%;">رصيد دائن</th>
+                        <th style="width:12%;">{% trans "رقم الحساب" %}</th>
+                        <th style="width:32%;">{% trans "اسم الحساب" %}</th>
+                        <th style="width:12%;">{% trans "النوع" %}</th>
+                        <th style="width:11%;">{% trans "إجمالي مدين" %}</th>
+                        <th style="width:11%;">{% trans "إجمالي دائن" %}</th>
+                        <th style="width:11%;">{% trans "رصيد مدين" %}</th>
+                        <th style="width:11%;">{% trans "رصيد دائن" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -231,13 +238,13 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="7" style="text-align:center;color:#64748b;padding:20px;">لا توجد بيانات لعرضها.</td>
+                        <td colspan="7" style="text-align:center;color:#64748b;padding:20px;">{% trans "لا توجد بيانات لعرضها." %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3">الإجمالي</td>
+                        <td colspan="3">{% trans "الإجمالي" %}</td>
                         <td class="num">{{ total_debit|default:"0.00" }}</td>
                         <td class="num">{{ total_credit|default:"0.00" }}</td>
                         <td class="num"></td>
@@ -247,8 +254,8 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
             </table>
 
             <div class="print-footer">
-                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
-                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
+                <span>{% trans "مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة" %}</span>
+                <span>{% blocktrans with user=request.user.get_full_name|default:request.user.username %}المستخدم: {{ user }}{% endblocktrans %}</span>
             </div>
         </div>
     </main>
@@ -278,15 +285,6 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
 </style>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
 
 <style id="kasim-report-header-unified">
   .kasim-report-header,

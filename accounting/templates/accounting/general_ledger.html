@@ -1,9 +1,10 @@
 {% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
 <head>
     <meta charset="UTF-8">
-    <title>دفتر الأستاذ - KASIM</title>
+    <title>{% trans "دفتر الأستاذ - KASIM" %}</title>
     <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
     <style>
         *, *::before, *::after { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -20,7 +21,7 @@
         .print-meta { display: none; }
         .print-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #475569; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: {% if LANGUAGE_CODE == 'en' %}left{% else %}right{% endif %}; vertical-align: top; }
         th { background: #0f172a; color: #fff; font-weight: 600; white-space: nowrap; }
         .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
         tfoot td { background: #f8fafc; font-weight: 700; }
@@ -41,13 +42,13 @@
         }
     </style>
     <style id="kasim-tb-parity-lock">
-        .kasim-gl-shell { display: flex !important; flex-direction: row !important; align-items: flex-start !important; min-height: 100vh !important; width: 100% !important; direction: rtl !important; }
-        .kasim-gl-shell > .no-print { order: 2 !important; flex: 0 0 auto !important; }
-        .kasim-gl-shell > main.main { order: 1 !important; flex: 1 1 auto !important; min-width: 0 !important; margin-top: 0 !important; padding-top: 16px !important; }
-        .kasim-tb-parity-row { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 16px !important; width: 100% !important; margin: 0 0 16px 0 !important; direction: rtl !important; }
+        .kasim-gl-shell { display: flex !important; flex-direction: row !important; align-items: flex-start !important; min-height: 100vh !important; width: 100% !important; direction: {% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %} !important; }
+        .kasim-gl-shell > .no-print { order: {% if LANGUAGE_CODE == 'en' %}1{% else %}2{% endif %} !important; flex: 0 0 auto !important; }
+        .kasim-gl-shell > main.main { order: {% if LANGUAGE_CODE == 'en' %}2{% else %}1{% endif %} !important; flex: 1 1 auto !important; min-width: 0 !important; margin-top: 0 !important; padding-top: 16px !important; }
+        .kasim-tb-parity-row { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 16px !important; width: 100% !important; margin: 0 0 16px 0 !important; direction: {% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %} !important; }
         .kasim-tb-parity-brand { display: inline-flex !important; align-items: center !important; gap: 10px !important; order: 1 !important; }
         .kasim-tb-parity-brand h2 { margin: 0 !important; font-size: 1.5rem !important; font-weight: 800 !important; color: #0f172a !important; }
-        .kasim-tb-parity-row .kasim-actions-bar { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; order: 2 !important; margin: 0 auto 0 0 !important; direction: ltr !important; }
+        .kasim-tb-parity-row .kasim-actions-bar { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; order: 2 !important; margin: {% if LANGUAGE_CODE == 'en' %}0 0 0 auto{% else %}0 auto 0 0{% endif %} !important; direction: ltr !important; }
         .kasim-btn { display: inline-flex !important; align-items: center; justify-content: center; padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; cursor: pointer; }
         .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
         .btn-export-excel { background: #eafaf1 !important; color: #157347 !important; border: 1px solid #198754 !important; }
@@ -60,23 +61,38 @@
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="main">
-        <div class="kasim-tb-parity-row" dir="rtl">
+        <div class="kasim-tb-parity-row" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
             <div class="kasim-tb-parity-brand">
                 {% include 'accounting/page_header_logo.html' %}
-                <h2>دفتر الأستاذ العام{% if selected_account %} - {{ selected_account.code }} {{ selected_account.name }}{% endif %}</h2>
+                <h2>
+                    {% if selected_account %}
+                        {% blocktrans with code=selected_account.code name=selected_account.name %}دفتر الأستاذ العام - {{ code }} {{ name }}{% endblocktrans %}
+                    {% else %}
+                        {% trans "دفتر الأستاذ العام" %}
+                    {% endif %}
+                </h2>
             </div>
             <div class="no-print kasim-actions-bar" dir="ltr">
-                <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
-                <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
-                <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+                <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">{% trans "طباعة" %}</button>
+                <a href="{% url 'export_general_ledger_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">{% trans "تصدير Excel" %}</a>
+                <a href="{% url 'export_general_ledger_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">{% trans "تصدير PDF" %}</a>
             </div>
         </div>
 
         <div class="card">
             <div class="print-meta">
-                <span><strong>النظام:</strong> KASIM المحاسبي</span>
-                <span><strong>الفترة:</strong> {% if date_from or date_to %}{{ date_from|default:"البداية" }} إلى {{ date_to|default:"النهاية" }}{% else %}كامل الفترة{% endif %}</span>
-                <span><strong>تاريخ الطباعة:</strong> {% now "Y-m-d H:i" %}</span>
+                <span><strong>{% trans "النظام:" %}</strong> {% trans "KASIM المحاسبي" %}</span>
+                <span>
+                    <strong>{% trans "الفترة:" %}</strong>
+                    {% if date_from or date_to %}
+                        {% trans "البداية" as default_start %}
+                        {% trans "النهاية" as default_end %}
+                        {% blocktrans with start=date_from|default:default_start end=date_to|default:default_end %}{{ start }} إلى {{ end }}{% endblocktrans %}
+                    {% else %}
+                        {% trans "كامل الفترة" %}
+                    {% endif %}
+                </span>
+                <span><strong>{% trans "تاريخ الطباعة:" %}</strong> {% now "Y-m-d H:i" %}</span>
             </div>
 
             {% if messages %}
@@ -89,9 +105,9 @@
 
             <form method="get" class="filters no-print">
                 <div>
-                    <label for="account">الحساب</label>
+                    <label for="account">{% trans "الحساب" %}</label>
                     <select id="account" name="account">
-                        <option value="">كل الحسابات</option>
+                        <option value="">{% trans "كل الحسابات" %}</option>
                         {% for acc in accounts %}
                         <option value="{{ acc.id }}" {% if selected_account and acc.id == selected_account.id %}selected{% endif %}>
                             {{ acc.code }} - {{ acc.name }}
@@ -100,26 +116,26 @@
                     </select>
                 </div>
                 <div>
-                    <label for="date_from">من تاريخ</label>
+                    <label for="date_from">{% trans "من تاريخ" %}</label>
                     <input id="date_from" type="date" name="date_from" value="{{ date_from|default:'' }}">
                 </div>
                 <div>
-                    <label for="date_to">إلى تاريخ</label>
+                    <label for="date_to">{% trans "إلى تاريخ" %}</label>
                     <input id="date_to" type="date" name="date_to" value="{{ date_to|default:'' }}">
                 </div>
-                <button type="submit" class="btn">عرض</button>
-                <a href="{% url 'general_ledger' %}" class="btn btn-outline">إعادة تعيين</a>
+                <button type="submit" class="btn">{% trans "عرض" %}</button>
+                <a href="{% url 'general_ledger' %}" class="btn btn-outline">{% trans "إعادة تعيين" %}</a>
             </form>
 
             <table>
                 <thead>
                     <tr>
-                        <th style="width:13%;">التاريخ</th>
-                        <th style="width:12%;">المرجع</th>
-                        <th style="width:33%;">البيان</th>
-                        <th style="width:14%;">مدين</th>
-                        <th style="width:14%;">دائن</th>
-                        <th style="width:14%;">الرصيد التراكمي</th>
+                        <th style="width:13%;">{% trans "التاريخ" %}</th>
+                        <th style="width:12%;">{% trans "المرجع" %}</th>
+                        <th style="width:33%;">{% trans "البيان" %}</th>
+                        <th style="width:14%;">{% trans "مدين" %}</th>
+                        <th style="width:14%;">{% trans "دائن" %}</th>
+                        <th style="width:14%;">{% trans "الرصيد التراكمي" %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -135,14 +151,14 @@
                     {% empty %}
                     <tr>
                         <td colspan="6" style="text-align:center;color:#64748b;padding:20px;">
-                            {% if selected_account %}لا توجد حركات لهذا الحساب.{% else %}اختر حساباً ثم اضغط عرض لاستعراض الحركات.{% endif %}
+                            {% if selected_account %}{% trans "لا توجد حركات لهذا الحساب." %}{% else %}{% trans "اختر حساباً ثم اضغط عرض لاستعراض الحركات." %}{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3">الإجمالي / الرصيد الختامي</td>
+                        <td colspan="3">{% trans "الإجمالي / الرصيد الختامي" %}</td>
                         <td class="num">{{ total_debit|default:"0.00" }}</td>
                         <td class="num">{{ total_credit|default:"0.00" }}</td>
                         <td class="num">{{ ending_balance|default:"0.00" }}</td>
@@ -151,8 +167,8 @@
             </table>
 
             <div class="print-footer">
-                <span>مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة</span>
-                <span>المستخدم: {{ request.user.get_full_name|default:request.user.username }}</span>
+                <span>{% trans "مستند رسمي صادر عن نظام KASIM المحاسبي — معتمد للتدقيق والمراجعة" %}</span>
+                <span>{% blocktrans with user=request.user.get_full_name|default:request.user.username %}المستخدم: {{ user }}{% endblocktrans %}</span>
             </div>
         </div>
     </main>

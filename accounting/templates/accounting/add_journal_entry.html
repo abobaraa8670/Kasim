@@ -1,7 +1,8 @@
-﻿
-{% extends 'accounting/base.html' %}
+﻿{% extends 'accounting/base.html' %}
+{% load i18n kasim_formatting %}
+{% get_current_language as LANGUAGE_CODE %}
 
-{% block title %}إضافة قيد يومية - Kasim
+{% block title %}{% trans "إضافة قيد يومية - Kasim" %}
 <style id="kasim-journal-rtl-guard">
   .kasim-layout {
     display: flex !important;
@@ -31,8 +32,11 @@
 {% endblock %}
 
 {% block extra_head %}
-{% load kasim_formatting %}
+{% if LANGUAGE_CODE == 'en' %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+{% else %}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+{% endif %}
 <style>
     /* إزالة أي إزاحة رأسية ناتجة عن تعارض Bootstrap RTL مع غلاف base.html */
     .main-content,
@@ -169,146 +173,164 @@
 
 {% block page_header %}
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            {% include 'accounting/page_header_logo.html' %}
-            <h3 class="page-header-title mb-0">إضافة قيد يومية جديد</h3>
-        </div>
+    {% include 'accounting/page_header_logo.html' %}
+    <h3 class="page-header-title mb-0">{% trans "إضافة قيد يومية جديد" %}</h3>
+</div>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        
+    <div class="kasim-header-actions"
+         id="kasimTreeContainer"
+         data-i18n-tree-preview="{% trans 'معاينة الشجرة' %}"
+         data-i18n-tree-scope="{% trans 'محيط الحساب' %}"
+         data-i18n-tree-line="{% trans 'محيط الحساب (السطر {n})' %}"
+         data-i18n-tree-prefix="{% trans 'الشجرة: {label}' %}"
+         data-i18n-select-hint="{% trans 'اختر حساباً في السطر لعرض محيطه' %}"
+         data-i18n-no-account="{% trans 'لا يوجد حساب محدد حالياً.' %}"
+         data-i18n-selected="{% trans 'محدد' %}"
+         data-i18n-account-label="{% trans 'الحساب:' %}"
+         data-i18n-debit-label="{% trans 'مدين:' %}"
+         data-i18n-credit-label="{% trans 'دائن:' %}"
+         data-i18n-net-label="{% trans 'الصافي:' %}">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">{% trans "العودة إلى القيود" %}</a>
 
-        <div class="kasim-header-actions" id="kasimTreeContainer">
-            <a href="{% url 'dashboard' %}" class="btn btn-secondary">العودة إلى القيود</a>
+        <button type="button"
+                class="kasim-live-pill"
+                id="kasimLivePill"
+                aria-expanded="false"
+                aria-controls="kasimTreeWindow"
+                title="{% trans 'اضغط لعرض أو إخفاء معاينة الشجرة' %}">
+            <span class="kasim-live-dot"></span>
+            <span id="kasimLivePillText">{% trans "معاينة الشجرة الفورية" %}</span>
+        </button>
 
-            <button type="button"
-                    class="kasim-live-pill"
-                    id="kasimLivePill"
-                    aria-expanded="false"
-                    aria-controls="kasimTreeWindow"
-                    title="اضغط لعرض أو إخفاء معاينة الشجرة">
-                <span class="kasim-live-dot"></span>
-                <span id="kasimLivePillText">معاينة الشجرة الفورية</span>
-            </button>
-
-            <div class="kasim-tree-window" id="kasimTreeWindow" role="dialog" aria-label="معاينة محيط الحساب في الشجرة">
-                <div class="kasim-tree-header">
-                    <strong class="small text-dark" id="kasimTreeTitle">محيط الحساب</strong>
-                    <button type="button" class="kasim-tree-close" id="kasimCloseTreeWindow" aria-label="إغلاق">&times;</button>
-                </div>
-                <div class="kasim-tree-slice" id="kasimTreeSlice"></div>
-                <div class="kasim-line-impact" id="kasimLineImpact"></div>
+        <div class="kasim-tree-window" id="kasimTreeWindow" role="dialog" aria-label="{% trans 'معاينة محيط الحساب في الشجرة' %}">
+            <div class="kasim-tree-header">
+                <strong class="small text-dark" id="kasimTreeTitle">{% trans "محيط الحساب" %}</strong>
+                <button type="button" class="kasim-tree-close" id="kasimCloseTreeWindow" aria-label="{% trans 'إغلاق' %}">&times;</button>
             </div>
+            <div class="kasim-tree-slice" id="kasimTreeSlice"></div>
+            <div class="kasim-line-impact" id="kasimLineImpact"></div>
         </div>
     </div>
+</div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-danger">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+{% endif %}
 
-    <div class="card entry-card border-0">
-        <div class="card-body p-4">
-            <form method="post" id="journalEntryForm">
-                {% csrf_token %}
+<div class="card entry-card border-0">
+    <div class="card-body p-4">
+        <form method="post" id="journalEntryForm">
+            {% csrf_token %}
 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">التاريخ</label>
-                        <input type="date" id="entryDate" name="date" class="form-control" value="{{ form_date|kasim_date }}" required>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{% trans "التاريخ" %}</label>
+                    <input type="date" id="entryDate" name="date" class="form-control" value="{{ form_date|kasim_date }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{% trans "رقم المرجع" %}</label>
+                    <input type="text" name="reference" class="form-control" placeholder="{% trans 'مثال: JV-001' %}" value="{{ form_reference }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{% trans "البيان / الوصف" %}</label>
+                    <input type="text" name="description" class="form-control" placeholder="{% trans 'شرح القيد المحاسبي' %}" value="{{ form_description }}" required>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="fw-bold mb-0">{% trans "سطور القيد (مدين / دائن)" %}</h5>
+                <button type="button" id="addLineBtn" class="btn btn-outline-primary btn-sm">{% trans "+ إضافة سطر" %}</button>
+            </div>
+
+            <div id="journalLinesContainer"
+                 class="d-flex flex-column gap-3 mb-4"
+                 data-i18n-first-account="{% trans 'الحساب الأول' %}"
+                 data-i18n-second-account="{% trans 'الحساب الثاني' %}"
+                 data-i18n-nth-account="{% trans 'الحساب {n}' %}">
+                <div class="row g-3 align-items-end journal-line-row" data-line="1">
+                    <div class="col-md-6">
+                        <label class="form-label line-label">{% trans "الحساب الأول" %}</label>
+                        <select name="account" class="form-select journal-account-select" required>
+                            <option value="">{% trans "-- اختر الحساب --" %}</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ acc.code }} - {{ acc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">رقم المرجع</label>
-                        <input type="text" name="reference" class="form-control" placeholder="مثال: JV-001" value="{{ form_reference }}">
+                    <div class="col-md-2">
+                        <label class="form-label">{% trans "مدين" %}</label>
+                        <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit1_val|default:'0.00' }}">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">البيان / الوصف</label>
-                        <input type="text" name="description" class="form-control" placeholder="شرح القيد المحاسبي" value="{{ form_description }}" required>
+                    <div class="col-md-2">
+                        <label class="form-label">{% trans "دائن" %}</label>
+                        <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit1_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>{% trans "حذف" %}</button>
                     </div>
                 </div>
 
-                <hr class="my-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <h5 class="fw-bold mb-0">سطور القيد (مدين / دائن)</h5>
-                    <button type="button" id="addLineBtn" class="btn btn-outline-primary btn-sm">+ إضافة سطر</button>
-                </div>
-
-                <div id="journalLinesContainer" class="d-flex flex-column gap-3 mb-4">
-                    <div class="row g-3 align-items-end journal-line-row" data-line="1">
-                        <div class="col-md-6">
-                            <label class="form-label line-label">الحساب الأول</label>
-                            <select name="account" class="form-select journal-account-select" required>
-                                <option value="">-- اختر الحساب --</option>
-                                {% for acc in accounts %}
-                                    <option value="{{ acc.id }}" {% if acc1_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                        {{ acc.code }} - {{ acc.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit1_val|default:'0.00' }}">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit1_val|default:'0.00' }}">
-                        </div>
-                        <div class="col-md-2 d-grid">
-                            <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>حذف</button>
-                        </div>
+                <div class="row g-3 align-items-end journal-line-row" data-line="2">
+                    <div class="col-md-6">
+                        <label class="form-label line-label">{% trans "الحساب الثاني" %}</label>
+                        <select name="account" class="form-select journal-account-select" required>
+                            <option value="">{% trans "-- اختر الحساب --" %}</option>
+                            {% for acc in accounts %}
+                                <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ acc.code }} - {{ acc.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
                     </div>
-
-                    <div class="row g-3 align-items-end journal-line-row" data-line="2">
-                        <div class="col-md-6">
-                            <label class="form-label line-label">الحساب الثاني</label>
-                            <select name="account" class="form-select journal-account-select" required>
-                                <option value="">-- اختر الحساب --</option>
-                                {% for acc in accounts %}
-                                    <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
-                                        {{ acc.code }} - {{ acc.name }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">مدين</label>
-                            <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit2_val|default:'0.00' }}">
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">دائن</label>
-                            <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit2_val|default:'0.00' }}">
-                        </div>
-                        <div class="col-md-2 d-grid">
-                            <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>حذف</button>
-                        </div>
+                    <div class="col-md-2">
+                        <label class="form-label">{% trans "مدين" %}</label>
+                        <input type="number" step="0.01" min="0" name="debit" class="form-control amount-input debit-input" value="{{ debit2_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">{% trans "دائن" %}</label>
+                        <input type="number" step="0.01" min="0" name="credit" class="form-control amount-input credit-input" value="{{ credit2_val|default:'0.00' }}">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="button" class="btn btn-outline-danger remove-line-btn" disabled>{% trans "حذف" %}</button>
                     </div>
                 </div>
+            </div>
 
-                <div class="balance-summary-box mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <span class="text-muted">إجمالي المدين:</span>
-                        <strong id="totalDebitDisplay" class="text-primary ms-1">0.00</strong>
-                    </div>
-                    <div>
-                        <span class="text-muted">إجمالي الدائن:</span>
-                        <strong id="totalCreditDisplay" class="text-success ms-1">0.00</strong>
-                    </div>
-                    <div>
-                        <span class="text-muted">الفرق:</span>
-                        <strong id="diffDisplay" class="ms-1">0.00</strong>
-                    </div>
-                    <span id="balanceStatusBadge" class="badge bg-secondary">أدخل المبالغ</span>
+            <div class="balance-summary-box mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="text-muted">{% trans "إجمالي المدين:" %}</span>
+                    <strong id="totalDebitDisplay" class="text-primary ms-1">0.00</strong>
                 </div>
+                <div>
+                    <span class="text-muted">{% trans "إجمالي الدائن:" %}</span>
+                    <strong id="totalCreditDisplay" class="text-success ms-1">0.00</strong>
+                </div>
+                <div>
+                    <span class="text-muted">{% trans "الفرق:" %}</span>
+                    <strong id="diffDisplay" class="ms-1">0.00</strong>
+                </div>
+                <span id="balanceStatusBadge"
+                      class="badge bg-secondary"
+                      data-i18n-enter-amounts="{% trans 'أدخل المبالغ' %}"
+                      data-i18n-balanced="{% trans 'متوازن' %}"
+                      data-i18n-unbalanced="{% trans 'غير متوازن' %}">{% trans "أدخل المبالغ" %}</span>
+            </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-success px-4">حفظ القيد</button>
-                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">إلغاء</a>
-                </div>
-            </form>
-        </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success px-4">{% trans "حفظ القيد" %}</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">{% trans "إلغاء" %}</a>
+            </div>
+        </form>
     </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -339,6 +361,12 @@
     const treeSlice = document.getElementById('kasimTreeSlice');
     const lineImpact = document.getElementById('kasimLineImpact');
     const livePillText = document.getElementById('kasimLivePillText');
+
+    const i18nTree = treeContainer ? treeContainer.dataset : {};
+    const i18nLines = linesContainer ? linesContainer.dataset : {};
+    const i18nStatus = statusBadge ? statusBadge.dataset : {};
+
+    const fmt = (tpl, vars) => (tpl || '').replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
     const firstSelect = linesContainer ? linesContainer.querySelector('.journal-account-select') : null;
     const orderedAccounts = firstSelect
@@ -374,7 +402,12 @@
             row.dataset.line = String(idx + 1);
             const labelEl = row.querySelector('.line-label');
             if (labelEl) {
-                labelEl.textContent = idx === 0 ? 'الحساب الأول' : idx === 1 ? 'الحساب الثاني' : `الحساب ${idx + 1}`;
+                labelEl.textContent =
+                    idx === 0
+                        ? (i18nLines.i18nFirstAccount || 'الحساب الأول')
+                        : idx === 1
+                          ? (i18nLines.i18nSecondAccount || 'الحساب الثاني')
+                          : fmt(i18nLines.i18nNthAccount || 'الحساب {n}', { n: idx + 1 });
             }
             const delBtn = row.querySelector('.remove-line-btn');
             if (delBtn) {
@@ -403,10 +436,10 @@
         const creditEl = row?.querySelector('.credit-input');
 
         if (!selectEl || !selectEl.value) {
-            livePillText.textContent = 'معاينة الشجرة';
-            treeTitle.textContent = 'محيط الحساب';
-            treeSlice.innerHTML = '<div class="kasim-tree-node"><span>اختر حساباً في السطر لعرض محيطه</span></div>';
-            lineImpact.innerHTML = '<div>لا يوجد حساب محدد حالياً.</div>';
+            livePillText.textContent = i18nTree.i18nTreePreview || 'معاينة الشجرة';
+            treeTitle.textContent = i18nTree.i18nTreeScope || 'محيط الحساب';
+            treeSlice.innerHTML = `<div class="kasim-tree-node"><span>${i18nTree.i18nSelectHint || 'اختر حساباً في السطر لعرض محيطه'}</span></div>`;
+            lineImpact.innerHTML = `<div>${i18nTree.i18nNoAccount || 'لا يوجد حساب محدد حالياً.'}</div>`;
             return;
         }
 
@@ -423,8 +456,8 @@
         const cVal = parseNum(creditEl);
         const netLine = dVal - cVal;
 
-        treeTitle.textContent = `محيط الحساب (السطر ${rowIndex + 1})`;
-        livePillText.textContent = `الشجرة: ${currentAcc.label}`;
+        treeTitle.textContent = fmt(i18nTree.i18nTreeLine || 'محيط الحساب (السطر {n})', { n: rowIndex + 1 });
+        livePillText.textContent = fmt(i18nTree.i18nTreePrefix || 'الشجرة: {label}', { label: currentAcc.label });
 
         treeSlice.innerHTML = slice
             .map((acc) => {
@@ -432,15 +465,15 @@
                 return `
                     <div class="kasim-tree-node ${isCurrent ? 'is-current' : ''}">
                         <span>${acc.label}</span>
-                        <span>${isCurrent ? 'محدد' : ''}</span>
+                        <span>${isCurrent ? (i18nTree.i18nSelected || 'محدد') : ''}</span>
                     </div>
                 `;
             })
             .join('');
 
         lineImpact.innerHTML = `
-            <div><strong>الحساب:</strong> ${currentAcc.label}</div>
-            <div><strong>مدين:</strong> ${dVal.toFixed(2)} | <strong>دائن:</strong> ${cVal.toFixed(2)} | <strong>الصافي:</strong> ${netLine >= 0 ? '+' : ''}${netLine.toFixed(2)}</div>
+            <div><strong>${i18nTree.i18nAccountLabel || 'الحساب:'}</strong> ${currentAcc.label}</div>
+            <div><strong>${i18nTree.i18nDebitLabel || 'مدين:'}</strong> ${dVal.toFixed(2)} | <strong>${i18nTree.i18nCreditLabel || 'دائن:'}</strong> ${cVal.toFixed(2)} | <strong>${i18nTree.i18nNetLabel || 'الصافي:'}</strong> ${netLine >= 0 ? '+' : ''}${netLine.toFixed(2)}</div>
         `;
     }
 
@@ -451,7 +484,7 @@
         if (sel && sel.value) {
             const found = orderedAccounts.find((a) => a.id === sel.value);
             if (found) {
-                livePillText.textContent = `الشجرة: ${found.label}`;
+                livePillText.textContent = fmt(i18nTree.i18nTreePrefix || 'الشجرة: {label}', { label: found.label });
             }
         }
         if (treeWindow.classList.contains('is-open')) {
@@ -475,13 +508,13 @@
 
         if (dTotal <= 0 && cTotal <= 0) {
             statusBadge.className = 'badge bg-secondary';
-            statusBadge.textContent = 'أدخل المبالغ';
+            statusBadge.textContent = i18nStatus.i18nEnterAmounts || 'أدخل المبالغ';
         } else if (Math.abs(diff) < 0.005) {
             statusBadge.className = 'badge bg-success';
-            statusBadge.textContent = 'متوازن';
+            statusBadge.textContent = i18nStatus.i18nBalanced || 'متوازن';
         } else {
             statusBadge.className = 'badge bg-danger';
-            statusBadge.textContent = 'غير متوازن';
+            statusBadge.textContent = i18nStatus.i18nUnbalanced || 'غير متوازن';
         }
 
         refreshPreviewIfOpen();
@@ -588,7 +621,7 @@
 <style id="kasim-print-unified">
   @media print {
     @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
+    html, body, body * { direction: {% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %} !important; }
     aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
     nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
     button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
@@ -656,4 +689,3 @@
   }
 }
 </style>
-

@@ -1,11 +1,12 @@
 ﻿{% load i18n static %}
 {% load kasim_formatting %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تعديل قيد يومية - Kasim</title>
+    <title>{% trans "تعديل قيد يومية - Kasim" %}</title>
     <style>
         body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:#eef2f6; color:#0f172a; }
         .wrap { max-width:980px; margin:28px auto; background:#fff; padding:24px; border-radius:12px; box-shadow:0 6px 20px rgba(15,23,42,0.08); }
@@ -32,8 +33,8 @@
   <main class="kasim-content">
 <div class="wrap">
     <div class="top">
-        <h2>تعديل القيد #{{ entry.id }}</h2>
-        <a class="btn btn-back" href="{% url 'dashboard' %}">العودة للقيود</a>
+        <h2>{% blocktrans with id=entry.id %}تعديل القيد #{{ id }}{% endblocktrans %}</h2>
+        <a class="btn btn-back" href="{% url 'dashboard' %}">{% trans "العودة للقيود" %}</a>
     </div>
     {% if errors %}
         <div class="err">
@@ -44,25 +45,25 @@
         {% csrf_token %}
         <div class="grid3">
             <div>
-                <label for="id_date">التاريخ</label>
+                <label for="id_date">{% trans "التاريخ" %}</label>
                 <input id="id_date" type="date" name="date" value="{{ form_date }}" required>
             </div>
             <div>
-                <label for="id_reference">المرجع</label>
+                <label for="id_reference">{% trans "المرجع" %}</label>
                 <input id="id_reference" type="text" name="reference" value="{{ form_reference }}">
             </div>
             <div>
-                <label for="id_description">البيان</label>
+                <label for="id_description">{% trans "البيان" %}</label>
                 <input id="id_description" type="text" name="description" value="{{ form_description }}">
             </div>
         </div>
         <table id="linesTable">
             <thead>
                 <tr>
-                    <th>الحساب</th>
-                    <th>مدين</th>
-                    <th>دائن</th>
-                    <th>حذف</th>
+                    <th>{% trans "الحساب" %}</th>
+                    <th>{% trans "مدين" %}</th>
+                    <th>{% trans "دائن" %}</th>
+                    <th>{% trans "حذف" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -70,7 +71,7 @@
                 <tr>
                     <td>
                         <select name="account">
-                            <option value="">-- اختر الحساب --</option>
+                            <option value="">{% trans "-- اختر الحساب --" %}</option>
                             {% for acc in accounts %}
                                 <option value="{{ acc.id }}" {% if row.account_id == acc.id|stringformat:"s" %}selected{% endif %}>{{ acc.code }} - {{ acc.name }}</option>
                             {% endfor %}
@@ -84,8 +85,8 @@
             </tbody>
         </table>
         <div class="actions">
-            <button type="button" class="btn btn-add" onclick="addLineRow()">+ إضافة سطر</button>
-            <button type="submit" class="btn btn-save">حفظ التعديلات</button>
+            <button type="button" class="btn btn-add" onclick="addLineRow()">{% trans "+ إضافة سطر" %}</button>
+            <button type="submit" class="btn btn-save">{% trans "حفظ التعديلات" %}</button>
         </div>
     </form>
 </div>
@@ -103,7 +104,7 @@ function addLineRow() {
 <style id="kasim-print-unified">
   @media print {
     @page { size: A4 portrait; margin: 10mm; }
-    html, body, body * { direction: rtl !important; }
+    html, body, body * { direction: {% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %} !important; }
     aside, .kasim-sidebar, aside.kasim-sidebar, .kasim-sidebar-brand, .kasim-sidebar-nav,
     nav, .navbar, .topbar, .sidebar, .sidenav, .no-print,
     button, .btn, input[type="button"], input[type="submit"], select, .filter-form, .filters, .toolbar {
@@ -176,5 +177,3 @@ function addLineRow() {
 </div>
 </body>
 </html>
-
-
