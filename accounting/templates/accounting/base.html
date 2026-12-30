@@ -74,6 +74,23 @@
       page-break-inside: avoid !important;
     }
   }
+
+  @media print {
+    a[href*="export"],
+    a[href*="excel"],
+    a[href*="pdf"],
+    button[onclick*="print"],
+    .export-actions,
+    .report-actions,
+    .toolbar-actions,
+    .language-switcher,
+    [class*="lang"],
+    [class*="export"] {
+      display: none !important;
+      visibility: hidden !important;
+    }
+  }
+
 </style>
 
 </head>

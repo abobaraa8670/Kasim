@@ -649,6 +649,23 @@
     clear: none !important;
     margin: 0 auto 0 0 !important;
   }
+
+  @media print {
+    a[href*="export"],
+    a[href*="excel"],
+    a[href*="pdf"],
+    button[onclick*="print"],
+    .export-actions,
+    .report-actions,
+    .toolbar-actions,
+    .language-switcher,
+    [class*="lang"],
+    [class*="export"] {
+      display: none !important;
+      visibility: hidden !important;
+    }
+  }
+
 </style>
 <script>
   (function () {
