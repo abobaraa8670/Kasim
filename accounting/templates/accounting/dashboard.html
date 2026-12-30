@@ -1,183 +1,276 @@
-﻿{% load i18n static %}
-{% get_current_language as CURRENT_LANG %}
-{% get_current_language_bidi as LANGUAGE_BIDI %}
-<!DOCTYPE html>
-<html lang="{{ CURRENT_LANG|default:'ar' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% trans "لوحة التحكم" %} - Kasim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    {% if LANGUAGE_BIDI %}
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
-    {% else %}
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    {% endif %}
-    <link rel="stylesheet" href="{% static 'accounting/css/kasim_sidebar.css' %}">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-        body {
-            background-color: #f1f5f9;
-            color: #0f172a;
-            margin: 0;
-        }
-        .kasim-layout {
-            display: flex;
-            flex-direction: row;
-            min-height: 100vh;
-            width: 100%;
-        }
-        .kasim-content {
-            flex: 1;
-            min-width: 0;
-            padding: 28px;
-        }
-        html[dir="rtl"] .kasim-content {
-            margin-right: 250px;
-            margin-left: 0;
-        }
-        html[dir="ltr"] .kasim-content {
-            margin-left: 250px;
-            margin-right: 0;
-        }
-        @media (max-width: 991.98px) {
-            html[dir="rtl"] .kasim-content,
-            html[dir="ltr"] .kasim-content {
-                margin-left: 0;
-                margin-right: 0;
-            }
-        }
-        .kasim-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 18px 22px;
-            margin-bottom: 24px;
-        }
-        .page-header-title {
-            color: #1e293b;
-            font-weight: 800;
-            margin: 0;
-            font-size: 1.5rem;
-        }
-        .page-header-subtitle {
-            color: #64748b;
-            margin: 4px 0 0;
-            font-size: 0.95rem;
-        }
-        .kasim-brand-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: #0f172a;
-            color: #ffffff;
-            font-weight: 700;
-            text-decoration: none;
-        }
-        .kasim-brand-badge img {
-            height: 28px;
-            width: auto;
-            border-radius: 4px;
-            object-fit: contain;
-        }
-        .kasim-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 16px;
-        }
-        .kasim-card {
-            display: block;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            color: inherit;
-            text-decoration: none;
-            transition: transform 0.15s ease, border-color 0.15s ease;
-        }
-        .kasim-card:hover {
-            transform: translateY(-2px);
-            border-color: #0f766e;
-        }
-        .kasim-card-title {
-            font-weight: 700;
-            font-size: 1.05rem;
-            color: #0f172a;
-            margin-bottom: 6px;
-        }
-        .kasim-card-desc {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin: 0;
-        }
-    
-.kasim-brand-badge, .kasim-brand-badge img, .kasim-dash-logo {
-  max-width: 140px !important;
-  max-height: 40px !important;
-  width: auto !important;
-  height: auto !important;
-  object-fit: contain !important;
-}
+{% extends "accounting/base.html" %}
+{% load i18n static %}
 
+{% block title %}{% trans "لوحة التحكم" %} - KASIM{% endblock %}
+{% block page_heading %}{% trans "لوحة التحكم" %}{% endblock %}
+
+{% block content %}
+<style>
+  .kasim-dash-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.25rem 0 1.5rem;
+  }
+  .kasim-hero {
+    background: linear-gradient(135deg, #0b172a 0%, #13294b 60%, #1d4ed8 145%);
+    color: #f8fafc;
+    border-radius: 18px;
+    padding: 1.75rem 2rem;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.35rem;
+  }
+  .kasim-hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .kasim-hero-logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .kasim-hero-title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .kasim-hero-sub {
+    margin: 0.3rem 0 0;
+    color: rgba(226, 232, 240, 0.88);
+    font-size: 0.95rem;
+  }
+  .kasim-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .kasim-cta-primary {
+    background: #38bdf8;
+    color: #061326;
+    font-weight: 700;
+    border: 0;
+    border-radius: 10px;
+    padding: 0.65rem 1.1rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .kasim-cta-primary:hover {
+    background: #7dd3fc;
+    color: #061326;
+  }
+  .kasim-cta-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .kasim-cta-ghost:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+  .kasim-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1.4rem;
+  }
+  .kasim-meta-pill {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .kasim-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+  .kasim-hub-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #0f294a;
+    border-radius: 16px;
+    padding: 1.35rem 1.4rem;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .kasim-hub-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    border-top-color: #0284c7;
+  }
+  .kasim-hub-card.is-private {
+    border-top-color: #0f766e;
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%);
+  }
+  .kasim-hub-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .kasim-hub-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .kasim-hub-desc {
+    margin: 0.35rem 0 0;
+    color: #475569;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .kasim-badge-soft {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    white-space: nowrap;
+  }
+  .kasim-hub-card.is-private .kasim-badge-soft {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+  .kasim-hub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+  .kasim-chip-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.38rem 0.75rem;
+    text-decoration: none;
+  }
+  .kasim-chip-link:hover {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  @media (max-width: 900px) {
+    .kasim-hub-grid {
+      grid-template-columns: 1fr;
+    }
+    .kasim-hero {
+      padding: 1.35rem;
+    }
+  }
 </style>
-</head>
-<body>
-    <div class="kasim-layout">
-        {% include "accounting/sidebar.html" %}
 
-        <main class="kasim-content">
-            <header class="kasim-topbar">
-                <div class="d-flex align-items-center gap-3 flex-wrap">
-                    <span class="kasim-brand-badge">
-                        <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="kasim-dash-logo">
-                        <span>KASIM</span>
-                    </span>
-                    <div>
-                        <h1 class="page-header-title">{% trans "مرحباً بك في نظام KASIM المحاسبي" %}</h1>
-                        <p class="page-header-subtitle">{% trans "اختر القسم المطلوب أو انتقل مباشرة إلى ملخص الأرصدة والتقارير" %}</p>
-                    </div>
-                </div>
-
-                <form action="{% url 'set_language' %}" method="post" class="d-inline-flex align-items-center gap-2">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    {% if CURRENT_LANG == 'ar' %}
-                        <button type="submit" name="language" value="en" class="btn btn-sm btn-outline-secondary">English</button>
-                    {% else %}
-                        <button type="submit" name="language" value="ar" class="btn btn-sm btn-outline-secondary">العربية</button>
-                    {% endif %}
-                </form>
-            </header>
-
-            <section class="kasim-grid" aria-label="{% trans 'أقسام النظام المحاسبي' %}">
-                <a class="kasim-card" href="{% url 'financial_summary' %}">
-                    <div class="kasim-card-title">{% trans "ملخص الأرصدة" %}</div>
-                    <p class="kasim-card-desc">{% trans "استعراض إجمالي الأصول والخصوم والإيرادات والمصروفات وصافي الدخل." %}</p>
-                </a>
-                <a class="kasim-card" href="{% url 'trial_balance' %}">
-                    <div class="kasim-card-title">{% trans "ميزان المراجعة" %}</div>
-                    <p class="kasim-card-desc">{% trans "التحقق من توازن الأرصدة المدينة والدائنة لجميع الحسابات." %}</p>
-                </a>
-                <a class="kasim-card" href="{% url 'journal_entries_list' %}">
-                    <div class="kasim-card-title">{% trans "دفتر الأستاذ" %}</div>
-                    <p class="kasim-card-desc">{% trans "متابعة الحركات التفصيلية والرصيد التراكمي لكل حساب." %}</p>
-                </a>
-                <a class="kasim-card" href="{% url 'add_journal_entry' %}">
-                    <div class="kasim-card-title">{% trans "إضافة قيد يومية" %}</div>
-                    <p class="kasim-card-desc">{% trans "تسجيل قيود اليومية الجديدة مع التحقق الفوري من التوازن." %}</p>
-                </a>
-            </section>
-        </main>
+<div class="kasim-dash-wrap">
+  <section class="kasim-hero">
+    <div class="kasim-hero-brand">
+      <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="kasim-hero-logo" onerror="this.style.display='none';">
+      <div>
+        <h1 class="kasim-hero-title">{% trans "مرحباً بك في نظام KASIM المحاسبي" %}</h1>
+        <p class="kasim-hero-sub">{% trans "واجهة تشغيل هادئة تحفظ خصوصية الأرقام وتوجّهك مباشرة إلى مسارات العمل والتقارير." %}</p>
+      </div>
     </div>
-</body>
-</html>
-}
+    <div class="kasim-hero-actions">
+      <a href="{% url 'add_journal_entry' %}" class="kasim-cta-primary">+ {% trans "إضافة قيد يومي" %}</a>
+      <a href="{% url 'financial_summary' %}" class="kasim-cta-ghost">{% trans "ملخص الأرصدة" %}</a>
+    </div>
+  </section>
+
+  <div class="kasim-meta-strip">
+    <span class="kasim-meta-pill">{% trans "المستخدم" %}: {{ request.user.username }}</span>
+    <span class="kasim-meta-pill">{% trans "وضع الخصوصية: بدون أرقام في الواجهة" %}</span>
+    <span class="kasim-meta-pill">{% trans "العملة المعتمدة" %}: SAR</span>
+  </div>
+
+  <div class="kasim-hub-grid">
+    <article class="kasim-hub-card">
+      <div class="kasim-hub-top">
+        <div>
+          <h2 class="kasim-hub-title">{% trans "الدورة اليومية والأصول" %}</h2>
+          <p class="kasim-hub-desc">{% trans "تسجيل القيود اليومية، مراجعة السجلات، ومتابعة الأصول الثابتة وشجرة الحسابات." %}</p>
+        </div>
+        <span class="kasim-badge-soft">{% trans "تشغيل" %}</span>
+      </div>
+      <div class="kasim-hub-links">
+        <a href="{% url 'add_journal_entry' %}" class="kasim-chip-link">{% trans "إضافة قيد" %}</a>
+        <a href="{% url 'journal_entries_list' %}" class="kasim-chip-link">{% trans "عرض القيود" %}</a>
+        <a href="{% url 'fixed_assets_list' %}" class="kasim-chip-link">{% trans "الأصول الثابتة" %}</a>
+        <a href="{% url 'accounts_list' %}" class="kasim-chip-link">{% trans "شجرة الحسابات" %}</a>
+      </div>
+    </article>
+
+    <article class="kasim-hub-card">
+      <div class="kasim-hub-top">
+        <div>
+          <h2 class="kasim-hub-title">{% trans "دفتر الأستاذ وميزان المراجعة" %}</h2>
+          <p class="kasim-hub-desc">{% trans "تدقيق الحركات التفصيلية لكل حساب والتحقق من التوازن المحاسبي قبل الإقفال." %}</p>
+        </div>
+        <span class="kasim-badge-soft">{% trans "تدقيق" %}</span>
+      </div>
+      <div class="kasim-hub-links">
+        <a href="{% url 'general_ledger' %}" class="kasim-chip-link">{% trans "دفتر الأستاذ" %}</a>
+        <a href="{% url 'trial_balance' %}" class="kasim-chip-link">{% trans "ميزان المراجعة" %}</a>
+      </div>
+    </article>
+
+    <article class="kasim-hub-card is-private">
+      <div class="kasim-hub-top">
+        <div>
+          <h2 class="kasim-hub-title">{% trans "ملخص الأرصدة (معزول)" %}</h2>
+          <p class="kasim-hub-desc">{% trans "صفحة مستقلة مخصصة للإجماليات والأرصدة بعيداً عن العرض الافتراضي للواجهة." %}</p>
+        </div>
+        <span class="kasim-badge-soft">{% trans "خصوصية" %}</span>
+      </div>
+      <div class="kasim-hub-links">
+        <a href="{% url 'financial_summary' %}" class="kasim-chip-link">{% trans "فتح ملخص الأرصدة" %}</a>
+      </div>
+    </article>
+
+    <article class="kasim-hub-card">
+      <div class="kasim-hub-top">
+        <div>
+          <h2 class="kasim-hub-title">{% trans "القوائم المالية والإدارة" %}</h2>
+          <p class="kasim-hub-desc">{% trans "الانتقال السريع إلى قائمة الدخل، الميزانية العمومية، وإدارة الحسابات والصلاحيات." %}</p>
+        </div>
+        <span class="kasim-badge-soft">{% trans "تقارير" %}</span>
+      </div>
+      <div class="kasim-hub-links">
+        <a href="{% url 'income_statement' %}" class="kasim-chip-link">{% trans "قائمة الدخل" %}</a>
+        <a href="{% url 'balance_sheet' %}" class="kasim-chip-link">{% trans "الميزانية العمومية" %}</a>
+        <a href="{% url 'users_list' %}" class="kasim-chip-link">{% trans "إدارة المستخدمين" %}</a>
+        <a href="{% url 'profile' %}" class="kasim-chip-link">{% trans "حساب المستخدم" %}</a>
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}
