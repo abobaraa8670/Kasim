@@ -425,6 +425,42 @@
   }
 </style>
 
+<style id="kasim-bs-title-fix">
+  html body main .card > .top,
+  html body .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 16px !important;
+    direction: ltr !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  html body main .card > .top .brand-title,
+  html body main .card > .top .brand-title *,
+  html body .kasim-tb-parity-row .kasim-tb-parity-brand,
+  html body .kasim-tb-parity-row .kasim-tb-parity-brand * {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    transform: none !important;
+    order: 1 !important;
+  }
+  html body main .card > .top .kasim-actions-bar,
+  html body .kasim-tb-parity-row .kasim-actions-bar {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    order: 2 !important;
+    margin-left: auto !important;
+  }
+</style>
+
 {% endblock %}
 
   </main>
