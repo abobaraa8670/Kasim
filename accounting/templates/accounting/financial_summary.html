@@ -260,7 +260,11 @@
 <script>
 (function () {
     const canvas = document.getElementById('financialSummaryChart');
-    if (!canvas || typeof Chart === 'undefined') return;
+    if (!canvas || typeof Chart === 'undefined') {
+      const box = canvas && canvas.closest('.chart-box');
+      if (box) box.style.display = 'none';
+      return;
+    }
 
     const toNum = (txt) => {
         const cleaned = String(txt || '0')
@@ -301,6 +305,15 @@
     });
 })();
 </script>
+<style id="kasim-fs-chart-compact">
+  .kasim-content .chart-box,
+  main .chart-box {
+    height: 280px !important;
+    min-height: 0 !important;
+    margin-bottom: 16px !important;
+  }
+</style>
+
 {% endblock %}
 
 <style id="kasim-print-unified">
