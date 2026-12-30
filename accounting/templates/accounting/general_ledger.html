@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static kasim_formatting %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
@@ -144,9 +144,9 @@
                         <td class="num">{{ row.line.entry.date|date:"Y-m-d"|default:row.line.entry.date }}</td>
                         <td>{{ row.line.entry.reference|default:"-" }}</td>
                         <td>{{ row.line.entry.description|default:"-" }}</td>
-                        <td class="num">{{ row.line.debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.line.credit|default:"0.00" }}</td>
-                        <td class="num">{{ row.balance|default:"0.00" }}</td>
+                        <td class="num" data-raw="{{ row.line.debit|default_if_none:0 }}">{{ row.line.debit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ row.line.credit|default_if_none:0 }}">{{ row.line.credit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ row.balance|default_if_none:0 }}">{{ row.balance|default_if_none:0|kasim_currency }}</td>
                     </tr>
                     {% empty %}
                     <tr>
@@ -159,9 +159,9 @@
                 <tfoot>
                     <tr>
                         <td colspan="3">{% trans "الإجمالي / الرصيد الختامي" %}</td>
-                        <td class="num">{{ total_debit|default:"0.00" }}</td>
-                        <td class="num">{{ total_credit|default:"0.00" }}</td>
-                        <td class="num">{{ ending_balance|default:"0.00" }}</td>
+                        <td class="num" data-raw="{{ total_debit|default_if_none:0 }}">{{ total_debit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ total_credit|default_if_none:0 }}">{{ total_credit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ ending_balance|default_if_none:0 }}">{{ ending_balance|default_if_none:0|kasim_currency }}</td>
                     </tr>
                 </tfoot>
             </table>

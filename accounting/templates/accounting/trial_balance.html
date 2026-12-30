@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static kasim_formatting %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'en' %}ltr{% else %}rtl{% endif %}">
@@ -231,10 +231,10 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
                         <td class="num">{{ row.code }}</td>
                         <td>{{ row.name }}</td>
                         <td>{{ row.account_type_label|default:row.account_type }}</td>
-                        <td class="num">{{ row.debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.credit|default:"0.00" }}</td>
-                        <td class="num">{{ row.balance_debit|default:"0.00" }}</td>
-                        <td class="num">{{ row.balance_credit|default:"0.00" }}</td>
+                        <td class="num" data-raw="{{ row.debit|default_if_none:0 }}">{{ row.debit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ row.credit|default_if_none:0 }}">{{ row.credit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ row.balance_debit|default_if_none:0 }}">{{ row.balance_debit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ row.balance_credit|default_if_none:0 }}">{{ row.balance_credit|default_if_none:0|kasim_currency }}</td>
                     </tr>
                     {% empty %}
                     <tr>
@@ -245,8 +245,8 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
                 <tfoot>
                     <tr>
                         <td colspan="3">{% trans "الإجمالي" %}</td>
-                        <td class="num">{{ total_debit|default:"0.00" }}</td>
-                        <td class="num">{{ total_credit|default:"0.00" }}</td>
+                        <td class="num" data-raw="{{ total_debit|default_if_none:0 }}">{{ total_debit|default_if_none:0|kasim_currency }}</td>
+                        <td class="num" data-raw="{{ total_credit|default_if_none:0 }}">{{ total_credit|default_if_none:0|kasim_currency }}</td>
                         <td class="num"></td>
                         <td class="num"></td>
                     </tr>
