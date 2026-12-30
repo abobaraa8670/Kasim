@@ -204,7 +204,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="no-print kasim-actions-bar" dir="ltr">
+<div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_balance_sheet_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_balance_sheet_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
@@ -392,6 +392,39 @@
   })();
 </script>
 <!-- /KASIM_BS_TOP_ROW_FIX -->
+<style id="kasim-bs-header-final">
+  html body main .card > .top,
+  html body .kasim-tb-parity-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 16px !important;
+    direction: ltr !important;
+  }
+  html body main .card > .top .brand-title,
+  html body .kasim-tb-parity-row .kasim-tb-parity-brand {
+    order: 2 !important;
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 0 0 auto !important;
+    flex: 0 0 auto !important;
+  }
+  html body main .card > .top .kasim-actions-bar,
+  html body .kasim-tb-parity-row .kasim-actions-bar {
+    order: 1 !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 auto 0 0 !important;
+    flex: 0 0 auto !important;
+  }
+</style>
+
 {% endblock %}
 
   </main>
