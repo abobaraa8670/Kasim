@@ -118,7 +118,8 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_SAVE_EVERY_REQUEST = True
 
-# مؤقت: إظهار Traceback لأخطاء 500 في سجلات Render
+# إظهار Traceback لأخطاء 500 في سجلات Render
+# إظهار Traceback لأخطاء 500 في سجلات Render
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -142,31 +143,9 @@ LOGGING = {
         'django.request': {
             'handlers': ['console'],
             'level': 'ERROR',
-            'propagate': False,
+            'propagate': True,
         },
     },
-}
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-        },
-    },
-    'loggers': {
-        'django.request': {
-            'handlers': ['console'],
-            'level': 'ERROR',
-            'propagate': False,
-        },
-    },
-}
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {'console': {'class': 'logging.StreamHandler'}},
-    'loggers': {'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False}},
 }
 
 # KASIM_I18N_CURRENCY_DATE_DEFAULTS
