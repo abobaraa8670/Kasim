@@ -303,10 +303,11 @@
     const box = canvas ? canvas.closest('.chart-box') : document.querySelector('.chart-box');
 
     const toNum = (txt) => {
-        const cleaned = String(txt || '0')
-            .replace(/\s+/g, '')
-            .replace(/,/g, '')
-            .replace(/[^\d.-]/g, '');
+        const raw = String(txt || '0').trim().replace(/\s+/g, '');
+        const normalized = raw.includes(',') && !raw.includes('.')
+            ? raw.replace(/,/g, '.')
+            : raw.replace(/,/g, '');
+        const cleaned = normalized.replace(/[^\d.-]/g, '');
         const val = parseFloat(cleaned);
         return Number.isFinite(val) ? val : 0;
     };
@@ -374,3 +375,12 @@
   }
 </style>
 {% endblock %}
+const toNum = (txt) => {
+    const raw = String(txt || '0').trim().replace(/\s+/g, '');
+    const normalized = raw.includes(',') && !raw.includes('.')
+        ? raw.replace(/,/g, '.')
+        : raw.replace(/,/g, '');
+    const cleaned = normalized.replace(/[^\d.-]/g, '');
+    const val = parseFloat(cleaned);
+    return Number.isFinite(val) ? val : 0;
+};
