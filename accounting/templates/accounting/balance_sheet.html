@@ -1,3 +1,9 @@
+{% extends 'accounting/base.html' %}
+
+{% block title %}الميزانية العمومية - Kasim{% endblock %}
+{% block page_heading %}{% endblock %}
+
+{% block extra_head %}
 <style id="kasim-tb-parity-lock">
   .kasim-report-shell,
   body > .layout,
@@ -31,38 +37,6 @@
     margin-top: 0 !important;
     padding-top: 16px !important;
   }
-  .kasim-tb-parity-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    width: 100% !important;
-    margin: 0 0 16px 0 !important;
-    direction: rtl !important;
-  }
-  .kasim-tb-parity-brand {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    order: 1 !important;
-  }
-  .kasim-tb-parity-brand h1,
-  .kasim-tb-parity-brand h2 {
-    margin: 0 !important;
-    font-size: 1.5rem !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
-  }
-  .kasim-tb-parity-row .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    order: 2 !important;
-    margin: 0 auto 0 0 !important;
-    direction: ltr !important;
-  }
   .kasim-btn {
     display: inline-flex !important;
     align-items: center;
@@ -78,363 +52,179 @@
   .btn-print { background: #0f3d5e !important; color: #fff !important; border: 1px solid #0f3d5e !important; }
   .btn-export-excel { background: #eafaf1 !important; color: #157347 !important; border: 1px solid #198754 !important; }
   .btn-export-pdf { background: #fdf2f2 !important; color: #b02a37 !important; border: 1px solid #dc3545 !important; }
-  @media print {
-    .kasim-tb-parity-row, .kasim-actions-bar, .no-print { display: none !important; }
-  }
 </style>
 
-{% extends 'accounting/base.html' %}
-
-{% block title %}الميزانية العمومية - Kasim{% endblock %}
-{% block page_heading %}{% endblock %}
-
-{% block extra_head %}
-<style>
-    .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 18px;
-    }
-    .print-btn {
-        background: #0f2942;
-        color: #ffffff;
-        border: none;
-        padding: 8px 18px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-    }
-    .print-btn:hover { background: #1a3b5c; }
-    .bs-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-        gap: 18px;
-        align-items: start;
-    }
-    .bs-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-    .bs-card-title {
-        background: #0f2942;
-        color: #ffffff;
-        padding: 10px 14px;
-        font-weight: 700;
-    }
-    table.bs-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    table.bs-table th,
-    table.bs-table td {
-        padding: 8px 12px;
-        border-bottom: 1px solid #e2e8f0;
-        font-size: 14px;
-    }
-    table.bs-table th {
-        background: #f8fafc;
-        color: #334155;
-        text-align: right;
-    }
-    .num {
-        direction: ltr;
-        unicode-bidi: isolate;
-        text-align: left;
-        white-space: nowrap;
-    }
-    .total-row td {
-        background: #f1f5f9;
-        font-weight: 800;
-    }
-    @media print {
-        .no-print, .print-btn { display: none !important; }
-    }
-</style>
-
-<style id="kasim-reports-header-final">
-  .kasim-layout,
-  .kasim-content,
-  main.main,
-  main.kasim-content,
-  .card,
-  .header,
-  .kasim-tb-top-row,
-  .kasim-ledger-top-row,
-  .kasim-is-top-row,
-  .kasim-report-header,
-  .kasim-exact-tb-row {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    min-height: 0 !important;
+<style id="kasim-bs-styles">
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
   }
-  .kasim-tb-top-row,
-  .kasim-ledger-top-row,
-  .kasim-is-top-row,
-  .kasim-report-header,
-  .kasim-exact-tb-row {
+  .kasim-bs-top-row {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 14px !important;
     width: 100% !important;
+    gap: 16px !important;
     margin-bottom: 14px !important;
-    float: none !important;
-    clear: both !important;
+    direction: rtl !important;
   }
-  .kasim-actions-bar,
-  .kasim-actions-bar[dir="ltr"] {
+  .kasim-actions-bar {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
     flex-wrap: nowrap !important;
-    margin: 0 auto 0 0 !important;
-    float: none !important;
-    clear: none !important;
-    order: 2 !important;
+    margin-right: auto !important;
+    direction: ltr !important;
+  }
+  .kasim-bs-heading-wrap {
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-left: auto !important;
+  }
+  .kasim-page-logo {
+    height: 40px !important;
+    width: auto !important;
+    border-radius: 8px !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .print-btn {
+    background: #0f2942;
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .print-btn:hover { background: #1a3b5c; }
+  .bs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .bs-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .bs-card-title {
+    background: #0f2942;
+    color: #ffffff;
+    padding: 10px 14px;
+    font-weight: 700;
+  }
+  table.bs-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.bs-table th,
+  table.bs-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+  }
+  table.bs-table th {
+    background: #f8fafc;
+    color: #334155;
+    text-align: right;
+  }
+  .num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .total-row td {
+    background: #f1f5f9;
+    font-weight: 800;
+  }
+</style>
+
+<style id="kasim-bs-print">
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  @media print {
+    .sidebar,
+    .kasim-sidebar,
+    .kasim-sidebar-wrap,
+    .top-navbar,
+    .lang-switcher,
+    .kasim-tb-parity-row,
+    .kasim-actions-bar,
+    .no-print,
+    .print-btn,
+    aside,
+    nav,
+    footer {
+      display: none !important;
+    }
+    html,
+    body,
+    .kasim-report-shell,
+    .kasim-layout,
+    .kasim-content,
+    .main-content,
+    .content-wrapper,
+    main,
+    .main {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
+    .bs-grid {
+      display: block !important;
+    }
+    .bs-card {
+      margin-bottom: 14px !important;
+      border-radius: 6px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    table.bs-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    tr,
+    .total-row,
+    .bs-card-title {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="kasim-bs-top-row" dir="ltr" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:16px !important;margin-bottom:14px !important;">
-  <div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;">
+<div class="kasim-bs-top-row" dir="rtl">
+  <div class="kasim-bs-heading-wrap">
+    <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo">
+    <h2 style="margin:0;color:#0f172a;font-size:1.5rem;font-weight:800;">الميزانية العمومية</h2>
+  </div>
+  <div class="no-print kasim-actions-bar" dir="ltr">
     <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
     <a href="{% url 'export_balance_sheet_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
     <a href="{% url 'export_balance_sheet_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
   </div>
-  <div class="kasim-bs-heading-wrap" style="order:2 !important;display:inline-flex !important;flex-direction:row-reverse !important;align-items:center !important;gap:10px !important;margin-left:auto !important;flex:0 0 auto !important;">
-    <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo" style="height:40px !important;width:auto !important;border-radius:8px !important;object-fit:contain !important;display:block !important;">
-    <h2 style="margin:0 !important;color:#0f172a !important;font-size:1.5rem !important;font-weight:800 !important;">الميزانية العمومية</h2>
-  </div>
 </div>
+
 <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-  <div>{% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">الميزانية متوازنة</span>{% else %}<span style="background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;">فرق الميزانية {{ balance_diff|floatformat:2 }}</span>{% endif %}</div>
-  </div>
-
-<form method="get" class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-    <label for="as_of">كما في تاريخ:</label>
-    <input id="as_of" type="date" name="as_of" value="{{ as_of }}">
-    <button type="submit" class="print-btn">تطبيق</button>
-</form>
-
-<div class="bs-grid">
-    <div class="bs-card">
-        <div class="bs-card-title">الأصول</div>
-        <table class="bs-table">
-            <thead>
-                <tr>
-                    <th>رقم الحساب</th>
-                    <th>اسم الحساب</th>
-                    <th>الرصيد</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in assets %}
-                <tr>
-                    <td>{{ item.code }}</td>
-                    <td>{{ item.name }}</td>
-                    <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="3" style="text-align:center;">لا توجد أصول مسجلة.</td></tr>
-                {% endfor %}
-                <tr class="total-row">
-                    <td colspan="2">إجمالي الأصول</td>
-                    <td class="num">{{ total_assets|default:"0.00"|floatformat:2 }}</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:18px;">
-<div class="bs-card">
-            <div class="bs-card-title">الخصوم</div>
-            <table class="bs-table">
-                <thead>
-                    <tr>
-                        <th>رقم الحساب</th>
-                        <th>اسم الحساب</th>
-                        <th>الرصيد</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in liabilities %}
-                    <tr>
-                        <td>{{ item.code }}</td>
-                        <td>{{ item.name }}</td>
-                        <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="3" style="text-align:center;">لا توجد خصوم مسجلة.</td></tr>
-                    {% endfor %}
-                    <tr class="total-row">
-                        <td colspan="2">إجمالي الخصوم</td>
-                        <td class="num">{{ total_liabilities|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="bs-card">
-            <div class="bs-card-title">حقوق الملكية</div>
-            <table class="bs-table">
-                <thead>
-                    <tr>
-                        <th>رقم الحساب</th>
-                        <th>اسم الحساب</th>
-                        <th>الرصيد</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in equity %}
-                    <tr>
-                        <td>{{ item.code }}</td>
-                        <td>{{ item.name }}</td>
-                        <td class="num">{{ item.balance|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                    {% endfor %}
-                    <tr>
-                        <td>—</td>
-                        <td>صافي الدخل / نتيجة الفترة الحالية</td>
-                        <td class="num">{{ net_income|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                    <tr class="total-row">
-                        <td colspan="2">إجمالي حقوق الملكية (شامل النتيجة)</td>
-                        <td class="num">{{ total_equity_final|default:total_equity|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                    <tr class="total-row">
-                        <td colspan="2">إجمالي الخصوم وحقوق الملكية</td>
-                        <td class="num">{{ total_liabilities_and_equity|default:"0.00"|floatformat:2 }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-<!-- KASIM_BS_TOP_ROW_FIX -->
-<style id="kasim-bs-top-row-clean">
-  html body main .card > .top {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    width: 100% !important;
-    flex-wrap: nowrap !important;
-    margin: 0 0 12px 0 !important;
-    padding: 0 0 8px 0 !important;
-    min-height: 44px !important;
-  }
-  html body main .card > .top .brand-title,
-  html body main .card > .top .brand-title > div,
-  html body main .card > .top .brand-title h1 {
-    order: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    line-height: 1.2 !important;
-  }
-  html body main .card > .top .brand-title img {
-    width: 38px !important;
-    height: 38px !important;
-    object-fit: cover !important;
-    border-radius: 8px !important;
-    margin: 0 !important;
-    display: block !important;
-  }
-  html body main .card > .top .kasim-actions-bar,
-  html body main .card > .top .kasim-actions-bar[dir='ltr'] {
-    order: 0 !important;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    flex: 0 0 auto !important;
-    width: fit-content !important;
-    float: none !important;
-    clear: none !important;
-    position: static !important;
-    margin: 0 auto 0 0 !important;
-    padding: 0 !important;
-  }
-  @media print {
-    html body main .card > .top .kasim-actions-bar { display: none !important; }
-  }
-</style>
-<script>
-  (function () {
-    function dockBalanceActions() {
-      var bars = Array.from(document.querySelectorAll('.kasim-actions-bar'));
-      if (!bars.length) return;
-      var bar = bars[0];
-      bars.slice(1).forEach(function (extra) { extra.remove(); });
-      var card = bar.closest('.card') || document.querySelector('main .card');
-      var topBar = card && card.querySelector(':scope > .top');
-      if (topBar) {
-        topBar.style.setProperty('align-items', 'center', 'important');
-        topBar.style.setProperty('margin-top', '0', 'important');
-        if (bar.parentElement !== topBar) topBar.appendChild(bar);
-      }
-      var wrap = topBar && topBar.querySelector('.brand-title');
-      if (wrap) {
-        wrap.style.setProperty('margin-top', '0', 'important');
-        var imgs = Array.from(wrap.querySelectorAll('img'));
-        imgs.slice(1).forEach(function (el) { el.remove(); });
-      }
-    }
-    // dockBalanceActions disabled for left lock
-    // dockBalanceActions listener removed
-  })();
-</script>
-<!-- /KASIM_BS_TOP_ROW_FIX --><style id="kasim-bs-title-fix">
-  html body main .card > .top,
-  html body .kasim-tb-parity-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    gap: 16px !important;
-    direction: rtl !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  html body main .card > .top .brand-title,
-  html body .kasim-tb-parity-row .kasim-tb-parity-brand {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    order: 1 !important;
-    margin: 0 !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  html body main .card > .top .kasim-actions-bar,
-  html body .kasim-tb-parity-row .kasim-actions-bar {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    order: 2 !important;
-    margin-right: auto !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
-
-{% endblock %}
-
-  </main>
-</div>
-
+  <div>
+    {% if balance_diff == 0 or balance_diff|floatformat:2 == "0.00" %}
+      <span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:
