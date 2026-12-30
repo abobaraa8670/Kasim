@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import Q, Sum
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -205,7 +206,18 @@ def add_journal_entry(request):
 
 @login_required
 @transaction.atomic
+def _require_journal_entry_permission(request, perm_codename):
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        raise PermissionDenied
+    if user.is_superuser:
+        return
+    if not user.has_perm(perm_codename):
+        raise PermissionDenied
+
+
 def edit_journal_entry(request, entry_id):
+    _require_journal_entry_permission(request, 'accounting.change_journalentry')
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     accounts = Account.objects.order_by('code')
     has_reference = any(f.name == 'reference' for f in JournalEntry._meta.fields)
@@ -327,6 +339,7 @@ def edit_journal_entry(request, entry_id):
 @login_required
 @transaction.atomic
 def delete_journal_entry(request, entry_id):
+    _require_journal_entry_permission(request, 'accounting.delete_journalentry')
     entry = get_object_or_404(JournalEntry, pk=entry_id)
     if request.method == 'POST':
         lock_msg = _locked_period_message(entry.date, 'حذف القيد')

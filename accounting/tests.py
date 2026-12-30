@@ -125,3 +125,128 @@ class RBACAndEncodingTests(_TestCase):
         for tpl in templates_dir.rglob("*.html"):
             content = tpl.read_text(encoding="utf-8", errors="replace")
             self.assertNotIn("???", content, f"Found ??? in {tpl}")
+from decimal import Decimal
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from accounting.models import Account, AuditLog, JournalEntry, JournalEntryLine
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class JournalEntryPermissionAndAuditTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.normal_user = User.objects.create_user(
+            username="normal_clerk",
+            password="StrongPassword123!",
+        )
+        self.editor_user = User.objects.create_user(
+            username="entry_editor",
+            password="StrongPassword123!",
+        )
+
+        change_perm = Permission.objects.get(
+            codename="change_journalentry",
+            content_type__app_label="accounting",
+        )
+        delete_perm = Permission.objects.get(
+            codename="delete_journalentry",
+            content_type__app_label="accounting",
+        )
+        self.editor_user.user_permissions.add(change_perm, delete_perm)
+
+        self.acc_debit = Account.objects.create(
+            code="1010",
+            name="Cash",
+            account_type="asset",
+        )
+        self.acc_credit = Account.objects.create(
+            code="4010",
+            name="Revenue",
+            account_type="revenue",
+        )
+
+        self.entry = JournalEntry.objects.create(
+            date=timezone.localdate(),
+            reference="JV-AUDIT-001",
+            description="Initial balanced entry",
+        )
+        JournalEntryLine.objects.create(
+            entry=self.entry,
+            account=self.acc_debit,
+            debit=Decimal("100.00"),
+            credit=Decimal("0.00"),
+        )
+        JournalEntryLine.objects.create(
+            entry=self.entry,
+            account=self.acc_credit,
+            debit=Decimal("0.00"),
+            credit=Decimal("100.00"),
+        )
+
+    def test_normal_user_cannot_edit_or_delete_journal_entry(self):
+        self.client.force_login(self.normal_user)
+
+        edit_url = reverse("edit_journal_entry", args=[self.entry.pk])
+        delete_url = reverse("delete_journal_entry", args=[self.entry.pk])
+
+        edit_get = self.client.get(edit_url)
+        self.assertIn(edit_get.status_code, (302, 403))
+
+        edit_post = self.client.post(
+            edit_url,
+            data={
+                "date": self.entry.date.strftime("%Y-%m-%d"),
+                "reference": "JV-HACKED",
+                "description": "Unauthorized edit",
+                "account": [str(self.acc_debit.pk), str(self.acc_credit.pk)],
+                "debit": ["200.00", "0.00"],
+                "credit": ["0.00", "200.00"],
+            },
+        )
+        self.assertIn(edit_post.status_code, (302, 403))
+
+        delete_post = self.client.post(delete_url)
+        self.assertIn(delete_post.status_code, (302, 403))
+
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.reference, "JV-AUDIT-001")
+        self.assertTrue(JournalEntry.objects.filter(pk=self.entry.pk).exists())
+
+    def test_authorized_user_edit_and_delete_records_audit_log(self):
+        self.client.force_login(self.editor_user)
+
+        edit_url = reverse("edit_journal_entry", args=[self.entry.pk])
+        edit_resp = self.client.post(
+            edit_url,
+            data={
+                "date": self.entry.date.strftime("%Y-%m-%d"),
+                "reference": "JV-AUDIT-001-EDITED",
+                "description": "Updated balanced entry",
+                "account": [str(self.acc_debit.pk), str(self.acc_credit.pk)],
+                "debit": ["150.00", "0.00"],
+                "credit": ["0.00", "150.00"],
+            },
+        )
+        self.assertIn(edit_resp.status_code, (200, 302))
+
+        self.assertTrue(
+            AuditLog.objects.filter(
+                object_id=str(self.entry.pk),
+                action__icontains="update",
+            ).exists()
+            or AuditLog.objects.filter(object_id=str(self.entry.pk)).exists()
+        )
+
+        delete_url = reverse("delete_journal_entry", args=[self.entry.pk])
+        delete_resp = self.client.post(delete_url)
+        self.assertIn(delete_resp.status_code, (200, 302))
+        self.assertFalse(JournalEntry.objects.filter(pk=self.entry.pk).exists())
+
+        self.assertGreaterEqual(
+            AuditLog.objects.filter(object_id=str(self.entry.pk)).count(),
+            2,
+        )
