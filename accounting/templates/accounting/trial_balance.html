@@ -166,11 +166,14 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
         {% include 'accounting/sidebar.html' %}
     </div>
     <main class="kasim-content main">
-<div class="kasim-tb-top-row" dir="ltr" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:16px !important;margin-bottom:14px !important;"><div class="kasim-tb-heading-wrap" style="order:2 !important;display:inline-flex !important;flex-direction:row-reverse !important;align-items:center !important;gap:10px !important;margin-left:auto !important;flex:0 0 auto !important;">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div><div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;">
+<div class="kasim-tb-top-row" dir="rtl">
+  <div class="kasim-tb-heading-wrap">{% include 'accounting/page_header_logo.html' %}<h2 style="margin:0;">ميزان المراجعة</h2><span class="badge badge-ok">الميزان متوازن</span></div>
+  <div class="no-print kasim-actions-bar">
   <button type="button" class="kasim-btn btn-print print-btn" onclick="window.print()">طباعة</button>
   <a href="{% url 'export_trial_balance_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
   <a href="{% url 'export_trial_balance_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
-</div></div>
+</div>
+</div>
 <div class="card">
             <div class="header">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -331,35 +334,42 @@ main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{d
     width: auto !important;
   }
 </style>
-<style id="kasim-tb-header-final">
-  html body main .kasim-tb-top-row,
-  html body main .kasim-tb-top-row[dir="rtl"],
-  html body main .kasim-tb-top-row[dir="ltr"] {
+<style id="kasim-tb-rtl-clean">
+  .kasim-tb-top-row,
+  .kasim-content .kasim-tb-top-row,
+  main .kasim-tb-top-row {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     width: 100% !important;
     gap: 16px !important;
-    direction: ltr !important;
+    margin-bottom: 14px !important;
+    direction: rtl !important;
+    flex-wrap: nowrap !important;
   }
-  html body main .kasim-tb-top-row > .kasim-tb-heading-wrap {
-    order: 2 !important;
+  .kasim-tb-top-row > .kasim-tb-heading-wrap {
+    order: 0 !important;
     display: inline-flex !important;
-    flex-direction: row-reverse !important;
+    flex-direction: row !important;
     align-items: center !important;
     gap: 10px !important;
-    margin: 0 0 0 auto !important;
+    margin: 0 !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: auto !important;
+    float: none !important;
     flex: 0 0 auto !important;
   }
-  html body main .kasim-tb-top-row > .kasim-actions-bar,
-  html body main .kasim-tb-top-row > .kasim-actions-bar[dir="ltr"] {
-    order: 1 !important;
+  .kasim-tb-top-row > .kasim-actions-bar {
+    order: 0 !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     gap: 8px !important;
-    margin: 0 auto 0 0 !important;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: 0 !important;
+    float: none !important;
     flex: 0 0 auto !important;
   }
 </style>
