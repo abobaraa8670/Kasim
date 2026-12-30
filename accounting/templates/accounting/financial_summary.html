@@ -1,3 +1,11 @@
+{% extends 'accounting/base.html' %}
+{% load static %}
+
+{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
+{% block page_heading %}{% endblock %}
+
+{% block extra_head %}
+<script src="{% static 'accounting/vendor/chart.4.4.3.umd.min.js' %}"></script>
 <style id="kasim-tb-parity-lock">
   .kasim-report-shell,
   body > .layout,
@@ -82,15 +90,6 @@
     .kasim-tb-parity-row, .kasim-actions-bar, .no-print { display: none !important; }
   }
 </style>
-
-{% extends 'accounting/base.html' %}
-{% load static %}
-
-{% block title %}ملخص الأرصدة المالية - Kasim{% endblock %}
-{% block page_heading %}{% endblock %}
-
-{% block extra_head %}
-<script src="{% static 'accounting/vendor/chart.4.4.3.umd.min.js' %}"></script>
 <style>
     .summary-toolbar {
         display: flex;
@@ -169,7 +168,6 @@
         }
     }
 </style>
-
 <style id="kasim-reports-header-final">
   .kasim-layout,
   .kasim-content,
@@ -214,16 +212,57 @@
     order: 2 !important;
   }
 </style>
+<style id="kasim-print-unified">
+  main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
+  .kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
+  .kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
+  .kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
+  .kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}
+  @media print {
+    .kasim-actions-bar, .no-print, .btn-print, .print-btn,
+    .btn-export-excel, .btn-export-pdf {
+      display: none !important;
+      visibility: hidden !important;
+    }
+  }
+</style>
+<style id="kasim-print-hide-bars">
+  @media print {
+    .kasim-actions-bar,
+    .no-print,
+    .btn-print,
+    .print-btn,
+    .btn-export-excel,
+    .btn-export-pdf,
+    #kasim-excel-export-btn,
+    a[href*="export"],
+    button[onclick*="print"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      height: 0 !important;
+      width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      position: static !important;
+    }
+  }
+</style>
 {% endblock %}
 
 {% block content %}
 <div class="kasim-fs-top-row" dir="ltr" style="display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;width:100% !important;gap:16px !important;margin-bottom:14px !important;">
-  <div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;"><button type="button" class="kasim-btn btn-print" onclick="window.print()">طباعة</button><a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير Excel</a><a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn">تصدير PDF</a></div>
+  <div class="no-print kasim-actions-bar" dir="ltr" style="order:1 !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;margin-right:auto !important;flex:0 0 auto !important;">
+    <button type="button" class="kasim-btn btn-print" onclick="window.print()">طباعة</button>
+    <a href="{% url 'export_financial_summary_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-excel">تصدير Excel</a>
+    <a href="{% url 'export_financial_summary_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="kasim-btn btn-export-pdf">تصدير PDF</a>
+  </div>
   <div class="kasim-fs-heading-wrap" style="order:2 !important;display:inline-flex !important;flex-direction:row-reverse !important;align-items:center !important;gap:10px !important;margin-left:auto !important;flex:0 0 auto !important;">
-    <img src="/static/accounting/images/kasim_logo.jpg" alt="KASIM" class="kasim-page-logo" style="height:40px !important;width:auto !important;border-radius:8px !important;object-fit:contain !important;display:block !important;">
+    <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="KASIM" class="kasim-page-logo" style="height:40px !important;width:auto !important;border-radius:8px !important;object-fit:contain !important;display:block !important;">
     <h2 style="margin:0 !important;color:#0f172a !important;font-size:1.5rem !important;font-weight:800 !important;">ملخص الأرصدة المالية</h2>
   </div>
-</div></div>
+</div>
 
 <div class="summary-grid">
     <div class="summary-box">
@@ -261,11 +300,7 @@
 <script>
 (function () {
     const canvas = document.getElementById('financialSummaryChart');
-    if (!canvas || typeof Chart === 'undefined') {
-      const box = canvas && canvas.closest('.chart-box');
-      if (box) box.style.display = 'none';
-      return;
-    }
+    const box = canvas ? canvas.closest('.chart-box') : document.querySelector('.chart-box');
 
     const toNum = (txt) => {
         const cleaned = String(txt || '0')
@@ -276,34 +311,58 @@
         return Number.isFinite(val) ? val : 0;
     };
 
-    const cards = Array.from(document.querySelectorAll('.summary-value'));
-    const totals = [
-        toNum(cards[0]?.textContent),
-        toNum(cards[1]?.textContent),
-        toNum(cards[2]?.textContent),
-        toNum(cards[3]?.textContent),
-        toNum(cards[4]?.textContent),
-        toNum(cards[5]?.textContent),
-    ];
+    const renderChart = (attempt = 0) => {
+        if (!canvas) {
+            if (box) box.style.display = 'none';
+            return;
+        }
 
-    new Chart(canvas, {
-        type: 'bar',
-        data: {
-            labels: ['الأصول', 'الخصوم', 'حقوق الملكية', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
-            datasets: [{
-                label: 'القيمة',
-                data: totals,
-                backgroundColor: ['#0284c7', '#d97706', '#4f46e5', '#16a34a', '#dc2626', '#0f172a'],
-                borderRadius: 6,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } },
-        },
-    });
+        if (typeof Chart === 'undefined') {
+            if (attempt < 10) {
+                setTimeout(() => renderChart(attempt + 1), 150);
+                return;
+            }
+            if (box) box.style.display = 'none';
+            return;
+        }
+
+        const cards = Array.from(document.querySelectorAll('.summary-value'));
+        const totals = [0, 1, 2, 3, 4, 5].map((i) => toNum(cards[i] ? cards[i].textContent : '0'));
+
+        if (box) box.style.display = '';
+
+        const existing = Chart.getChart ? Chart.getChart(canvas) : null;
+        if (existing) existing.destroy();
+
+        try {
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: ['الأصول', 'الخصوم', 'حقوق الملكية', 'الإيرادات', 'المصروفات', 'صافي الدخل'],
+                    datasets: [{
+                        label: 'القيمة',
+                        data: totals,
+                        backgroundColor: ['#0284c7', '#d97706', '#4f46e5', '#16a34a', '#dc2626', '#0f172a'],
+                        borderRadius: 6,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } },
+                },
+            });
+        } catch (err) {
+            if (box) box.style.display = 'none';
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => renderChart(0), { once: true });
+    } else {
+        renderChart(0);
+    }
 })();
 </script>
 <style id="kasim-fs-chart-compact">
@@ -314,46 +373,4 @@
     margin-bottom: 16px !important;
   }
 </style>
-
 {% endblock %}
-
-<style id="kasim-print-unified">
-main .kasim-actions-bar, .kasim-content .kasim-actions-bar, .kasim-actions-bar{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;flex-wrap:nowrap !important;margin:0 auto 14px 0 !important;margin-right:auto !important;margin-left:0 !important;float:left !important;clear:both !important;width:fit-content !important;max-width:100% !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:50;}
-.kasim-actions-bar .kasim-btn{display:inline-flex !important;align-items:center;justify-content:center;padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent;visibility:visible !important;opacity:1 !important;}
-.kasim-actions-bar .btn-print,.kasim-actions-bar .print-btn{background:#0f3d5e !important;color:#ffffff !important;border-color:#0f3d5e !important;}
-.kasim-actions-bar .btn-export-excel{background:#eafaf1 !important;color:#157347 !important;border-color:#198754 !important;}
-.kasim-actions-bar .btn-export-pdf{background:#fdf2f2 !important;color:#b02a37 !important;border-color:#dc3545 !important;}
-@media print {
-  .kasim-actions-bar, .no-print, .btn-print, .print-btn,
-  .btn-export-excel, .btn-export-pdf {
-    display: none !important;
-    visibility: hidden !important;
-  }
-}
-</style>
-
-<style id="kasim-print-hide-bars">
-@media print {
-  .kasim-actions-bar,
-  .no-print,
-  .btn-print,
-  .print-btn,
-  .btn-export-excel,
-  .btn-export-pdf,
-  #kasim-excel-export-btn,
-  a[href*="export"],
-  button[onclick*="print"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    height: 0 !important;
-    width: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    position: static !important;
-  }
-}
-</style>
-
-﻿
