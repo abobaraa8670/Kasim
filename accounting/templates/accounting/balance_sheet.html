@@ -1,6 +1,39 @@
 {% extends 'accounting/base.html' %}
 
-{% block title %}الميزانية العمومية - Kasim{% endblock %}
+{% block title %}الميزانية العمومية - Kasim
+<style id="kasim-bs-print-hard">
+  @media print {
+    body * { visibility: hidden; }
+    .bs-grid, .bs-grid *, .kasim-bs-heading-wrap, .kasim-bs-heading-wrap * {
+      visibility: visible;
+    }
+    .no-print, .kasim-actions-bar, aside, nav, header, footer, .sidebar, .kasim-sidebar {
+      display: none !important;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      background: #fff !important;
+      overflow: visible !important;
+    }
+    .kasim-bs-heading-wrap {
+      position: static !important;
+      margin-bottom: 12px !important;
+    }
+    .bs-grid {
+      position: static !important;
+      display: block !important;
+      width: 100% !important;
+    }
+    .bs-card {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin-bottom: 14px !important;
+    }
+  }
+</style>
+{% endblock %}
 {% block page_heading %}{% endblock %}
 
 {% block extra_head %}
