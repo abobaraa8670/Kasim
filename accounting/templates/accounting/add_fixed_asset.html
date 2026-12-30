@@ -1,3 +1,36 @@
+
+<style id="kasim-asset-form-fix">
+  .kasim-asset-form-wrap {
+    max-width: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .kasim-asset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .kasim-asset-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .kasim-asset-field input,
+  .kasim-asset-field select,
+  .kasim-asset-field textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  @media (max-width: 900px) {
+    .kasim-asset-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
 ﻿{% load i18n static %}
 {% load kasim_formatting %}
 <!DOCTYPE html>
