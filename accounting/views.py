@@ -20,6 +20,7 @@ from .models import (
     FiscalPeriod,
     JournalEntry,
     JournalEntryLine,
+    SubLedgerAccount,
 )
 
 User = get_user_model()
