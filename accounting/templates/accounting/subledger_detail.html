@@ -7,6 +7,8 @@
     <h1 class="h4 mb-0">كرت {{ kind_ar }}: {{ item.name }} <small class="text-muted">({{ item.code }})</small></h1>
     <div class="d-flex gap-2">
       <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print">طباعة الكرت</button>
+      <a href="{% url 'subledger_detail_export_excel' card.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline-success btn-sm no-print">{% trans "تصدير Excel" %}</a>
+      <a href="{% url 'subledger_detail_export_pdf' card.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline-danger btn-sm no-print">{% trans "تصدير PDF" %}</a>
       <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-primary btn-sm no-print">العودة للقائمة</a>
     </div>
   </div>

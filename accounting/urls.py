@@ -61,5 +61,9 @@ urlpatterns = [
     path('subledgers/<str:kind>/', subledger_views.subledger_list, name='subledger_list'),
     path('subledgers/<str:kind>/add/', subledger_views.subledger_create, name='subledger_create'),
     path('subledgers/item/<int:pk>/', subledger_views.subledger_detail, name='subledger_detail'),
+    path('subledgers/<str:kind>/export/excel/', login_required(exports.export_subledger_list_excel), name='subledger_list_export_excel'),
+    path('subledgers/<str:kind>/export/pdf/', login_required(pdf_exports.export_subledger_list_pdf), name='subledger_list_export_pdf'),
+    path('subledgers/item/<int:pk>/export/excel/', login_required(exports.export_subledger_detail_excel), name='subledger_detail_export_excel'),
+    path('subledgers/item/<int:pk>/export/pdf/', login_required(pdf_exports.export_subledger_detail_pdf), name='subledger_detail_export_pdf'),
 
 ]

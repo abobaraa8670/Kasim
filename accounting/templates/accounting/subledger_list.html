@@ -131,6 +131,8 @@
             <td>{% if row.account.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">متوقف</span>{% endif %}</td>
             <td>
               <a href="{% url 'subledger_detail' row.account.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-sm btn-outline-primary">فتح الكرت</a>
+    <a href="{% url 'subledger_list_export_excel' kind %}" class="btn btn-outline-success btn-sm no-print">{% trans "تصدير Excel" %}</a>
+    <a href="{% url 'subledger_list_export_pdf' kind %}" class="btn btn-outline-danger btn-sm no-print">{% trans "تصدير PDF" %}</a>
             </td>
           </tr>
           {% empty %}

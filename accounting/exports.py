@@ -548,3 +548,120 @@ def export_audit_logs_excel(request):
     response["Content-Disposition"] = 'attachment; filename="audit_logs.xlsx"'
     wb.save(response)
     return response
+
+
+def _subledger_kind_meta(kind: str):
+    labels = dict(SubLedgerAccount.KIND_CHOICES)
+    if kind not in labels:
+        return None, None
+    return kind, labels[kind]
+
+
+def export_subledger_list_excel(request, kind: str):
+    kind_key, kind_label = _subledger_kind_meta(kind)
+    if not kind_key:
+        from django.http import Http404
+        raise Http404("Invalid subledger kind")
+
+    from django.db.models import Sum
+    from django.db.models.functions import Coalesce
+    from decimal import Decimal
+
+    cards = (
+        SubLedgerAccount.objects.filter(kind=kind_key, is_active=True)
+        .select_related("control_account")
+        .annotate(
+            total_debit=Coalesce(Sum("journal_lines__debit"), Decimal("0.00")),
+            total_credit=Coalesce(Sum("journal_lines__credit"), Decimal("0.00")),
+        )
+        .order_by("code", "name")
+    )
+
+    headers = ["الرمز", "الاسم", "حساب التحكم", "إجمالي المدين", "إجمالي الدائن", "الرصيد"]
+    wb, ws = _new_workbook(
+        sheet_title=kind_key[:31],
+        report_title=f"كشف {kind_label}",
+        subtitle="الحسابات الوسيطة - Kasim",
+        headers=headers,
+    )
+
+    row_idx = 5
+    total_d = Decimal("0.00")
+    total_c = Decimal("0.00")
+    for card in cards:
+        d_val = card.total_debit or Decimal("0.00")
+        c_val = card.total_credit or Decimal("0.00")
+        bal = d_val - c_val
+        total_d += d_val
+        total_c += c_val
+        ws.cell(row=row_idx, column=1, value=card.code)
+        ws.cell(row=row_idx, column=2, value=card.name)
+        ws.cell(row=row_idx, column=3, value=f"{card.control_account.code} - {card.control_account.name}")
+        ws.cell(row=row_idx, column=4, value=float(d_val))
+        ws.cell(row=row_idx, column=5, value=float(c_val))
+        ws.cell(row=row_idx, column=6, value=float(bal))
+        row_idx += 1
+
+    ws.cell(row=row_idx, column=1, value="الإجمالي")
+    ws.cell(row=row_idx, column=4, value=float(total_d))
+    ws.cell(row=row_idx, column=5, value=float(total_c))
+    ws.cell(row=row_idx, column=6, value=float(total_d - total_c))
+
+    return _response_xlsx(wb, f"subledger_{kind_key}.xlsx")
+
+
+def export_subledger_detail_excel(request, pk: int):
+    from django.shortcuts import get_object_or_404
+    from decimal import Decimal
+
+    card = get_object_or_404(SubLedgerAccount.objects.select_related("control_account"), pk=pk)
+    from_date = (request.GET.get("from_date") or "").strip()
+    to_date = (request.GET.get("to_date") or "").strip()
+
+    lines_qs = (
+        JournalEntryLine.objects.filter(subledger=card)
+        .select_related("entry", "account")
+        .order_by("entry__date", "entry__id", "id")
+    )
+    if from_date:
+        lines_qs = lines_qs.filter(entry__date__gte=from_date)
+    if to_date:
+        lines_qs = lines_qs.filter(entry__date__lte=to_date)
+
+    subtitle_parts = [f"الرمز: {card.code}", f"حساب التحكم: {card.control_account.code} - {card.control_account.name}"]
+    if from_date or to_date:
+        subtitle_parts.append(f"الفترة: {from_date or 'البداية'} إلى {to_date or 'النهاية'}")
+
+    headers = ["التاريخ", "المرجع", "البيان", "حساب الشجرة", "مدين", "دائن", "الرصيد التراكمي"]
+    wb, ws = _new_workbook(
+        sheet_title=card.code[:31] or "detail",
+        report_title=f"كشف {card.get_kind_display()}: {card.name}",
+        subtitle=" | ".join(subtitle_parts),
+        headers=headers,
+    )
+
+    row_idx = 5
+    running = Decimal("0.00")
+    total_d = Decimal("0.00")
+    total_c = Decimal("0.00")
+    for line in lines_qs:
+        d_val = line.debit or Decimal("0.00")
+        c_val = line.credit or Decimal("0.00")
+        running += d_val - c_val
+        total_d += d_val
+        total_c += c_val
+        ws.cell(row=row_idx, column=1, value=str(line.entry.date))
+        ws.cell(row=row_idx, column=2, value=line.entry.reference or "—")
+        ws.cell(row=row_idx, column=3, value=line.entry.description or "")
+        ws.cell(row=row_idx, column=4, value=f"{line.account.code} - {line.account.name}")
+        ws.cell(row=row_idx, column=5, value=float(d_val))
+        ws.cell(row=row_idx, column=6, value=float(c_val))
+        ws.cell(row=row_idx, column=7, value=float(running))
+        row_idx += 1
+
+    ws.cell(row=row_idx, column=1, value="الإجمالي")
+    ws.cell(row=row_idx, column=5, value=float(total_d))
+    ws.cell(row=row_idx, column=6, value=float(total_c))
+    ws.cell(row=row_idx, column=7, value=float(running))
+
+    return _response_xlsx(wb, f"subledger_{card.code}.xlsx")

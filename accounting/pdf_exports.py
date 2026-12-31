@@ -436,3 +436,94 @@ def export_audit_logs_pdf(request):
     response = HttpResponse(buf.getvalue(), content_type="application/pdf")
     response["Content-Disposition"] = 'attachment; filename="audit_logs.pdf"'
     return response
+
+
+def export_subledger_list_pdf(request, kind: str):
+    from django.http import Http404
+    from django.db.models import Sum
+    from django.db.models.functions import Coalesce
+    from decimal import Decimal
+
+    labels = dict(SubLedgerAccount.KIND_CHOICES)
+    if kind not in labels:
+        raise Http404("Invalid subledger kind")
+
+    cards = (
+        SubLedgerAccount.objects.filter(kind=kind, is_active=True)
+        .select_related("control_account")
+        .annotate(
+            total_debit=Coalesce(Sum("journal_lines__debit"), Decimal("0.00")),
+            total_credit=Coalesce(Sum("journal_lines__credit"), Decimal("0.00")),
+        )
+        .order_by("code", "name")
+    )
+
+    headers = ["الرمز", "الاسم", "حساب التحكم", "مدين", "دائن", "الرصيد"]
+    rows = []
+    for card in cards:
+        d_val = card.total_debit or Decimal("0.00")
+        c_val = card.total_credit or Decimal("0.00")
+        rows.append([
+            card.code,
+            card.name,
+            f"{card.control_account.code} - {card.control_account.name}",
+            _fmt_num(d_val),
+            _fmt_num(c_val),
+            _fmt_num(d_val - c_val),
+        ])
+
+    return _build_pdf_response(
+        filename=f"subledger_{kind}.pdf",
+        report_title=f"كشف {labels[kind]}",
+        subtitle="الحسابات الوسيطة - Kasim",
+        headers=headers,
+        rows=rows,
+    )
+
+
+def export_subledger_detail_pdf(request, pk: int):
+    from django.shortcuts import get_object_or_404
+    from decimal import Decimal
+
+    card = get_object_or_404(SubLedgerAccount.objects.select_related("control_account"), pk=pk)
+    from_date = (request.GET.get("from_date") or "").strip()
+    to_date = (request.GET.get("to_date") or "").strip()
+
+    lines_qs = (
+        JournalEntryLine.objects.filter(subledger=card)
+        .select_related("entry", "account")
+        .order_by("entry__date", "entry__id", "id")
+    )
+    if from_date:
+        lines_qs = lines_qs.filter(entry__date__gte=from_date)
+    if to_date:
+        lines_qs = lines_qs.filter(entry__date__lte=to_date)
+
+    subtitle_parts = [f"الرمز: {card.code}", f"حساب التحكم: {card.control_account.code} - {card.control_account.name}"]
+    if from_date or to_date:
+        subtitle_parts.append(f"الفترة: {from_date or 'البداية'} إلى {to_date or 'النهاية'}")
+
+    headers = ["التاريخ", "المرجع", "البيان", "الحساب", "مدين", "دائن", "الرصيد"]
+    rows = []
+    running = Decimal("0.00")
+    for line in lines_qs:
+        d_val = line.debit or Decimal("0.00")
+        c_val = line.credit or Decimal("0.00")
+        running += d_val - c_val
+        rows.append([
+            str(line.entry.date),
+            line.entry.reference or "—",
+            line.entry.description or "",
+            f"{line.account.code}",
+            _fmt_num(d_val),
+            _fmt_num(c_val),
+            _fmt_num(running),
+        ])
+
+    return _build_pdf_response(
+        filename=f"subledger_{card.code}.pdf",
+        report_title=f"كشف {card.get_kind_display()}: {card.name}",
+        subtitle=" | ".join(subtitle_parts),
+        headers=headers,
+        rows=rows,
+    )
