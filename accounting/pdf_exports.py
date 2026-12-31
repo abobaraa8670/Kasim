@@ -486,8 +486,10 @@ def export_subledger_detail_pdf(request, pk: int):
     from decimal import Decimal
 
     card = get_object_or_404(SubLedgerAccount.objects.select_related("control_account"), pk=pk)
-    from_date = (request.GET.get("from_date") or "").strip()
-    to_date = (request.GET.get("to_date") or "").strip()
+    from_date_raw = (request.GET.get("from_date") or "").strip()
+    to_date_raw = (request.GET.get("to_date") or "").strip()
+    from_date = _parse_iso_date(from_date_raw)
+    to_date = _parse_iso_date(to_date_raw)
 
     lines_qs = (
         JournalEntryLine.objects.filter(subledger=card)

@@ -610,13 +610,27 @@ def export_subledger_list_excel(request, kind: str):
     return _response_xlsx(wb, f"subledger_{kind_key}.xlsx")
 
 
+
+def _parse_iso_date(raw: str):
+    from datetime import date
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
 def export_subledger_detail_excel(request, pk: int):
     from django.shortcuts import get_object_or_404
     from decimal import Decimal
 
     card = get_object_or_404(SubLedgerAccount.objects.select_related("control_account"), pk=pk)
-    from_date = (request.GET.get("from_date") or "").strip()
-    to_date = (request.GET.get("to_date") or "").strip()
+    from_date_raw = (request.GET.get("from_date") or "").strip()
+    to_date_raw = (request.GET.get("to_date") or "").strip()
+    from_date = _parse_iso_date(from_date_raw)
+    to_date = _parse_iso_date(to_date_raw)
 
     lines_qs = (
         JournalEntryLine.objects.filter(subledger=card)
