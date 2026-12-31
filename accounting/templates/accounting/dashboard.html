@@ -1,4 +1,4 @@
-{% extends "accounting/base.html" %}
+﻿{% extends "accounting/base.html" %}
 {% load i18n static %}
 
 {% block title %}{% trans "لوحة التحكم" %} - KASIM{% endblock %}
@@ -209,7 +209,6 @@
   <div class="kasim-meta-strip">
     <span class="kasim-meta-pill">{% trans "المستخدم" %}: {{ request.user.username }}</span>
     <span class="kasim-meta-pill">{% trans "وضع الخصوصية: بدون أرقام في الواجهة" %}</span>
-    <span class="kasim-meta-pill">{% trans "العملة المعتمدة" %}: SAR</span>
   </div>
 
   <div class="kasim-hub-grid">
