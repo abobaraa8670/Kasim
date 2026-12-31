@@ -17,8 +17,9 @@ def kasim_currency(value, currency_code=None):
     quantum = Decimal('1') if decimals == 0 else Decimal('1.' + ('0' * decimals))
     rounded = dec.quantize(quantum, rounding=ROUND_HALF_UP)
     formatted = f'{rounded:,.{decimals}f}'
-    code = currency_code or getattr(settings, 'KASIM_DEFAULT_CURRENCY', 'SAR')
-    return f'{formatted} {code}'.strip()
+    if currency_code:
+        return f'{formatted} {currency_code}'.strip()
+    return formatted
 
 @register.filter(name='kasim_date')
 def kasim_date(value, fmt=None):
