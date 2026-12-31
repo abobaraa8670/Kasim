@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from .models import FiscalPeriod, assert_period_open
 
 
@@ -47,10 +47,11 @@ class WaveOneAccountingTests(TestCase):
 from pathlib import Path as _Path
 from django.contrib.auth import get_user_model as _get_user_model
 from django.contrib.auth.models import Group as _Group
-from django.test import TestCase as _TestCase
+from django.test import TestCase as _TestCase, override_settings
 from django.urls import reverse as _reverse
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class RBACAndEncodingTests(_TestCase):
     def setUp(self):
         User = _get_user_model()
