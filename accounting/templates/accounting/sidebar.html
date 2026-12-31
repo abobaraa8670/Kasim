@@ -31,6 +31,19 @@
       </ul>
     </li>
 
+    <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="subledgers">
+      <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-subledgers">
+        {% if is_ar == 'ar' %}الحسابات الوسيطة{% else %}{% trans "Sub-Ledger Accounts" %}{% endif %}
+      </button>
+      <ul id="kasim-menu-subledgers" class="kasim-dropdown-menu">
+        <li><a href="{% url 'subledger_list' 'employee' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب العاملين{% else %}{% trans "Employees" %}{% endif %}</a></li>
+        <li><a href="{% url 'subledger_list' 'vendor' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب الموردين{% else %}{% trans "Vendors" %}{% endif %}</a></li>
+        <li><a href="{% url 'subledger_list' 'customer' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب العملاء{% else %}{% trans "Customers" %}{% endif %}</a></li>
+        <li><a href="{% url 'subledger_list' 'sales' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب المبيعات{% else %}{% trans "Sales" %}{% endif %}</a></li>
+        <li><a href="{% url 'subledger_list' 'purchases' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب المشتريات{% else %}{% trans "Purchases" %}{% endif %}</a></li>
+        <li><a href="{% url 'subledger_list' 'inventory' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب المخازن{% else %}{% trans "Inventory" %}{% endif %}</a></li>
+      </ul>
+    </li>
     <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="reports">
       <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-reports">
         <span>{% if is_ar == 'ar' %}التقارير{% else %}{% trans "Reports" %}{% endif %}</span>

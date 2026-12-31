@@ -103,6 +103,13 @@ class JournalEntryLine(models.Model):
     account = models.ForeignKey(Account, on_delete=models.PROTECT, verbose_name="الحساب")
     debit = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="مدين")
     credit = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="دائن")
+    subledger = models.ForeignKey(
+        'SubLedgerAccount',
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name='journal_lines',
+    )
 
     def __str__(self):
         return f"{self.account.name} - مدين: {self.debit} / دائن: {self.credit}"
@@ -262,3 +269,37 @@ def assert_period_open(entry_date):
         raise ValidationError(
             f"الفترة المحاسبية ({locked_period.name}) مقفلة ولا يُسمح بتعديل أو إضافة قيود فيها."
         )
+
+class SubLedgerAccount(models.Model):
+    KIND_CHOICES = (
+        ('employee', 'Employee'),
+        ('vendor', 'Vendor'),
+        ('customer', 'Customer'),
+        ('sales', 'Sales'),
+        ('purchases', 'Purchases'),
+        ('inventory', 'Inventory'),
+    )
+
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, db_index=True)
+    code = models.CharField(max_length=32, unique=True)
+    name = models.CharField(max_length=150)
+    control_account = models.ForeignKey(
+        Account,
+        on_delete=models.PROTECT,
+        related_name='subledger_accounts',
+    )
+    is_active = models.BooleanField(default=True)
+    email = models.EmailField(blank=True, default='')
+    phone = models.CharField(max_length=40, blank=True, default='')
+    tax_number = models.CharField(max_length=64, blank=True, default='')
+    credit_limit = models.DecimalField(max_digits=14, decimal_places=2, default=0.00)
+    base_salary = models.DecimalField(max_digits=14, decimal_places=2, default=0.00)
+    notes = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['kind', 'code']
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"

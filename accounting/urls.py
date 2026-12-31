@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.urls import path
 
 from . import exports, pdf_exports, views
+from . import subledger_views
 
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -57,4 +58,8 @@ urlpatterns = [
     path('fixed-assets/export/pdf/', login_required(pdf_exports.export_fixed_assets_pdf), name='export_fixed_assets_pdf'),
     path('audit-logs/export/excel/', _audit_export_guard(exports.export_audit_logs_excel), name='export_audit_logs_excel'),
     path('audit-logs/export/pdf/', _audit_export_guard(pdf_exports.export_audit_logs_pdf), name='export_audit_logs_pdf'),
+    path('subledgers/<str:kind>/', subledger_views.subledger_list, name='subledger_list'),
+    path('subledgers/<str:kind>/add/', subledger_views.subledger_create, name='subledger_create'),
+    path('subledgers/item/<int:pk>/', subledger_views.subledger_detail, name='subledger_detail'),
+
 ]

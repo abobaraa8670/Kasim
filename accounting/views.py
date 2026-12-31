@@ -183,12 +183,15 @@ def add_journal_entry(request):
             date=entry_date,
             description=description,
         )
-        for account, dr_val, cr_val in lines_data:
+        subledger_ids = request.POST.getlist('subledger_id')
+        for idx, (account, dr_val, cr_val) in enumerate(lines_data):
+            sub_id = subledger_ids[idx] if idx < len(subledger_ids) and subledger_ids[idx] else None
             JournalEntryLine.objects.create(
                 entry=entry,
                 account=account,
                 debit=dr_val,
                 credit=cr_val,
+                subledger_id=int(sub_id) if sub_id and sub_id.isdigit() else None,
             )
 
         _log_audit(
@@ -306,12 +309,15 @@ def edit_journal_entry(request, entry_id):
                 entry.save(update_fields=['date', 'description'])
 
             entry.lines.all().delete()
-            for account, dr_val, cr_val in lines_data:
+            subledger_ids = request.POST.getlist('subledger_id')
+            for idx, (account, dr_val, cr_val) in enumerate(lines_data):
+                sub_id = subledger_ids[idx] if idx < len(subledger_ids) and subledger_ids[idx] else None
                 JournalEntryLine.objects.create(
                     entry=entry,
                     account=account,
                     debit=dr_val,
                     credit=cr_val,
+                    subledger_id=int(sub_id) if sub_id and sub_id.isdigit() else None,
                 )
 
             _log_audit(

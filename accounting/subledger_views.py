@@ -1,0 +1,164 @@
+from decimal import Decimal
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_date
+
+from .models import Account, JournalEntryLine, SubLedgerAccount
+
+KIND_LABELS = {
+    'employee': ('حساب العاملين', 'Employees'),
+    'vendor': ('حساب الموردين', 'Vendors'),
+    'customer': ('حساب العملاء', 'Customers'),
+    'sales': ('حساب المبيعات', 'Sales'),
+    'purchases': ('حساب المشتريات', 'Purchases'),
+    'inventory': ('حساب المخازن', 'Inventory'),
+}
+
+
+def _resolve_kind(kind):
+    if kind not in KIND_LABELS:
+        return None
+    return kind
+
+
+@login_required
+def subledger_list(request, kind):
+    resolved = _resolve_kind(kind)
+    if not resolved:
+        messages.error(request, 'نوع الحساب الوسيط غير صالح.')
+        return redirect('dashboard')
+
+    from_date = parse_date(request.GET.get('from_date', '') or '')
+    to_date = parse_date(request.GET.get('to_date', '') or '')
+    q = (request.GET.get('q') or '').strip()
+
+    qs = SubLedgerAccount.objects.select_related('control_account').filter(kind=resolved)
+    if q:
+        qs = qs.filter(Q(code__icontains=q) | Q(name__icontains=q) | Q(tax_number__icontains=q))
+
+    rows = []
+    total_debit = Decimal('0.00')
+    total_credit = Decimal('0.00')
+    total_balance = Decimal('0.00')
+
+    for item in qs:
+        lines = JournalEntryLine.objects.filter(subledger=item)
+        if from_date:
+            lines = lines.filter(entry__date__gte=from_date)
+        if to_date:
+            lines = lines.filter(entry__date__lte=to_date)
+
+        agg = lines.aggregate(d=Sum('debit'), c=Sum('credit'))
+        debit = agg['d'] or Decimal('0.00')
+        credit = agg['c'] or Decimal('0.00')
+        balance = debit - credit
+
+        total_debit += debit
+        total_credit += credit
+        total_balance += balance
+
+        rows.append({
+            'account': item,
+            'debit': debit,
+            'credit': credit,
+            'balance': balance,
+        })
+
+    control_totals = (
+        qs.values('control_account__id', 'control_account__code', 'control_account__name')
+        .annotate(count=Sum('is_active'))
+    )
+
+    context = {
+        'kind': resolved,
+        'kind_ar': KIND_LABELS[resolved][0],
+        'kind_en': KIND_LABELS[resolved][1],
+        'rows': rows,
+        'total_debit': total_debit,
+        'total_credit': total_credit,
+        'total_balance': total_balance,
+        'from_date': request.GET.get('from_date', ''),
+        'to_date': request.GET.get('to_date', ''),
+        'q': q,
+        'control_accounts': Account.objects.order_by('code'),
+        'control_totals': control_totals,
+    }
+    return render(request, 'accounting/subledger_list.html', context)
+
+
+@login_required
+def subledger_create(request, kind):
+    resolved = _resolve_kind(kind)
+    if not resolved:
+        messages.error(request, 'نوع الحساب الوسيط غير صالح.')
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+        code = (request.POST.get('code') or '').strip()
+        name = (request.POST.get('name') or '').strip()
+        control_id = request.POST.get('control_account')
+        control_account = get_object_or_404(Account, pk=control_id)
+
+        if not code or not name:
+            messages.error(request, 'يرجى إدخال رمز الحساب والاسم.')
+            return redirect('subledger_list', kind=resolved)
+
+        def _dec(val):
+            try:
+                return Decimal((val or '0').strip() or '0')
+            except Exception:
+                return Decimal('0.00')
+
+        SubLedgerAccount.objects.create(
+            kind=resolved,
+            code=code,
+            name=name,
+            control_account=control_account,
+            email=(request.POST.get('email') or '').strip(),
+            phone=(request.POST.get('phone') or '').strip(),
+            tax_number=(request.POST.get('tax_number') or '').strip(),
+            credit_limit=_dec(request.POST.get('credit_limit')),
+            base_salary=_dec(request.POST.get('base_salary')),
+            notes=(request.POST.get('notes') or '').strip(),
+        )
+        messages.success(request, 'تم إنشاء كرت الحساب الوسيط بنجاح.')
+    return redirect('subledger_list', kind=resolved)
+
+
+@login_required
+def subledger_detail(request, pk):
+    item = get_object_or_404(SubLedgerAccount.objects.select_related('control_account'), pk=pk)
+    from_date = parse_date(request.GET.get('from_date', '') or '')
+    to_date = parse_date(request.GET.get('to_date', '') or '')
+
+    lines = JournalEntryLine.objects.select_related('entry', 'account').filter(subledger=item).order_by('entry__date', 'id')
+    if from_date:
+        lines = lines.filter(entry__date__gte=from_date)
+    if to_date:
+        lines = lines.filter(entry__date__lte=to_date)
+
+    running = Decimal('0.00')
+    statement = []
+    total_debit = Decimal('0.00')
+    total_credit = Decimal('0.00')
+    for line in lines:
+        running += (line.debit or Decimal('0.00')) - (line.credit or Decimal('0.00'))
+        total_debit += line.debit or Decimal('0.00')
+        total_credit += line.credit or Decimal('0.00')
+        statement.append({'line': line, 'balance': running})
+
+    context = {
+        'item': item,
+        'kind': item.kind,
+        'kind_ar': KIND_LABELS.get(item.kind, (item.kind, item.kind))[0],
+        'kind_en': KIND_LABELS.get(item.kind, (item.kind, item.kind))[1],
+        'statement': statement,
+        'total_debit': total_debit,
+        'total_credit': total_credit,
+        'closing_balance': running,
+        'from_date': request.GET.get('from_date', ''),
+        'to_date': request.GET.get('to_date', ''),
+    }
+    return render(request, 'accounting/subledger_detail.html', context)

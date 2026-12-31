@@ -1,0 +1,144 @@
+{% extends "accounting/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ kind_ar }} - KASIM{% endblock %}
+{% block page_header %}
+  <h1 class="h4 mb-0">{{ kind_ar }} <small class="text-muted">({{ kind_en }})</small></h1>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <form method="get" class="row g-2 align-items-end mb-3 card card-body shadow-sm">
+    <div class="col-md-3">
+      <label class="form-label">بحث (رمز / اسم / رقم ضريبي)</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="ابحث...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">من تاريخ</label>
+      <input type="date" name="from_date" value="{{ from_date }}" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">إلى تاريخ</label>
+      <input type="date" name="to_date" value="{{ to_date }}" class="form-control">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill">تطبيق الفلتر</button>
+      <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-secondary">إعادة ضبط</a>
+    </div>
+  </form>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">إجمالي المدين للفترة</div>
+        <div class="h5 mb-0">{{ total_debit|floatformat:2 }}</div>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">إجمالي الدائن للفترة</div>
+        <div class="h5 mb-0">{{ total_credit|floatformat:2 }}</div>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm"><div class="card-body">
+        <div class="text-muted small">صافي الرصيد (مدين - دائن)</div>
+        <div class="h5 mb-0">{{ total_balance|floatformat:2 }}</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold">إضافة كرت جديد — {{ kind_ar }}</div>
+    <div class="card-body">
+      <form method="post" action="{% url 'subledger_create' kind %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-2">
+          <label class="form-label">الرمز *</label>
+          <input type="text" name="code" class="form-control" required placeholder="EMP-001">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">الاسم *</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">حساب التحكم (شجرة الحسابات) *</label>
+          <select name="control_account" class="form-select" required>
+            {% for acc in control_accounts %}
+              <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الهاتف</label>
+          <input type="text" name="phone" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">البريد</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الرقم الضريبي / الهوية</label>
+          <input type="text" name="tax_number" class="form-control">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الحد الائتماني</label>
+          <input type="number" step="0.01" name="credit_limit" class="form-control" value="0.00">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">الراتب الأساسي</label>
+          <input type="number" step="0.01" name="base_salary" class="form-control" value="0.00">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">ملاحظات</label>
+          <input type="text" name="notes" class="form-control">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-success w-100">حفظ الكرت</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>الرمز</th>
+            <th>الاسم</th>
+            <th>حساب التحكم</th>
+            {% if kind == 'employee' %}<th>الراتب الأساسي</th>{% endif %}
+            {% if kind == 'customer' or kind == 'vendor' %}<th>الحد الائتماني</th>{% endif %}
+            <th class="text-end">مدين</th>
+            <th class="text-end">دائن</th>
+            <th class="text-end">الرصيد</th>
+            <th>الحالة</th>
+            <th>التفاصيل</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td><code>{{ row.account.code }}</code></td>
+            <td>{{ row.account.name }}</td>
+            <td>{{ row.account.control_account.code }} - {{ row.account.control_account.name }}</td>
+            {% if kind == 'employee' %}<td>{{ row.account.base_salary|floatformat:2 }}</td>{% endif %}
+            {% if kind == 'customer' or kind == 'vendor' %}<td>{{ row.account.credit_limit|floatformat:2 }}</td>{% endif %}
+            <td class="text-end">{{ row.debit|floatformat:2 }}</td>
+            <td class="text-end">{{ row.credit|floatformat:2 }}</td>
+            <td class="text-end fw-bold">{{ row.balance|floatformat:2 }}</td>
+            <td>{% if row.account.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">متوقف</span>{% endif %}</td>
+            <td>
+              <a href="{% url 'subledger_detail' row.account.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-sm btn-outline-primary">فتح الكرت</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted py-4">لا توجد بطاقات مسجلة في هذا الحساب الوسيط بعد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
