@@ -264,6 +264,12 @@
                                 </option>
                             {% endfor %}
                         </select>
+                        <select name="subledger_id" class="form-select form-select-sm mt-1" aria-label="{% trans 'حساب وسيط (اختياري)' %}">
+                            <option value="">{% trans "— بدون حساب وسيط —" %}</option>
+                            {% for sub in subledger_accounts %}
+                                <option value="{{ sub.id }}">{{ sub.get_kind_display }} | {{ sub.code }} - {{ sub.name }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">{% trans "مدين" %}</label>
@@ -287,6 +293,12 @@
                                 <option value="{{ acc.id }}" {% if acc2_selected == acc.id|stringformat:"s" %}selected{% endif %}>
                                     {{ acc.code }} - {{ acc.name }}
                                 </option>
+                            {% endfor %}
+                        </select>
+                        <select name="subledger_id" class="form-select form-select-sm mt-1" aria-label="{% trans 'حساب وسيط (اختياري)' %}">
+                            <option value="">{% trans "— بدون حساب وسيط —" %}</option>
+                            {% for sub in subledger_accounts %}
+                                <option value="{{ sub.id }}">{{ sub.get_kind_display }} | {{ sub.code }} - {{ sub.name }}</option>
                             {% endfor %}
                         </select>
                     </div>

@@ -139,6 +139,7 @@ def journal_entries_list(request):
 @transaction.atomic
 def add_journal_entry(request):
     accounts = Account.objects.order_by('code')
+    subledger_accounts = SubLedgerAccount.objects.filter(is_active=True).order_by('kind', 'code', 'name')
     if request.method == 'POST':
         entry_date = request.POST.get('date') or timezone.now().date().isoformat()
         description = (request.POST.get('description') or '').strip()
@@ -146,7 +147,7 @@ def add_journal_entry(request):
         lock_msg = _locked_period_message(entry_date, 'إضافة القيد اليومي')
         if lock_msg:
             messages.error(request, lock_msg)
-            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts, 'subledger_accounts': subledger_accounts})
 
         account_ids = request.POST.getlist('account')
         debits = request.POST.getlist('debit')
@@ -170,14 +171,14 @@ def add_journal_entry(request):
 
         if len(lines_data) < 2:
             messages.error(request, 'يجب إدخال سطرين على الأقل في القيد اليومي.')
-            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts, 'subledger_accounts': subledger_accounts})
 
         if total_debit != total_credit:
             messages.error(
                 request,
                 f'القيد غير متوازن: المدين ({total_debit}) لا يساوي الدائن ({total_credit}).',
             )
-            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+            return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts, 'subledger_accounts': subledger_accounts})
 
         entry = JournalEntry.objects.create(
             date=entry_date,
@@ -204,7 +205,7 @@ def add_journal_entry(request):
         messages.success(request, 'تم حفظ القيد اليومي بنجاح.')
         return redirect('journal_entries_list')
 
-    return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts})
+    return render(request, 'accounting/add_journal_entry.html', {'accounts': accounts, 'subledger_accounts': subledger_accounts})
 
 
 @login_required
