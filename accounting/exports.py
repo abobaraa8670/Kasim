@@ -1,3 +1,5 @@
+from .models import SubLedgerAccount
+from .models import JournalEntryLine
 from decimal import Decimal
 from django.http import HttpResponse
 from django.utils import timezone
@@ -583,6 +585,7 @@ def export_subledger_list_excel(request, kind: str):
         report_title=f"كشف {kind_label}",
         subtitle="الحسابات الوسيطة - Kasim",
         headers=headers,
+        widths=[18] * len(headers),
     )
 
     row_idx = 5
@@ -652,6 +655,7 @@ def export_subledger_detail_excel(request, pk: int):
         report_title=f"كشف {card.get_kind_display()}: {card.name}",
         subtitle=" | ".join(subtitle_parts),
         headers=headers,
+        widths=[18] * len(headers),
     )
 
     row_idx = 5

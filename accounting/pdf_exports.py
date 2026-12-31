@@ -1,3 +1,5 @@
+from .models import SubLedgerAccount, JournalEntryLine
+from .exports import _parse_iso_date
 from decimal import Decimal
 from io import BytesIO
 
@@ -477,7 +479,8 @@ def export_subledger_list_pdf(request, kind: str):
         report_title=f"كشف {labels[kind]}",
         subtitle="الحسابات الوسيطة - Kasim",
         headers=headers,
-        rows=rows,
+        rows_data=rows,
+        col_widths=[18] * len(headers),
     )
 
 
@@ -527,5 +530,6 @@ def export_subledger_detail_pdf(request, pk: int):
         report_title=f"كشف {card.get_kind_display()}: {card.name}",
         subtitle=" | ".join(subtitle_parts),
         headers=headers,
-        rows=rows,
+        rows_data=rows,
+        col_widths=[18] * len(headers),
     )

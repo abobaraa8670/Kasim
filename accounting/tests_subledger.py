@@ -55,3 +55,52 @@ class SubLedgerSystemTests(TestCase):
         detail_res = self.client.get(reverse("subledger_detail", args=[self.emp_card.id]))
         self.assertEqual(detail_res.status_code, 200)
         self.assertRegex(detail_res.content.decode("utf-8"), r"1500[.,]00")
+
+class SubLedgerExportTests(SubLedgerSystemTests):
+    """اختبارات تصدير Excel وPDF والفلترة الزمنية للحسابات الوسيطة."""
+
+    def test_subledger_list_export_excel_and_pdf(self):
+        excel_url = reverse("subledger_list_export_excel", args=["employee"])
+        res_xlsx = self.client.get(excel_url)
+        self.assertEqual(res_xlsx.status_code, 200)
+        self.assertIn(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            res_xlsx.get("Content-Type", ""),
+        )
+        self.assertTrue(res_xlsx.content.startswith(b"PK"))
+
+        pdf_url = reverse("subledger_list_export_pdf", args=["employee"])
+        res_pdf = self.client.get(pdf_url)
+        self.assertEqual(res_pdf.status_code, 200)
+        self.assertIn("application/pdf", res_pdf.get("Content-Type", ""))
+        self.assertTrue(res_pdf.content.startswith(b"%PDF"))
+
+    def test_subledger_detail_export_with_valid_and_invalid_dates(self):
+        excel_url = reverse("subledger_detail_export_excel", args=[self.emp_card.pk])
+        pdf_url = reverse("subledger_detail_export_pdf", args=[self.emp_card.pk])
+
+        # فلترة صحيحة بالتاريخ
+        res_xlsx_filtered = self.client.get(
+            f"{excel_url}?from_date=2026-01-01&to_date=2026-12-31"
+        )
+        self.assertEqual(res_xlsx_filtered.status_code, 200)
+        self.assertTrue(res_xlsx_filtered.content.startswith(b"PK"))
+
+        res_pdf_filtered = self.client.get(
+            f"{pdf_url}?from_date=2026-01-01&to_date=2026-12-31"
+        )
+        self.assertEqual(res_pdf_filtered.status_code, 200)
+        self.assertTrue(res_pdf_filtered.content.startswith(b"%PDF"))
+
+        # تواريخ غير صالحة يجب أن تُتجاهل بأمان دون 500
+        res_xlsx_bad = self.client.get(
+            f"{excel_url}?from_date=not-a-date&to_date=2026-99-99"
+        )
+        self.assertEqual(res_xlsx_bad.status_code, 200)
+        self.assertTrue(res_xlsx_bad.content.startswith(b"PK"))
+
+        res_pdf_bad = self.client.get(
+            f"{pdf_url}?from_date=invalid&to_date=abc"
+        )
+        self.assertEqual(res_pdf_bad.status_code, 200)
+        self.assertTrue(res_pdf_bad.content.startswith(b"%PDF"))
