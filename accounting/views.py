@@ -210,7 +210,6 @@ def add_journal_entry(request):
 
 
 @login_required
-@transaction.atomic
 def _require_journal_entry_permission(request, perm_codename):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:

@@ -18,8 +18,8 @@
       </a>
     </li>
 
-    <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="entry">
-      <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-entry">
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="entry">
+      <button type="button" class="kasim-dropdown-toggle" aria-expanded="false" aria-controls="kasim-menu-entry">
         <span>{% if is_ar == 'ar' %}الإدخال{% else %}{% trans "Entry" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>
@@ -31,9 +31,10 @@
       </ul>
     </li>
 
-    <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="subledgers">
-      <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-subledgers">
-        {% if is_ar == 'ar' %}الحسابات الوسيطة{% else %}{% trans "Sub-Ledger Accounts" %}{% endif %}
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="subledgers">
+      <button type="button" class="kasim-dropdown-toggle" aria-expanded="false" aria-controls="kasim-menu-subledgers">
+        <span>{% if is_ar == 'ar' %}الحسابات الوسيطة{% else %}{% trans "Sub-Ledger Accounts" %}{% endif %}</span>
+        <span aria-hidden="true">▾</span>
       </button>
       <ul id="kasim-menu-subledgers" class="kasim-dropdown-menu">
         <li><a href="{% url 'subledger_list' 'employee' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب العاملين{% else %}{% trans "Employees" %}{% endif %}</a></li>
@@ -44,8 +45,8 @@
         <li><a href="{% url 'subledger_list' 'inventory' %}" class="kasim-sublink">{% if is_ar == 'ar' %}حساب المخازن{% else %}{% trans "Inventory" %}{% endif %}</a></li>
       </ul>
     </li>
-    <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="reports">
-      <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-reports">
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="reports">
+      <button type="button" class="kasim-dropdown-toggle" aria-expanded="false" aria-controls="kasim-menu-reports">
         <span>{% if is_ar == 'ar' %}التقارير{% else %}{% trans "Reports" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>
@@ -58,8 +59,8 @@
       </ul>
     </li>
 
-    <li class="kasim-nav-item kasim-dropdown is-open" data-kasim-nav="settings">
-      <button type="button" class="kasim-dropdown-toggle" aria-expanded="true" aria-controls="kasim-menu-settings">
+    <li class="kasim-nav-item kasim-dropdown" data-kasim-nav="settings">
+      <button type="button" class="kasim-dropdown-toggle" aria-expanded="false" aria-controls="kasim-menu-settings">
         <span>{% if is_ar == 'ar' %}الإعدادات{% else %}{% trans "Settings" %}{% endif %}</span>
         <span aria-hidden="true">▾</span>
       </button>

@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.contrib import messages
+from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
@@ -98,12 +99,13 @@ def subledger_create(request, kind):
     if request.method == 'POST':
         code = (request.POST.get('code') or '').strip()
         name = (request.POST.get('name') or '').strip()
-        control_id = request.POST.get('control_account')
-        control_account = get_object_or_404(Account, pk=control_id)
+        control_id = (request.POST.get('control_account') or '').strip()
 
-        if not code or not name:
-            messages.error(request, 'يرجى إدخال رمز الحساب والاسم.')
+        if not code or not name or not control_id:
+            messages.error(request, 'يرجى إدخال رمز الحساب والاسم واختيار حساب التحكم.')
             return redirect('subledger_list', kind=resolved)
+
+        control_account = get_object_or_404(Account, pk=control_id)
 
         def _dec(val):
             try:
@@ -111,18 +113,22 @@ def subledger_create(request, kind):
             except Exception:
                 return Decimal('0.00')
 
-        SubLedgerAccount.objects.create(
-            kind=resolved,
-            code=code,
-            name=name,
-            control_account=control_account,
-            email=(request.POST.get('email') or '').strip(),
-            phone=(request.POST.get('phone') or '').strip(),
-            tax_number=(request.POST.get('tax_number') or '').strip(),
-            credit_limit=_dec(request.POST.get('credit_limit')),
-            base_salary=_dec(request.POST.get('base_salary')),
-            notes=(request.POST.get('notes') or '').strip(),
-        )
+        try:
+            SubLedgerAccount.objects.create(
+                kind=resolved,
+                code=code,
+                name=name,
+                control_account=control_account,
+                email=(request.POST.get('email') or '').strip(),
+                phone=(request.POST.get('phone') or '').strip(),
+                tax_number=(request.POST.get('tax_number') or '').strip(),
+                credit_limit=_dec(request.POST.get('credit_limit')),
+                base_salary=_dec(request.POST.get('base_salary')),
+                notes=(request.POST.get('notes') or '').strip(),
+            )
+        except IntegrityError:
+            messages.error(request, 'رمز الحساب الوسيط مستخدم بالفعل.')
+            return redirect('subledger_list', kind=resolved)
         messages.success(request, 'تم إنشاء كرت الحساب الوسيط بنجاح.')
     return redirect('subledger_list', kind=resolved)
 

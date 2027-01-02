@@ -3,7 +3,10 @@
 
 {% block title %}{{ kind_ar }} - KASIM{% endblock %}
 {% block page_header %}
-  <h1 class="h4 mb-0">{{ kind_ar }} <small class="text-muted">({{ kind_en }})</small></h1>
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    {% include 'accounting/page_header_logo.html' %}
+    <h1 class="h4 mb-0">{{ kind_ar }} <small class="text-muted">({{ kind_en }})</small></h1>
+  </div>
 {% endblock %}
 
 {% block content %}
@@ -52,10 +55,13 @@
     <div class="card-header fw-bold">إضافة كرت جديد — {{ kind_ar }}</div>
     <div class="card-body">
       <form method="post" action="{% url 'subledger_create' kind %}" class="row g-2">
+        {% if kind == 'sales' %}<div class="col-12"><div class="alert alert-light border py-2 px-3 small mb-1">{% trans "حساب المبيعات يتابع حركة المبيعات والتحصيل (نقدي، بنكي، آجل) وخصومات البيع والديون المعدومة المرتبطة بالقيود." %}</div></div>{% endif %}
+        {% if kind == 'purchases' %}<div class="col-12"><div class="alert alert-light border py-2 px-3 small mb-1">{% trans "حساب المشتريات يعكس حركة البضاعة المشتراة ولوازم الإنتاج والأصول (من مورد محدد أو مشتريات متنوعة، متضمنة الكمية والسعر عبر القيود)." %}</div></div>{% endif %}
+        {% if kind == 'inventory' %}<div class="col-12"><div class="alert alert-light border py-2 px-3 small mb-1">{% trans "حساب المخازن يغطي مخزن الإنتاج ومخزن الخامات، ولكل منهما حركته وأرصدته وارتباطاته المحاسبية مع المبيعات والمشتريات وبقية الأقسام عبر القيود." %}</div></div>{% endif %}
         {% csrf_token %}
         <div class="col-md-2">
           <label class="form-label">الرمز *</label>
-          <input type="text" name="code" class="form-control" required placeholder="EMP-001">
+          <input type="text" name="code" class="form-control" required placeholder="{% if kind == 'employee' %}EMP-001{% elif kind == 'vendor' %}VEN-001{% elif kind == 'customer' %}CUS-001{% elif kind == 'sales' %}SAL-001{% elif kind == 'purchases' %}PUR-001{% elif kind == 'inventory' %}INV-001{% else %}SUB-001{% endif %}">
         </div>
         <div class="col-md-3">
           <label class="form-label">الاسم *</label>
@@ -85,10 +91,12 @@
           <label class="form-label">الحد الائتماني</label>
           <input type="number" step="0.01" name="credit_limit" class="form-control" value="0.00">
         </div>
+        {% if kind == 'employee' %}
         <div class="col-md-2">
           <label class="form-label">الراتب الأساسي</label>
           <input type="number" step="0.01" name="base_salary" class="form-control" value="0.00">
         </div>
+        {% endif %}
         <div class="col-md-4">
           <label class="form-label">ملاحظات</label>
           <input type="text" name="notes" class="form-control">
