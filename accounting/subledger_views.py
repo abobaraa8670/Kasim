@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.core.exceptions import PermissionDenied
 from decimal import Decimal
 from django.contrib import messages
 from django.db import IntegrityError
@@ -87,6 +89,7 @@ def subledger_list(request, kind):
         'control_accounts': Account.objects.order_by('code'),
         'control_totals': control_totals,
     }
+    context['kind_profile'] = get_subledger_profile(resolved)
     return render(request, 'accounting/subledger_list.html', context)
 
 
@@ -169,3 +172,92 @@ def subledger_detail(request, pk):
         'to_date': request.GET.get('to_date', ''),
     }
     return render(request, 'accounting/subledger_detail.html', context)
+
+SUBLEDGER_KIND_PROFILES = {
+    "customer": {
+        "role_type": "party",
+        "normal_side": "debit",
+        "normal_side_label": "مدين (ذمم مدينة)",
+        "focus": "أرصدة التحصيل، حدود الائتمان، آجال السداد، وأعمار الديون",
+        "primary_metric_label": "رصيد مستحق للتحصيل",
+        "secondary_note": "يعرض الذمم المدينة للعملاء ولا يخلطها مع فواتير الشراء أو الموردين.",
+    },
+    "supplier": {
+        "role_type": "party",
+        "normal_side": "credit",
+        "normal_side_label": "دائن (ذمم دائنة)",
+        "focus": "التزامات السداد، شروط الدفع، تواريخ الاستحقاق، وآخر دفعة",
+        "primary_metric_label": "رصيد مستحق للسداد",
+        "secondary_note": "يعرض الالتزامات تجاه الموردين دون عرض مؤشرات تحصيل العملاء.",
+    },
+    "sales": {
+        "role_type": "activity",
+        "normal_side": "credit",
+        "normal_side_label": "دائن (نشاط إيرادي)",
+        "focus": "إجمالي المبيعات، مردودات المبيعات، صافي الإيراد، والضريبة المستحقة",
+        "primary_metric_label": "صافي حركة المبيعات",
+        "secondary_note": "وعاء تحليل إيرادي للفترة وليس كرت ذمم مفتوحة كالعميل.",
+    },
+    "purchase": {
+        "role_type": "activity",
+        "normal_side": "debit",
+        "normal_side_label": "مدين (نشاط تكلفة)",
+        "focus": "إجمالي المشتريات، مردودات الشراء، الضريبة القابلة للخصم، والتوزيع",
+        "primary_metric_label": "صافي حركة المشتريات",
+        "secondary_note": "وعاء تحليل تكلفة واقتناء للفترة وليس كرت التزام مستقل كالمورد.",
+    },
+}
+
+DEFAULT_KIND_PROFILE = {
+    "role_type": "ledger",
+    "normal_side": "debit",
+    "normal_side_label": "متوازن حسب القيد",
+    "focus": "مراجعة الحركة التفصيلية والرصيد التراكمي للبطاقة",
+    "primary_metric_label": "الرصيد التراكمي",
+    "secondary_note": "بطاقة حساب وسيط مرتبطة بدفتر الأستاذ العام.",
+}
+
+
+def get_subledger_profile(kind):
+    return SUBLEDGER_KIND_PROFILES.get(kind, DEFAULT_KIND_PROFILE)
+
+
+@login_required
+def subledger_edit(request, pk):
+    if not (
+        request.user.is_superuser
+        or request.user.is_staff
+        or request.user.has_perm("accounting.change_subledgeraccount")
+    ):
+        raise PermissionDenied(_("لا تملك صلاحية تعديل الحسابات الوسيطة."))
+
+    item = get_object_or_404(
+        SubLedgerAccount.objects.select_related("control_account"), pk=pk
+    )
+    if request.method == "POST":
+        code = (request.POST.get("code") or item.code).strip()
+        name = (request.POST.get("name") or item.name).strip()
+        if not code or not name:
+            messages.error(request, _("يرجى إدخال الرمز والاسم."))
+            return redirect("subledger_detail", pk=item.pk)
+
+        with transaction.atomic():
+            item.code = code
+            item.name = name
+            if hasattr(item, "notes"):
+                item.notes = (request.POST.get("notes") or "").strip()
+            if hasattr(item, "is_active"):
+                item.is_active = request.POST.get("is_active") in ("1", "true", "on")
+            ctrl_id = (request.POST.get("control_account") or "").strip()
+            if ctrl_id and hasattr(item, "control_account_id"):
+                item.control_account_id = ctrl_id
+            item.save()
+
+        messages.success(request, _("تم تحديث بيانات الحساب الوسيط بنجاح."))
+        return redirect("subledger_detail", pk=item.pk)
+
+    return render(
+        request,
+        "accounting/subledger_edit.html",
+        {"item": item, "kind": item.kind, "kind_profile": get_subledger_profile(item.kind)},
+    )

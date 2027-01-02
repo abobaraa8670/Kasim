@@ -10,6 +10,16 @@
 {% endblock %}
 
 {% block content %}
+{% if kind_profile %}
+<div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <strong>{% trans "الطبيعة المحاسبية" %}:</strong> {{ kind_profile.normal_side_label }}
+    <div class="small text-muted">{{ kind_profile.focus }}</div>
+  </div>
+  <span class="badge bg-secondary">{{ kind_profile.primary_metric_label }}</span>
+</div>
+{% endif %}
+
 <div class="container-fluid py-3">
   <form method="get" class="row g-2 align-items-end mb-3 card card-body shadow-sm">
     <div class="col-md-3">
@@ -139,6 +149,7 @@
             <td>{% if row.account.is_active %}<span class="badge bg-success">نشط</span>{% else %}<span class="badge bg-secondary">متوقف</span>{% endif %}</td>
             <td>
               <a href="{% url 'subledger_detail' row.account.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-sm btn-outline-primary">فتح الكرت</a>
+{% if row.account.pk %}<a href="{% url 'subledger_edit' row.account.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "تعديل" %}</a>{% endif %}
     <a href="{% url 'subledger_list_export_excel' kind %}" class="btn btn-outline-success btn-sm no-print">{% trans "تصدير Excel" %}</a>
     <a href="{% url 'subledger_list_export_pdf' kind %}" class="btn btn-outline-danger btn-sm no-print">{% trans "تصدير PDF" %}</a>
             </td>
