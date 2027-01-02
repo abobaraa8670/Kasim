@@ -549,3 +549,24 @@ msgstr "Show Period Statement"
 
 msgid "الكل"
 msgstr "All"
+
+msgid "تسجيل الدخول"
+msgstr "Sign In"
+
+msgid "شعار KASIM"
+msgstr "KASIM Logo"
+
+msgid "نظام KASIM المحاسبي"
+msgstr "KASIM Accounting System"
+
+msgid "تسجيل الدخول إلى الحساب"
+msgstr "Sign in to your account"
+
+msgid "اسم المستخدم"
+msgstr "Username"
+
+msgid "كلمة المرور"
+msgstr "Password"
+
+msgid "دخول"
+msgstr "Log In"

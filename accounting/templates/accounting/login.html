@@ -1,4 +1,5 @@
 {% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% get_current_language as CURRENT_LANG %}
 {% load static %}
 <!DOCTYPE html>
@@ -6,7 +7,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تسجيل الدخول - KASIM</title>
+  <title>{% trans "تسجيل الدخول" %} - KASIM</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -136,9 +137,9 @@
 <body>
   <main class="login-card">
     <div class="brand">
-      <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="شعار KASIM">
-      <h1>نظام KASIM المحاسبي</h1>
-      <p>تسجيل الدخول إلى الحساب</p>
+      <img src="{% static 'accounting/images/kasim_logo.jpg' %}" alt="{% trans "شعار KASIM" %}">
+      <h1>{% trans "نظام KASIM المحاسبي" %}</h1>
+      <p>{% trans "تسجيل الدخول إلى الحساب" %}</p>
     </div>
 
     {% if form.non_field_errors %}
@@ -157,7 +158,7 @@
       {% endif %}
 
       <div class="field">
-        <label for="{{ form.username.id_for_label }}">اسم المستخدم</label>
+        <label for="{{ form.username.id_for_label }}">{% trans "اسم المستخدم" %}</label>
         {{ form.username }}
         {% if form.username.errors %}
           <ul class="errorlist">
@@ -169,7 +170,7 @@
       </div>
 
       <div class="field">
-        <label for="{{ form.password.id_for_label }}">كلمة المرور</label>
+        <label for="{{ form.password.id_for_label }}">{% trans "كلمة المرور" %}</label>
         {{ form.password }}
         {% if form.password.errors %}
           <ul class="errorlist">
@@ -180,12 +181,15 @@
         {% endif %}
       </div>
 
-      <button type="submit" class="submit-btn">دخول</button>
+      <button type="submit" class="submit-btn">{% trans "دخول" %}</button>
     </form>
   </main>
 <style id="kasim-login-polish">
+  /* KASIM_LOGIN_DIR_RULE */
+  html, body { direction: {% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %} !important; }
+
   html, body {
-    direction: rtl !important;
+    
     min-height: 100vh !important;
     margin: 0 !important;
     padding: 24px 16px !important;
