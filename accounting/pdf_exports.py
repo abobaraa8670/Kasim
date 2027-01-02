@@ -1,3 +1,9 @@
+try:
+    from .subledger_views import get_subledger_profile
+except Exception:
+    def get_subledger_profile(kind):
+        return {'normal_side_label': '', 'primary_metric_label': '', 'focus': ''}
+
 from django.utils.translation import get_language
 from .models import SubLedgerAccount, JournalEntryLine
 from .exports import _parse_iso_date
@@ -559,10 +565,12 @@ def export_subledger_list_pdf(request, kind: str):
             _fmt_num(d_val - c_val),
         ])
 
+    _kind_profile = get_subledger_profile(kind)
+    _profile_note = ' - '.join(x for x in (_kind_profile.get('normal_side_label', ''), _kind_profile.get('primary_metric_label', '')) if x)
     return _build_pdf_response(
         filename=f"subledger_{kind}.pdf",
         report_title=f"كشف {labels[kind]}",
-        subtitle="الحسابات الوسيطة - Kasim",
+        subtitle=("الحسابات الوسيطة - Kasim" + ' | ' + _profile_note if _profile_note else "الحسابات الوسيطة - Kasim"),
         headers=headers,
         rows_data=rows,
         col_widths=[18] * len(headers),
@@ -610,10 +618,12 @@ def export_subledger_detail_pdf(request, pk: int):
             _fmt_num(running),
         ])
 
+    _kind_profile = get_subledger_profile(getattr(card, 'kind', ''))
+    _profile_note = ' - '.join(x for x in (_kind_profile.get('normal_side_label', ''), _kind_profile.get('primary_metric_label', '')) if x)
     return _build_pdf_response(
         filename=f"subledger_{card.code}.pdf",
         report_title=f"كشف {card.get_kind_display()}: {card.name}",
-        subtitle=" | ".join(subtitle_parts),
+        subtitle=(" | ".join(subtitle_parts) + ' | ' + _profile_note if _profile_note else " | ".join(subtitle_parts)),
         headers=headers,
         rows_data=rows,
         col_widths=[18] * len(headers),

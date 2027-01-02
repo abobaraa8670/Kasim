@@ -1,3 +1,9 @@
+try:
+    from .subledger_views import get_subledger_profile
+except Exception:
+    def get_subledger_profile(kind):
+        return {'normal_side_label': '', 'primary_metric_label': '', 'focus': ''}
+
 from django.utils.translation import get_language
 from .models import SubLedgerAccount
 from .models import JournalEntryLine
