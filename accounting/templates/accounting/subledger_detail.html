@@ -1,15 +1,15 @@
 {% extends "accounting/base.html" %}
-{% load i18n %}
+{% load i18n i18n %}
 
-{% block title %}كرت {{ item.name }} - KASIM{% endblock %}
+{% block title %}{% trans "كرت" %} {{ item.name }} - KASIM{% endblock %}
 {% block page_header %}
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
     <h1 class="h4 mb-0">كرت {{ kind_ar }}: {{ item.name }} <small class="text-muted">({{ item.code }})</small></h1>
     <div class="d-flex gap-2">
-      <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print">طباعة الكرت</button>
+      <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print">{% trans "طباعة الكرت" %}</button>
       <a href="{% url 'subledger_detail_export_excel' item.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline-success btn-sm no-print">{% trans "تصدير Excel" %}</a>
       <a href="{% url 'subledger_detail_export_pdf' item.pk %}?from_date={{ from_date }}&to_date={{ to_date }}" class="btn btn-outline-danger btn-sm no-print">{% trans "تصدير PDF" %}</a>
-      <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-primary btn-sm no-print">العودة للقائمة</a>
+      <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-primary btn-sm no-print">{% trans "العودة للقائمة" %}</a>
     </div>
   </div>
 {% endblock %}
@@ -18,16 +18,16 @@
 <div class="container-fluid py-3">
   <div class="card shadow-sm mb-3">
     <div class="card-body row g-3">
-      <div class="col-md-3"><strong>الرمز:</strong> <code>{{ item.code }}</code></div>
-      <div class="col-md-3"><strong>النوع:</strong> {{ kind_ar }}</div>
-      <div class="col-md-6"><strong>حساب التحكم:</strong> {{ item.control_account.code }} - {{ item.control_account.name }}</div>
-      <div class="col-md-3"><strong>الهاتف:</strong> {{ item.phone|default:"—" }}</div>
-      <div class="col-md-3"><strong>البريد:</strong> {{ item.email|default:"—" }}</div>
-      <div class="col-md-3"><strong>الرقم الضريبي / الهوية:</strong> {{ item.tax_number|default:"—" }}</div>
-      <div class="col-md-3"><strong>الحالة:</strong> {% if item.is_active %}نشط{% else %}متوقف{% endif %}</div>
-      {% if kind == 'employee' %}<div class="col-md-3"><strong>الراتب الأساسي:</strong> {{ item.base_salary|floatformat:2 }}</div>{% endif %}
-      {% if kind == 'customer' or kind == 'vendor' %}<div class="col-md-3"><strong>الحد الائتماني:</strong> {{ item.credit_limit|floatformat:2 }}</div>{% endif %}
-      {% if item.notes %}<div class="col-md-12"><strong>ملاحظات:</strong> {{ item.notes }}</div>{% endif %}
+      <div class="col-md-3"><strong>{% trans "الرمز" %}:</strong> <code>{{ item.code }}</code></div>
+      <div class="col-md-3"><strong>{% trans "النوع" %}:</strong> {{ kind_ar }}</div>
+      <div class="col-md-6"><strong>{% trans "حساب التحكم" %}:</strong> {{ item.control_account.code }} - {{ item.control_account.name }}</div>
+      <div class="col-md-3"><strong>{% trans "الهاتف" %}:</strong> {{ item.phone|default:"—" }}</div>
+      <div class="col-md-3"><strong>{% trans "البريد" %}:</strong> {{ item.email|default:"—" }}</div>
+      <div class="col-md-3"><strong>{% trans "الرقم الضريبي / الهوية" %}:</strong> {{ item.tax_number|default:"—" }}</div>
+      <div class="col-md-3"><strong>{% trans "الحالة" %}:</strong> {% if item.is_active %}{% trans "نشط" %}{% else %}{% trans "متوقف" %}{% endif %}</div>
+      {% if kind == 'employee' %}<div class="col-md-3"><strong>{% trans "الراتب الأساسي" %}:</strong> {{ item.base_salary|floatformat:2 }}</div>{% endif %}
+      {% if kind == 'customer' or kind == 'vendor' %}<div class="col-md-3"><strong>{% trans "الحد الائتماني" %}:</strong> {{ item.credit_limit|floatformat:2 }}</div>{% endif %}
+      {% if item.notes %}<div class="col-md-12"><strong>{% trans "ملاحظات" %}:</strong> {{ item.notes }}</div>{% endif %}
     </div>
   </div>
 
@@ -41,15 +41,15 @@
       <input type="date" name="to_date" value="{{ to_date }}" class="form-control">
     </div>
     <div class="col-md-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary flex-fill">عرض كشف الفترة</button>
-      <a href="{% url 'subledger_detail' item.pk %}" class="btn btn-outline-secondary">الكل</a>
+      <button type="submit" class="btn btn-primary flex-fill">{% trans "عرض كشف الفترة" %}</button>
+      <a href="{% url 'subledger_detail' item.pk %}" class="btn btn-outline-secondary">{% trans "الكل" %}</a>
     </div>
   </form>
 
   <div class="row g-3 mb-3">
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">إجمالي المدين</div><div class="h5 mb-0">{{ total_debit|floatformat:2 }}</div></div></div></div>
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">إجمالي الدائن</div><div class="h5 mb-0">{{ total_credit|floatformat:2 }}</div></div></div></div>
-    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">الرصيد الختامي</div><div class="h5 mb-0">{{ closing_balance|floatformat:2 }}</div></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">{% trans "إجمالي المدين" %}</div><div class="h5 mb-0">{{ total_debit|floatformat:2 }}</div></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">{% trans "إجمالي الدائن" %}</div><div class="h5 mb-0">{{ total_credit|floatformat:2 }}</div></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">{% trans "الرصيد الختامي" %}</div><div class="h5 mb-0">{{ closing_balance|floatformat:2 }}</div></div></div></div>
   </div>
 
   <div class="card shadow-sm">
@@ -57,8 +57,8 @@
       <table class="table table-bordered table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>التاريخ</th>
-            <th>المرجع</th>
+            <th>{% trans "التاريخ" %}</th>
+            <th>{% trans "المرجع" %}</th>
             <th>البيان</th>
             <th>حساب الشجرة</th>
             <th class="text-end">مدين</th>

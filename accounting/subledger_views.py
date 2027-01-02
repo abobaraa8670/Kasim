@@ -4,17 +4,18 @@ from django.db import IntegrityError
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _, gettext_lazy as _lazy
 from django.utils.dateparse import parse_date
 
 from .models import Account, JournalEntryLine, SubLedgerAccount
 
 KIND_LABELS = {
-    'employee': ('حساب العاملين', 'Employees'),
-    'vendor': ('حساب الموردين', 'Vendors'),
-    'customer': ('حساب العملاء', 'Customers'),
-    'sales': ('حساب المبيعات', 'Sales'),
-    'purchases': ('حساب المشتريات', 'Purchases'),
-    'inventory': ('حساب المخازن', 'Inventory'),
+    'employee': (_lazy('حساب العاملين'), 'Employees'),
+    'vendor': (_lazy('حساب الموردين'), 'Vendors'),
+    'customer': (_lazy('حساب العملاء'), 'Customers'),
+    'sales': (_lazy('حساب المبيعات'), 'Sales'),
+    'purchases': (_lazy('حساب المشتريات'), 'Purchases'),
+    'inventory': (_lazy('حساب المخازن'), 'Inventory'),
 }
 
 
@@ -28,7 +29,7 @@ def _resolve_kind(kind):
 def subledger_list(request, kind):
     resolved = _resolve_kind(kind)
     if not resolved:
-        messages.error(request, 'نوع الحساب الوسيط غير صالح.')
+        messages.error(request, _('نوع الحساب الوسيط غير صالح.'))
         return redirect('dashboard')
 
     from_date = parse_date(request.GET.get('from_date', '') or '')
@@ -93,7 +94,7 @@ def subledger_list(request, kind):
 def subledger_create(request, kind):
     resolved = _resolve_kind(kind)
     if not resolved:
-        messages.error(request, 'نوع الحساب الوسيط غير صالح.')
+        messages.error(request, _('نوع الحساب الوسيط غير صالح.'))
         return redirect('dashboard')
 
     if request.method == 'POST':
@@ -102,7 +103,7 @@ def subledger_create(request, kind):
         control_id = (request.POST.get('control_account') or '').strip()
 
         if not code or not name or not control_id:
-            messages.error(request, 'يرجى إدخال رمز الحساب والاسم واختيار حساب التحكم.')
+            messages.error(request, _('يرجى إدخال رمز الحساب والاسم واختيار حساب التحكم.'))
             return redirect('subledger_list', kind=resolved)
 
         control_account = get_object_or_404(Account, pk=control_id)
@@ -127,9 +128,9 @@ def subledger_create(request, kind):
                 notes=(request.POST.get('notes') or '').strip(),
             )
         except IntegrityError:
-            messages.error(request, 'رمز الحساب الوسيط مستخدم بالفعل.')
+            messages.error(request, _('رمز الحساب الوسيط مستخدم بالفعل.'))
             return redirect('subledger_list', kind=resolved)
-        messages.success(request, 'تم إنشاء كرت الحساب الوسيط بنجاح.')
+        messages.success(request, _('تم إنشاء كرت الحساب الوسيط بنجاح.'))
     return redirect('subledger_list', kind=resolved)
 
 

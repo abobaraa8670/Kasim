@@ -1,3 +1,4 @@
+from django.utils.translation import get_language
 from .models import SubLedgerAccount, JournalEntryLine
 from .exports import _parse_iso_date
 from decimal import Decimal
@@ -5,6 +6,90 @@ from io import BytesIO
 
 from django.http import HttpResponse
 from django.utils import timezone
+
+def _kasim_export_labels():
+    lang = (get_language() or "ar").lower()
+    if lang.startswith("en"):
+        return {
+            "brand": "KASIM Accounting System",
+            "exported_at": "Exported at",
+            "period": "Period",
+            "from_start": "Beginning",
+            "to": "to",
+            "today": "Today",
+            "as_of": "As of",
+            "code": "Account Code",
+            "name": "Account Name",
+            "amount": "Amount",
+            "income_stmt": "Income Statement",
+            "revenues": "Revenues",
+            "no_revenues": "No revenues",
+            "total_revenues": "Total Revenues",
+            "cogs": "Cost of Goods Sold",
+            "no_cogs": "No cost of goods sold",
+            "total_cogs": "Total Cost of Goods Sold",
+            "gross_profit": "Gross Profit / Loss",
+            "opex": "Operating Expenses",
+            "no_opex": "No operating expenses",
+            "total_opex": "Total Operating Expenses",
+            "net_income": "Net Income (Profit / Loss)",
+            "balance_sheet": "Balance Sheet",
+            "assets": "Assets",
+            "no_assets": "No assets",
+            "total_assets": "Total Assets",
+            "liabilities": "Liabilities",
+            "no_liabilities": "No liabilities",
+            "total_liabilities": "Total Liabilities",
+            "equity": "Equity",
+            "no_equity": "No equity",
+            "equity_before_ni": "Equity Before Net Income",
+            "net_income_period": "Net Income for Period",
+            "total_equity": "Total Equity",
+            "total_l_and_e": "Total Liabilities & Equity",
+            "sheet_diff": "Balance Sheet Difference",
+        }
+    return {
+        "brand": "نظام KASIM المحاسبي",
+        "exported_at": "تاريخ التصدير",
+        "period": "الفترة",
+        "from_start": "البداية",
+        "to": "إلى",
+        "today": "اليوم",
+        "as_of": "كما في",
+        "code": "رمز الحساب",
+        "name": "اسم الحساب",
+        "amount": "المبلغ",
+        "income_stmt": "قائمة الدخل",
+        "revenues": "الإيرادات",
+        "no_revenues": "لا توجد إيرادات",
+        "total_revenues": "إجمالي الإيرادات",
+        "cogs": "تكلفة البضاعة المباعة",
+        "no_cogs": "لا توجد تكلفة بضاعة مباعة",
+        "total_cogs": "إجمالي تكلفة البضاعة المباعة",
+        "gross_profit": "مجمل الربح / الخسارة",
+        "opex": "المصروفات التشغيلية",
+        "no_opex": "لا توجد مصروفات تشغيلية",
+        "total_opex": "إجمالي المصروفات التشغيلية",
+        "net_income": "صافي الدخل (الربح / الخسارة)",
+        "balance_sheet": "الميزانية العمومية",
+        "assets": "الأصول",
+        "no_assets": "لا توجد أصول",
+        "total_assets": "إجمالي الأصول",
+        "liabilities": "الالتزامات",
+        "no_liabilities": "لا توجد التزامات",
+        "total_liabilities": "إجمالي الالتزامات",
+        "equity": "حقوق الملكية",
+        "no_equity": "لا توجد حقوق ملكية",
+        "equity_before_ni": "حقوق الملكية قبل صافي الدخل",
+        "net_income_period": "صافي الدخل للفترة",
+        "total_equity": "إجمالي حقوق الملكية",
+        "total_l_and_e": "إجمالي الالتزامات وحقوق الملكية",
+        "sheet_diff": "فرق الميزانية",
+    }
+
+def _kasim_export_labels_cached():
+    return _kasim_export_labels()
+
 from django.utils.dateparse import parse_date
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -157,45 +242,45 @@ def export_income_statement_pdf(request):
 
     data, totals = [], []
 
-    data.append(["", "الإيرادات", ""])
+    data.append(["", _kasim_export_labels_cached()["revenues"], ""])
     totals.append(len(data) - 1)
     rev_sum = Decimal("0.00")
     for code, name, bal in revenues:
         rev_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "إجمالي الإيرادات", _fmt_num(rev_sum)])
+    data.append(["", _kasim_export_labels_cached()["total_revenues"], _fmt_num(rev_sum)])
     totals.append(len(data) - 1)
 
-    data.append(["", "تكلفة البضاعة المباعة", ""])
+    data.append(["", _kasim_export_labels_cached()["cogs"], ""])
     totals.append(len(data) - 1)
     cogs_sum = Decimal("0.00")
     for code, name, bal in cogs_rows:
         cogs_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "إجمالي تكلفة البضاعة المباعة", _fmt_num(cogs_sum)])
+    data.append(["", _kasim_export_labels_cached()["total_cogs"], _fmt_num(cogs_sum)])
     totals.append(len(data) - 1)
 
     gp = rev_sum - cogs_sum
-    data.append(["", "مجمل الربح / الخسارة", _fmt_num(gp)])
+    data.append(["", _kasim_export_labels_cached()["gross_profit"], _fmt_num(gp)])
     totals.append(len(data) - 1)
 
-    data.append(["", "المصروفات التشغيلية", ""])
+    data.append(["", _kasim_export_labels_cached()["opex"], ""])
     totals.append(len(data) - 1)
     opex_sum = Decimal("0.00")
     for code, name, bal in opex_rows:
         opex_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "إجمالي المصروفات التشغيلية", _fmt_num(opex_sum)])
+    data.append(["", _kasim_export_labels_cached()["total_opex"], _fmt_num(opex_sum)])
     totals.append(len(data) - 1)
 
-    data.append(["", "صافي الدخل (الربح / الخسارة)", _fmt_num(gp - opex_sum)])
+    data.append(["", _kasim_export_labels_cached()["net_income"], _fmt_num(gp - opex_sum)])
     totals.append(len(data) - 1)
 
     return _build_pdf_response(
         f"income_statement_{date_from or 'all'}_{date_to or 'now'}.pdf",
-        "قائمة الدخل",
+        _kasim_export_labels_cached()["income_stmt"],
         f"الفترة: {date_from or 'البداية'} إلى {date_to or 'اليوم'}",
-        ["رمز الحساب", "اسم الحساب", "المبلغ"],
+        [_kasim_export_labels_cached()["code"], _kasim_export_labels_cached()["name"], _kasim_export_labels_cached()["amount"]],
         data,
         [32 * mm, 124 * mm, 30 * mm],
         totals,
@@ -225,45 +310,45 @@ def export_balance_sheet_pdf(request):
     net_income = rev_sum - exp_sum
     data, totals = [], []
 
-    data.append(["", "الأصول", ""])
+    data.append(["", _kasim_export_labels_cached()["assets"], ""])
     totals.append(len(data) - 1)
     a_sum = Decimal("0.00")
     for code, name, bal in assets:
         a_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "إجمالي الأصول", _fmt_num(a_sum)])
+    data.append(["", _kasim_export_labels_cached()["total_assets"], _fmt_num(a_sum)])
     totals.append(len(data) - 1)
 
-    data.append(["", "الالتزامات", ""])
+    data.append(["", _kasim_export_labels_cached()["liabilities"], ""])
     totals.append(len(data) - 1)
     l_sum = Decimal("0.00")
     for code, name, bal in liabilities:
         l_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "إجمالي الالتزامات", _fmt_num(l_sum)])
+    data.append(["", _kasim_export_labels_cached()["total_liabilities"], _fmt_num(l_sum)])
     totals.append(len(data) - 1)
 
-    data.append(["", "حقوق الملكية", ""])
+    data.append(["", _kasim_export_labels_cached()["equity"], ""])
     totals.append(len(data) - 1)
     e_sum = Decimal("0.00")
     for code, name, bal in equity:
         e_sum += bal
         data.append([code, name, _fmt_num(bal)])
-    data.append(["", "صافي الدخل للفترة", _fmt_num(net_income)])
+    data.append(["", _kasim_export_labels_cached()["net_income_period"], _fmt_num(net_income)])
     eq_total = e_sum + net_income
-    data.append(["", "إجمالي حقوق الملكية", _fmt_num(eq_total)])
+    data.append(["", _kasim_export_labels_cached()["total_equity"], _fmt_num(eq_total)])
     totals.append(len(data) - 1)
 
     le_total = l_sum + eq_total
-    data.append(["", "إجمالي الالتزامات وحقوق الملكية", _fmt_num(le_total)])
+    data.append(["", _kasim_export_labels_cached()["total_l_and_e"], _fmt_num(le_total)])
     totals.append(len(data) - 1)
-    data.append(["", "فرق الميزانية", _fmt_num(a_sum - le_total)])
+    data.append(["", _kasim_export_labels_cached()["sheet_diff"], _fmt_num(a_sum - le_total)])
 
     return _build_pdf_response(
         f"balance_sheet_{as_of or 'now'}.pdf",
-        "الميزانية العمومية",
+        _kasim_export_labels_cached()["balance_sheet"],
         f"كما في: {as_of or 'اليوم'}",
-        ["رمز الحساب", "اسم الحساب", "المبلغ"],
+        [_kasim_export_labels_cached()["code"], _kasim_export_labels_cached()["name"], _kasim_export_labels_cached()["amount"]],
         data,
         [32 * mm, 124 * mm, 30 * mm],
         totals,

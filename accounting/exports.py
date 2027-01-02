@@ -1,8 +1,93 @@
+from django.utils.translation import get_language
 from .models import SubLedgerAccount
 from .models import JournalEntryLine
 from decimal import Decimal
 from django.http import HttpResponse
 from django.utils import timezone
+
+def _kasim_export_labels():
+    lang = (get_language() or "ar").lower()
+    if lang.startswith("en"):
+        return {
+            "brand": "KASIM Accounting System",
+            "exported_at": "Exported at",
+            "period": "Period",
+            "from_start": "Beginning",
+            "to": "to",
+            "today": "Today",
+            "as_of": "As of",
+            "code": "Account Code",
+            "name": "Account Name",
+            "amount": "Amount",
+            "income_stmt": "Income Statement",
+            "revenues": "Revenues",
+            "no_revenues": "No revenues",
+            "total_revenues": "Total Revenues",
+            "cogs": "Cost of Goods Sold",
+            "no_cogs": "No cost of goods sold",
+            "total_cogs": "Total Cost of Goods Sold",
+            "gross_profit": "Gross Profit / Loss",
+            "opex": "Operating Expenses",
+            "no_opex": "No operating expenses",
+            "total_opex": "Total Operating Expenses",
+            "net_income": "Net Income (Profit / Loss)",
+            "balance_sheet": "Balance Sheet",
+            "assets": "Assets",
+            "no_assets": "No assets",
+            "total_assets": "Total Assets",
+            "liabilities": "Liabilities",
+            "no_liabilities": "No liabilities",
+            "total_liabilities": "Total Liabilities",
+            "equity": "Equity",
+            "no_equity": "No equity",
+            "equity_before_ni": "Equity Before Net Income",
+            "net_income_period": "Net Income for Period",
+            "total_equity": "Total Equity",
+            "total_l_and_e": "Total Liabilities & Equity",
+            "sheet_diff": "Balance Sheet Difference",
+        }
+    return {
+        "brand": "نظام KASIM المحاسبي",
+        "exported_at": "تاريخ التصدير",
+        "period": "الفترة",
+        "from_start": "البداية",
+        "to": "إلى",
+        "today": "اليوم",
+        "as_of": "كما في",
+        "code": "رمز الحساب",
+        "name": "اسم الحساب",
+        "amount": "المبلغ",
+        "income_stmt": "قائمة الدخل",
+        "revenues": "الإيرادات",
+        "no_revenues": "لا توجد إيرادات",
+        "total_revenues": "إجمالي الإيرادات",
+        "cogs": "تكلفة البضاعة المباعة",
+        "no_cogs": "لا توجد تكلفة بضاعة مباعة",
+        "total_cogs": "إجمالي تكلفة البضاعة المباعة",
+        "gross_profit": "مجمل الربح / الخسارة",
+        "opex": "المصروفات التشغيلية",
+        "no_opex": "لا توجد مصروفات تشغيلية",
+        "total_opex": "إجمالي المصروفات التشغيلية",
+        "net_income": "صافي الدخل (الربح / الخسارة)",
+        "balance_sheet": "الميزانية العمومية",
+        "assets": "الأصول",
+        "no_assets": "لا توجد أصول",
+        "total_assets": "إجمالي الأصول",
+        "liabilities": "الالتزامات",
+        "no_liabilities": "لا توجد التزامات",
+        "total_liabilities": "إجمالي الالتزامات",
+        "equity": "حقوق الملكية",
+        "no_equity": "لا توجد حقوق ملكية",
+        "equity_before_ni": "حقوق الملكية قبل صافي الدخل",
+        "net_income_period": "صافي الدخل للفترة",
+        "total_equity": "إجمالي حقوق الملكية",
+        "total_l_and_e": "إجمالي الالتزامات وحقوق الملكية",
+        "sheet_diff": "فرق الميزانية",
+    }
+
+def _kasim_export_labels_cached():
+    return _kasim_export_labels()
+
 from django.utils.dateparse import parse_date
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -152,34 +237,34 @@ def export_income_statement_excel(request):
             opex_rows.append({"code": row["code"], "name": row["name"], "balance": row["debit"] - row["credit"]})
 
     period = f"الفترة: {date_from or 'البداية'} إلى {date_to or 'اليوم'}"
-    wb, ws = _new_workbook("قائمة الدخل", "قائمة الدخل", period, ["رمز الحساب", "اسم الحساب", "المبلغ"], [18, 48, 20])
+    wb, ws = _new_workbook(_kasim_export_labels_cached()["income_stmt"], _kasim_export_labels_cached()["income_stmt"], period, [_kasim_export_labels_cached()["code"], _kasim_export_labels_cached()["name"], _kasim_export_labels_cached()["amount"]], [18, 48, 20])
     row_idx = 5
 
-    row_idx = _add_section_header(ws, row_idx, "الإيرادات", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["revenues"], 3)
     start_r = row_idx
     row_idx = _add_rows(ws, row_idx, revenues or [{"code": "-", "name": "لا توجد إيرادات", "balance": Decimal("0.00")}])
     rev_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الإيرادات", f"=SUM(C{start_r}:C{rev_total_row - 1})", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_revenues"], f"=SUM(C{start_r}:C{rev_total_row - 1})", 3)
 
-    row_idx = _add_section_header(ws, row_idx, "تكلفة البضاعة المباعة", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["cogs"], 3)
     start_c = row_idx
     row_idx = _add_rows(ws, row_idx, cogs_rows or [{"code": "-", "name": "لا توجد تكلفة بضاعة مباعة", "balance": Decimal("0.00")}])
     cogs_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي تكلفة البضاعة المباعة", f"=SUM(C{start_c}:C{cogs_total_row - 1})", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_cogs"], f"=SUM(C{start_c}:C{cogs_total_row - 1})", 3)
 
     gp_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "مجمل الربح / الخسارة", f"=C{rev_total_row}-C{cogs_total_row}", 3, ACCENT_FILL)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["gross_profit"], f"=C{rev_total_row}-C{cogs_total_row}", 3, ACCENT_FILL)
 
-    row_idx = _add_section_header(ws, row_idx, "المصروفات التشغيلية", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["opex"], 3)
     start_o = row_idx
     row_idx = _add_rows(ws, row_idx, opex_rows or [{"code": "-", "name": "لا توجد مصروفات تشغيلية", "balance": Decimal("0.00")}])
     opex_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي المصروفات التشغيلية", f"=SUM(C{start_o}:C{opex_total_row - 1})", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_opex"], f"=SUM(C{start_o}:C{opex_total_row - 1})", 3)
 
     _add_total_row(
         ws,
         row_idx,
-        "صافي الدخل (الربح / الخسارة)",
+        _kasim_export_labels_cached()["net_income"],
         f"=C{gp_row}-C{opex_total_row}",
         3,
         SUBHEADER_FILL,
@@ -211,35 +296,35 @@ def export_balance_sheet_excel(request):
             total_expense += row["debit"] - row["credit"]
 
     net_income = total_revenue - total_expense
-    wb, ws = _new_workbook("الميزانية العمومية", "الميزانية العمومية", f"كما في: {as_of or 'اليوم'}", ["رمز الحساب", "اسم الحساب", "المبلغ"], [18, 48, 20])
+    wb, ws = _new_workbook(_kasim_export_labels_cached()["balance_sheet"], _kasim_export_labels_cached()["balance_sheet"], f"كما في: {as_of or 'اليوم'}", [_kasim_export_labels_cached()["code"], _kasim_export_labels_cached()["name"], _kasim_export_labels_cached()["amount"]], [18, 48, 20])
     row_idx = 5
 
-    row_idx = _add_section_header(ws, row_idx, "الأصول", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["assets"], 3)
     start_a = row_idx
     row_idx = _add_rows(ws, row_idx, assets or [{"code": "-", "name": "لا توجد أصول", "balance": Decimal("0.00")}])
     assets_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الأصول", f"=SUM(C{start_a}:C{assets_total_row - 1})", 3, ACCENT_FILL, True)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_assets"], f"=SUM(C{start_a}:C{assets_total_row - 1})", 3, ACCENT_FILL, True)
 
-    row_idx = _add_section_header(ws, row_idx, "الالتزامات", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["liabilities"], 3)
     start_l = row_idx
     row_idx = _add_rows(ws, row_idx, liabilities or [{"code": "-", "name": "لا توجد التزامات", "balance": Decimal("0.00")}])
     liab_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الالتزامات", f"=SUM(C{start_l}:C{liab_total_row - 1})", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_liabilities"], f"=SUM(C{start_l}:C{liab_total_row - 1})", 3)
 
-    row_idx = _add_section_header(ws, row_idx, "حقوق الملكية", 3)
+    row_idx = _add_section_header(ws, row_idx, _kasim_export_labels_cached()["equity"], 3)
     start_e = row_idx
     row_idx = _add_rows(ws, row_idx, equity or [{"code": "-", "name": "لا توجد حقوق ملكية", "balance": Decimal("0.00")}])
     eq_sub_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "حقوق الملكية قبل صافي الدخل", f"=SUM(C{start_e}:C{eq_sub_row - 1})", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["equity_before_ni"], f"=SUM(C{start_e}:C{eq_sub_row - 1})", 3)
 
     ni_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "صافي الدخل للفترة", float(net_income), 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["net_income_period"], float(net_income), 3)
 
     eq_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي حقوق الملكية", f"=C{eq_sub_row}+C{ni_row}", 3)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_equity"], f"=C{eq_sub_row}+C{ni_row}", 3)
 
     le_total_row = row_idx
-    row_idx = _add_total_row(ws, row_idx, "إجمالي الالتزامات وحقوق الملكية", f"=C{liab_total_row}+C{eq_total_row}", 3, SUBHEADER_FILL, True)
+    row_idx = _add_total_row(ws, row_idx, _kasim_export_labels_cached()["total_l_and_e"], f"=C{liab_total_row}+C{eq_total_row}", 3, SUBHEADER_FILL, True)
 
     _add_total_row(ws, row_idx, "فرق الميزانية (الأصول - الالتزامات وحقوق الملكية)", f"=C{assets_total_row}-C{le_total_row}", 3)
 

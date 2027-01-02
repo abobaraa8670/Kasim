@@ -225,6 +225,13 @@
         <a href="{% url 'journal_entries_list' %}" class="kasim-chip-link">{% trans "عرض القيود" %}</a>
         <a href="{% url 'fixed_assets_list' %}" class="kasim-chip-link">{% trans "الأصول الثابتة" %}</a>
         <a href="{% url 'accounts_list' %}" class="kasim-chip-link">{% trans "شجرة الحسابات" %}</a>
+<div class="kasim-hub-links">
+        <a href="{% url 'add_journal_entry' %}" class="kasim-chip-link">{% trans "إضافة قيد" %}</a>
+        <a href="{% url 'journal_entries_list' %}" class="kasim-chip-link">{% trans "عرض القيود" %}</a>
+        <a href="{% url 'fixed_assets_list' %}" class="kasim-chip-link">{% trans "الأصول الثابتة" %}</a>
+        <a href="{% url 'accounts_list' %}" class="kasim-chip-link">{% trans "شجرة الحسابات" %}</a>
+        <a href="{% url 'subledger_list' 'employee' %}" class="kasim-chip-link">{% trans "الحسابات الوسيطة" %}</a>
+      </div>
       </div>
     </article>
 
@@ -272,4 +279,45 @@
     </article>
   </div>
 </div>
+
+<section class="mt-4" id="kasim-subledgers-panel" dir="rtl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h2 class="h5 mb-0">{% trans "الحسابات الوسيطة" %}</h2>
+      <small class="text-muted">{% trans "تسميع مباشر لأرصدة البطاقات وحسابات التحكم من القيود اليومية" %}</small>
+    </div>
+  </div>
+  <div class="row g-3">
+    {% for card in subledger_cards %}
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card h-100 border shadow-sm">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-light text-dark border">{{ card.sample_code }}</span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ card.count }} {% trans "بطاقة" %}</span>
+              </div>
+              <h3 class="h6 fw-bold mb-1">{{ card.label }}</h3>
+              <div class="small text-muted mb-2">
+                {% trans "مدين" %}: {{ card.debit_total }} | {% trans "دائن" %}: {{ card.credit_total }}
+              </div>
+              {% if card.control_accounts %}
+                <div class="small text-muted mb-3">
+                  {% trans "حسابات التحكم" %}: {{ card.control_accounts|join:"، " }}
+                </div>
+              {% endif %}
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <span class="fw-semibold">{% trans "الصافي" %}: {{ card.net_balance }}</span>
+              <a href="{% url 'subledger_list' card.kind %}" class="btn btn-sm btn-outline-primary">
+                {% trans "فتح القائمة" %}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
 {% endblock %}

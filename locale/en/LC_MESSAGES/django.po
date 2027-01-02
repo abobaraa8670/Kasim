@@ -438,3 +438,114 @@ msgstr "No data available to display."
 
 msgid "الإجمالي"
 msgstr "Total"
+
+msgid "حساب العاملين"
+msgstr "Employees Account"
+
+msgid "حساب الموردين"
+msgstr "Vendors Account"
+
+msgid "حساب العملاء"
+msgstr "Customers Account"
+
+msgid "حساب المبيعات"
+msgstr "Sales Account"
+
+msgid "حساب المشتريات"
+msgstr "Purchases Account"
+
+msgid "حساب المخازن"
+msgstr "Inventory Account"
+
+msgid "نوع الحساب الوسيط غير صالح."
+msgstr "Invalid sub-ledger account type."
+
+msgid "يرجى إدخال رمز الحساب والاسم واختيار حساب التحكم."
+msgstr "Please enter code, name, and select a control account."
+
+msgid "رمز الحساب الوسيط مستخدم بالفعل."
+msgstr "Sub-ledger account code is already in use."
+
+msgid "تم إنشاء كرت الحساب الوسيط بنجاح."
+msgstr "Sub-ledger card created successfully."
+
+msgid "الحسابات الوسيطة"
+msgstr "Sub-Ledger Accounts"
+
+msgid "تسميع مباشر لأرصدة البطاقات وحسابات التحكم من القيود اليومية"
+msgstr "Real-time posting of card and control account balances from journal entries"
+
+msgid "بطاقة"
+msgstr "cards"
+
+msgid "حسابات التحكم"
+msgstr "Control Accounts"
+
+msgid "الصافي"
+msgstr "Net"
+
+msgid "فتح القائمة"
+msgstr "Open List"
+
+msgid "إضافة كرت جديد"
+msgstr "Add New Card"
+
+msgid "حفظ الكرت"
+msgstr "Save Card"
+
+msgid "الرمز"
+msgstr "Code"
+
+msgid "الاسم"
+msgstr "Name"
+
+msgid "حساب التحكم"
+msgstr "Control Account"
+
+msgid "الهاتف"
+msgstr "Phone"
+
+msgid "البريد"
+msgstr "Email"
+
+msgid "الرقم الضريبي / الهوية"
+msgstr "Tax / ID Number"
+
+msgid "الحد الائتماني"
+msgstr "Credit Limit"
+
+msgid "الراتب الأساسي"
+msgstr "Base Salary"
+
+msgid "ملاحظات"
+msgstr "Notes"
+
+msgid "الحالة"
+msgstr "Status"
+
+msgid "نشط"
+msgstr "Active"
+
+msgid "متوقف"
+msgstr "Inactive"
+
+msgid "إجمالي المدين"
+msgstr "Total Debit"
+
+msgid "إجمالي الدائن"
+msgstr "Total Credit"
+
+msgid "الرصيد الختامي"
+msgstr "Closing Balance"
+
+msgid "طباعة الكرت"
+msgstr "Print Card"
+
+msgid "العودة للقائمة"
+msgstr "Back to List"
+
+msgid "عرض كشف الفترة"
+msgstr "Show Period Statement"
+
+msgid "الكل"
+msgstr "All"

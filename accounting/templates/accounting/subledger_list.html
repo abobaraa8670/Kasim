@@ -1,5 +1,5 @@
 {% extends "accounting/base.html" %}
-{% load i18n %}
+{% load i18n i18n %}
 
 {% block title %}{{ kind_ar }} - KASIM{% endblock %}
 {% block page_header %}
@@ -13,46 +13,46 @@
 <div class="container-fluid py-3">
   <form method="get" class="row g-2 align-items-end mb-3 card card-body shadow-sm">
     <div class="col-md-3">
-      <label class="form-label">بحث (رمز / اسم / رقم ضريبي)</label>
-      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="ابحث...">
+      <label class="form-label">{% trans "بحث (رمز / اسم / رقم ضريبي)" %}</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{% trans "ابحث..." %}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">من تاريخ</label>
+      <label class="form-label">{% trans "من تاريخ" %}</label>
       <input type="date" name="from_date" value="{{ from_date }}" class="form-control">
     </div>
     <div class="col-md-3">
-      <label class="form-label">إلى تاريخ</label>
+      <label class="form-label">{% trans "إلى تاريخ" %}</label>
       <input type="date" name="to_date" value="{{ to_date }}" class="form-control">
     </div>
     <div class="col-md-3 d-flex gap-2">
-      <button type="submit" class="btn btn-primary flex-fill">تطبيق الفلتر</button>
-      <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-secondary">إعادة ضبط</a>
+      <button type="submit" class="btn btn-primary flex-fill">{% trans "تطبيق الفلتر" %}</button>
+      <a href="{% url 'subledger_list' kind %}" class="btn btn-outline-secondary">{% trans "إعادة ضبط" %}</a>
     </div>
   </form>
 
   <div class="row g-3 mb-3">
     <div class="col-md-4">
       <div class="card shadow-sm"><div class="card-body">
-        <div class="text-muted small">إجمالي المدين للفترة</div>
+        <div class="text-muted small">{% trans "إجمالي المدين للفترة" %}</div>
         <div class="h5 mb-0">{{ total_debit|floatformat:2 }}</div>
       </div></div>
     </div>
     <div class="col-md-4">
       <div class="card shadow-sm"><div class="card-body">
-        <div class="text-muted small">إجمالي الدائن للفترة</div>
+        <div class="text-muted small">{% trans "إجمالي الدائن للفترة" %}</div>
         <div class="h5 mb-0">{{ total_credit|floatformat:2 }}</div>
       </div></div>
     </div>
     <div class="col-md-4">
       <div class="card shadow-sm"><div class="card-body">
-        <div class="text-muted small">صافي الرصيد (مدين - دائن)</div>
+        <div class="text-muted small">{% trans "صافي الرصيد (مدين - دائن)" %}</div>
         <div class="h5 mb-0">{{ total_balance|floatformat:2 }}</div>
       </div></div>
     </div>
   </div>
 
   <div class="card shadow-sm mb-4">
-    <div class="card-header fw-bold">إضافة كرت جديد — {{ kind_ar }}</div>
+    <div class="card-header fw-bold">{% trans "إضافة كرت جديد" %} — {{ kind_ar }}</div>
     <div class="card-body">
       <form method="post" action="{% url 'subledger_create' kind %}" class="row g-2">
         {% if kind == 'sales' %}<div class="col-12"><div class="alert alert-light border py-2 px-3 small mb-1">{% trans "حساب المبيعات يتابع حركة المبيعات والتحصيل (نقدي، بنكي، آجل) وخصومات البيع والديون المعدومة المرتبطة بالقيود." %}</div></div>{% endif %}
@@ -60,15 +60,15 @@
         {% if kind == 'inventory' %}<div class="col-12"><div class="alert alert-light border py-2 px-3 small mb-1">{% trans "حساب المخازن يغطي مخزن الإنتاج ومخزن الخامات، ولكل منهما حركته وأرصدته وارتباطاته المحاسبية مع المبيعات والمشتريات وبقية الأقسام عبر القيود." %}</div></div>{% endif %}
         {% csrf_token %}
         <div class="col-md-2">
-          <label class="form-label">الرمز *</label>
+          <label class="form-label">{% trans "الرمز" %} *</label>
           <input type="text" name="code" class="form-control" required placeholder="{% if kind == 'employee' %}EMP-001{% elif kind == 'vendor' %}VEN-001{% elif kind == 'customer' %}CUS-001{% elif kind == 'sales' %}SAL-001{% elif kind == 'purchases' %}PUR-001{% elif kind == 'inventory' %}INV-001{% else %}SUB-001{% endif %}">
         </div>
         <div class="col-md-3">
-          <label class="form-label">الاسم *</label>
+          <label class="form-label">{% trans "الاسم" %} *</label>
           <input type="text" name="name" class="form-control" required>
         </div>
         <div class="col-md-3">
-          <label class="form-label">حساب التحكم (شجرة الحسابات) *</label>
+          <label class="form-label">{% trans "حساب التحكم (شجرة الحسابات)" %} *</label>
           <select name="control_account" class="form-select" required>
             {% for acc in control_accounts %}
               <option value="{{ acc.id }}">{{ acc.code }} - {{ acc.name }}</option>
@@ -76,33 +76,33 @@
           </select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">الهاتف</label>
+          <label class="form-label">{% trans "الهاتف" %}</label>
           <input type="text" name="phone" class="form-control">
         </div>
         <div class="col-md-2">
-          <label class="form-label">البريد</label>
+          <label class="form-label">{% trans "البريد" %}</label>
           <input type="email" name="email" class="form-control">
         </div>
         <div class="col-md-2">
-          <label class="form-label">الرقم الضريبي / الهوية</label>
+          <label class="form-label">{% trans "الرقم الضريبي / الهوية" %}</label>
           <input type="text" name="tax_number" class="form-control">
         </div>
         <div class="col-md-2">
-          <label class="form-label">الحد الائتماني</label>
+          <label class="form-label">{% trans "الحد الائتماني" %}</label>
           <input type="number" step="0.01" name="credit_limit" class="form-control" value="0.00">
         </div>
         {% if kind == 'employee' %}
         <div class="col-md-2">
-          <label class="form-label">الراتب الأساسي</label>
+          <label class="form-label">{% trans "الراتب الأساسي" %}</label>
           <input type="number" step="0.01" name="base_salary" class="form-control" value="0.00">
         </div>
         {% endif %}
         <div class="col-md-4">
-          <label class="form-label">ملاحظات</label>
+          <label class="form-label">{% trans "ملاحظات" %}</label>
           <input type="text" name="notes" class="form-control">
         </div>
         <div class="col-md-2 d-flex align-items-end">
-          <button type="submit" class="btn btn-success w-100">حفظ الكرت</button>
+          <button type="submit" class="btn btn-success w-100">{% trans "حفظ الكرت" %}</button>
         </div>
       </form>
     </div>
@@ -113,11 +113,11 @@
       <table class="table table-striped table-hover align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th>الرمز</th>
-            <th>الاسم</th>
+            <th>{% trans "الرمز" %}</th>
+            <th>{% trans "الاسم" %}</th>
             <th>حساب التحكم</th>
-            {% if kind == 'employee' %}<th>الراتب الأساسي</th>{% endif %}
-            {% if kind == 'customer' or kind == 'vendor' %}<th>الحد الائتماني</th>{% endif %}
+            {% if kind == 'employee' %}<th>{% trans "الراتب الأساسي" %}</th>{% endif %}
+            {% if kind == 'customer' or kind == 'vendor' %}<th>{% trans "الحد الائتماني" %}</th>{% endif %}
             <th class="text-end">مدين</th>
             <th class="text-end">دائن</th>
             <th class="text-end">الرصيد</th>

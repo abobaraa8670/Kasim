@@ -83,10 +83,43 @@ def dashboard(request):
     assets_count = FixedAsset.objects.count()
     accounts_count = Account.objects.count()
     recent_entries = JournalEntry.objects.order_by('-date', '-id')[:5]
+    subledger_kinds = [
+        ('employee', 'العاملون', 'EMP-001'),
+        ('vendor', 'الموردون', 'VEN-001'),
+        ('customer', 'العملاء', 'CUS-001'),
+        ('sales', 'المبيعات', 'SAL-001'),
+        ('purchases', 'المشتريات', 'PUR-001'),
+        ('inventory', 'المخازن', 'INV-001'),
+    ]
+    zero_dec = Decimal('0.00')
+    subledger_cards = []
+    for kind_key, kind_label, sample_code in subledger_kinds:
+        qs = SubLedgerAccount.objects.filter(kind=kind_key, is_active=True).select_related('control_account')
+        card_ids = list(qs.values_list('id', flat=True))
+        lines_qs = JournalEntryLine.objects.filter(subledger_id__in=card_ids)
+        debit_total = sum((l.debit or zero_dec for l in lines_qs.only('debit')), zero_dec)
+        credit_total = sum((l.credit or zero_dec for l in lines_qs.only('credit')), zero_dec)
+        control_labels = sorted({
+            f"{item.control_account.code} - {item.control_account.name}"
+            for item in qs
+            if item.control_account_id
+        })
+        subledger_cards.append({
+            'kind': kind_key,
+            'label': kind_label,
+            'sample_code': sample_code,
+            'count': len(card_ids),
+            'debit_total': debit_total,
+            'credit_total': credit_total,
+            'net_balance': debit_total - credit_total,
+            'control_accounts': control_labels,
+        })
+
     return render(
         request,
         'accounting/dashboard.html',
         {
+        'subledger_cards': subledger_cards,
             'entries_count': entries_count,
             'assets_count': assets_count,
             'accounts_count': accounts_count,
